@@ -38,13 +38,16 @@ h1:focus {
 }
 .app-header {
   display: grid;
-  grid-template-columns: 3.5rem 1fr 3.5rem;
+  /* The logo gives way so that "Salir" stays on screen with large text */
+  grid-template-columns:
+    minmax(2.75rem, 1fr) minmax(0, 7.5rem)
+    minmax(max-content, 1fr);
   align-items: center;
   justify-items: center;
   padding: calc(0.5rem + env(safe-area-inset-top)) 0.5rem 0.5rem;
 }
 .app-header img {
-  width: 7.5rem;
+  width: 100%;
   height: auto;
 }
 .app-header__side,
@@ -181,10 +184,10 @@ h1:focus {
 .app-choice {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: min(1rem, 3vw);
   min-height: 4.5rem;
   margin-bottom: 0.75rem;
-  padding: 1rem;
+  padding: 1rem min(1rem, 4vw);
   border: 1px solid var(--color-border-control);
   border-radius: var(--radius-card);
   background: var(--color-white);
@@ -196,9 +199,13 @@ h1:focus {
 }
 .app-choice input {
   flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: min(1.5rem, 8vw);
+  height: min(1.5rem, 8vw);
   accent-color: var(--color-primary);
+}
+.app-choice > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .app-choice strong,
 .app-choice span span {
@@ -207,6 +214,36 @@ h1:focus {
 .app-choice span span {
   color: var(--color-text-muted);
   font-size: var(--text-small);
+}
+.app-main h2 {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--color-primary);
+  font-size: var(--text-h3);
+}
+.app-main ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+.app-main li {
+  margin-bottom: 0.35rem;
+}
+.app-lead {
+  margin: -0.75rem 0 1.25rem;
+  color: var(--color-text-muted);
+}
+.app-choice .app-choice__detail {
+  margin-top: 0.35rem;
+  font-size: var(--text-label);
+}
+.app-actions__hint {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  text-align: center;
+}
+/* Keeps a focused field clear of the bar when the keyboard shrinks the page */
+html:has(.app-actions) {
+  scroll-padding-bottom: 7rem;
 }
 .app-actions {
   position: sticky;
@@ -231,6 +268,131 @@ h1:focus {
   cursor: pointer;
 }
 .app-primary:disabled {
-  opacity: 0.72;
-  cursor: wait;
+  border: 1px solid var(--color-border-control);
+  background: var(--color-support-soft);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+/* The three modes must be comparable without scrolling on a common phone */
+.app-screen--modes .app-main {
+  padding-block: 0.5rem 0.75rem;
+}
+.app-screen--modes h1 {
+  margin: 0.5rem 0 1rem;
+}
+.app-screen--modes .app-lead {
+  margin: -0.5rem 0 0.75rem;
+  font-size: var(--text-small);
+}
+.app-screen--modes .app-choice {
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  line-height: 1.45;
+}
+
+/* Questionnaire */
+.app-kicker {
+  margin: 1rem 0 0;
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+}
+.app-screen h1 {
+  overflow-wrap: anywhere;
+}
+.app-field + .app-field,
+.app-field + .app-toggle,
+.app-toggle + .app-field {
+  margin-top: 1rem;
+}
+.app-field select {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+}
+.app-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.app-toggle input {
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--color-primary);
+}
+.app-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.app-chip,
+.app-link {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.app-chip[aria-pressed='true'] {
+  border: 2px solid var(--color-primary);
+  background: var(--color-support-soft);
+}
+.app-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+}
+.app-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+.app-main ul.app-list {
+  padding: 0;
+}
+.app-list li {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  overflow-wrap: anywhere;
+}
+.app-list p {
+  margin: 0;
+}
+.app-muted {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.app-main summary {
+  min-height: 2.75rem;
+  padding-block: 0.6rem;
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  cursor: pointer;
 }

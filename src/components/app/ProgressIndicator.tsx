@@ -1,11 +1,12 @@
 export function ProgressIndicator({
   current,
   total,
+  label = `Paso ${current} de ${total}`,
 }: {
   current: number;
   total: number;
+  label?: string;
 }) {
-  const label = `Paso ${current} de ${total}`;
   return (
     <div className="app-progress">
       <span aria-hidden="true">{label}</span>

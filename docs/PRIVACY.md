@@ -7,9 +7,20 @@ Describe el código actual de la portada.
 - El código no incluye analítica ni píxeles, y no escribe cookies, `localStorage` ni `sessionStorage`.
 - La fuente Manrope y las imágenes se sirven desde el mismo origen. Una prueba comprueba que la portada no hace peticiones a terceros.
 
-## En la evaluación futura
+## Selección de modo (`/evaluacion`)
 
-El nombre será opcional y solo personalizará textos. Se pedirán únicamente los datos necesarios. Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá que verificarlo técnicamente.
+El modo elegido se guarda solo en memoria: no va a la URL, cookies ni almacenamiento, y se borra al recargar. El historial del navegador guarda únicamente el número de paso.
+
+## Cuestionario
+
+- Todas las pantallas de `/evaluacion` avisan: «Si cierras o recargas la página, pierdes las respuestas.»
+- Las respuestas financieras están **solo en memoria**. No hay guardado ni recuperación: recargar, cerrar o salir las borra. El navegador pide confirmación antes (en algunos móviles este aviso no aparece).
+- Guardar el progreso exigiría almacenar datos sensibles en el dispositivo; no está aprobado y queda como decisión pendiente.
+- No se piden nombres ni identificadores. Las demás personas del hogar aparecen como «Adulto B» o «Dependiente 1».
+- Una prueba automatizada recorre el cuestionario y comprueba que no hay cookies, almacenamiento ni peticiones a terceros.
+- El navegador puede conservar la página en memoria al navegar atrás o adelante; en un dispositivo compartido conviene cerrar la pestaña.
+
+El nombre opcional no se usa en el cuestionario. Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá que verificarlo en el alojamiento real.
 
 ## Antes de desplegar
 

@@ -8,6 +8,8 @@ ENCLARO quiere ayudar a personas y hogares a comprender su situación financiera
 - Los botones principales («Descubrir cómo funciona») llevan a la sección explicativa.
 - Ejemplo de diagnóstico con contenido fijo (72/100 y tres estados), rotulado «Datos ilustrativos. No es una evaluación de tus finanzas.».
 - Identidad de marca y menú móvil.
+- Selección del modo de evaluación en `/evaluacion`: personal, hogar o combinado. Aún no está enlazada desde la portada y no conduce a ningún cuestionario.
+- Modelo de dominio de los modos y de la información parcial ([METHODOLOGY.md](METHODOLOGY.md)).
 
 La portada no tiene formularios ni pide datos.
 

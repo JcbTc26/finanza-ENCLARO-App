@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
+import { useStepHistory } from './useStepHistory';
 import { stepIds, validateStep, type StepId } from '../../lib/flow';
 import { AppHeader } from './AppHeader';
 import { BottomActionArea } from './BottomActionArea';
@@ -10,32 +11,14 @@ import { SelectionCard } from './SelectionCard';
 const empty: Record<StepId, string> = { nombre: '', ambito: '', cifra: '' };
 
 export function AssessmentPrototype() {
-  const [ready, setReady] = useState(false);
-  const [index, setIndex] = useState(0);
+  const { ready, index, heading, next, back } = useStepHistory();
   const [values, setValues] = useState(empty);
   const [error, setError] = useState('');
-  const heading = useRef<HTMLHeadingElement>(null);
   const field = useRef<HTMLInputElement>(null);
-  const moved = useRef(false);
   const step = stepIds[index];
 
-  // The phone's back gesture moves between steps. Only the step number goes
-  // into history; answers stay in memory.
-  useEffect(() => {
-    window.history.replaceState({ step: 0 }, '');
-    const onPop = (event: PopStateEvent) => {
-      moved.current = true;
-      setError('');
-      setIndex((event.state as { step?: number } | null)?.step ?? 0);
-    };
-    window.addEventListener('popstate', onPop);
-    setReady(true);
-    return () => window.removeEventListener('popstate', onPop);
-  }, []);
-
-  useEffect(() => {
-    if (moved.current) heading.current?.focus();
-  }, [index]);
+  // An error belongs to the step where it happened.
+  useEffect(() => setError(''), [index]);
 
   function set(id: StepId, value: string) {
     setValues((current) => ({ ...current, [id]: value }));
@@ -52,9 +35,7 @@ export function AssessmentPrototype() {
       return;
     }
     set(step, result.value);
-    moved.current = true;
-    window.history.pushState({ step: index + 1 }, '');
-    setIndex(index + 1);
+    next();
   }
 
   const title = (text: string) => (
@@ -65,10 +46,7 @@ export function AssessmentPrototype() {
 
   return (
     <div className="app-screen">
-      <AppHeader
-        exitHref="/"
-        onBack={index > 0 ? () => window.history.back() : undefined}
-      />
+      <AppHeader exitHref="/" onBack={index > 0 ? back : undefined} />
       <p className="app-notice">
         Prototipo de diseño. No es una evaluación y no guarda nada.
       </p>

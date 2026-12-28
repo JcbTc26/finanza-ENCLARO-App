@@ -1,0 +1,126 @@
+# Metodología
+
+Describe las reglas de recogida de datos y de la futura evaluación. **Hay cuestionario, comprobaciones de coherencia y cálculos; no hay puntuación, clasificación de riesgo ni recomendaciones. Los resultados aún no se muestran en la interfaz.** Detalle en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md), que incluye las decisiones pendientes de aprobación.
+
+## Modos de evaluación
+
+La persona elige el modo antes de empezar. No se preselecciona ninguno.
+
+| Modo                         | Identificador | Perspectivas       | Análisis cruzado                           |
+| ---------------------------- | ------------- | ------------------ | ------------------------------------------ |
+| Mis finanzas personales      | `personal`    | Individual         | —                                          |
+| Las finanzas de mi familia   | `household`   | Hogar              | —                                          |
+| Mi economía y la de mi hogar | `combined`    | Individual y hogar | Comparación, dependencias y desequilibrios |
+
+Las definiciones canónicas están en `src/lib/assessment.ts`, sin dependencia de React ni del navegador.
+
+## Reglas
+
+1. **Solo lo necesario:** cada modo pide únicamente la información de sus perspectivas.
+2. **Modo combinado:** cada dato se recoge una sola vez. La perspectiva individual usa los datos propios y la parte declarada de lo común; la del hogar, los de todas las personas.
+3. **Ingresos:** no se presupone que todas las personas del hogar los tengan.
+4. **Reparto:** un gasto, deuda o bien compartido no se divide a partes iguales por defecto. El reparto es un dato más y puede ser desconocido.
+
+## Información parcial
+
+Cada dato tendrá uno de estos estados:
+
+| Estado           | Significado                            |
+| ---------------- | -------------------------------------- |
+| `known`          | Se conoce; es el único que lleva valor |
+| `unknown`        | No lo sabe                             |
+| `declined`       | Prefiere no darlo                      |
+| `not_applicable` | No le corresponde                      |
+
+- Un dato ausente **nunca es cero** ni se rellena con estimaciones.
+- La completitud y la confianza se registran **aparte** de la salud financiera: tener pocos datos no es tener una mala situación.
+- Implementado: el recuento por estado, los datos críticos que faltan y los totales como intervalos. Pendiente: definir cómo se determina la confianza y cuándo faltan demasiados datos para dar un resultado.
+
+## Cálculos (P02)
+
+`calculateAssessment(modo, respuestas)` devuelve una vista individual, una del hogar, o ambas. Es determinista y no depende de la interfaz.
+
+### Resultado de cada cálculo
+
+| Estado        | Qué contiene                                                                |
+| ------------- | --------------------------------------------------------------------------- |
+| `complete`    | `value`: intervalo mínimo–máximo (iguales si la cifra es exacta)            |
+| `partial`     | `knownSubtotal`: suma de lo conocido. **No es un total** y no tiene `value` |
+| `unavailable` | `reason`: por qué no se puede calcular                                      |
+
+Todos llevan `coverage` (datos conocidos de los necesarios), `missing` (identificadores de lo que falta) y `assumptions` (supuestos aplicados). Restas y proporciones solo se calculan con datos completos.
+
+### Dinero y redondeo
+
+- Todo en **céntimos enteros**. Los importes periódicos se agregan en céntimos **anuales** (×52, ×26, ×12, ×14, ×4, ×2, ×1 o el número de pagas indicado), sin decimales.
+- Se divide entre 12 **una sola vez**, al final, redondeando la mitad hacia arriba en valor absoluto. Por eso un total puede diferir en un céntimo de la suma de sus partes ya redondeadas.
+- Porcentajes en puntos básicos (20 % = 2000). Las partes que suman 100 % suman el total exacto: 1,01 € al 50/50 es 0,51 y 0,50.
+- Se conservan el texto, la periodicidad y el periodo originales.
+
+### Fórmulas
+
+| Resultado                    | Fórmula                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------- |
+| Ingreso                      | Ingreso principal + otros ingresos; en el hogar, de todas las personas y dependientes |
+| Gasto del hogar              | Gasto común + anuales + gasto personal de cada persona                                |
+| Gasto individual (combinado) | Gasto personal propio + aportación a lo común                                         |
+| Cuotas                       | Lo que **paga** la persona o el hogar, no lo que debe                                 |
+| Flujo de caja                | [ingreso mín − (gasto máx + cuota máx), ingreso máx − (gasto mín + cuota mín)]        |
+| Cuotas sobre ingresos        | [cuota mín / ingreso máx, cuota máx / ingreso mín]; requiere ingreso mínimo > 0       |
+| Concentración                | Mayor parte de una persona en el ingreso del hogar                                    |
+| Dinero disponible            | Efectivo y cuentas − no disponible                                                    |
+| Cobertura                    | Disponible / gasto imprescindible mensual, con y sin cuotas                           |
+| Activos                      | Efectivo y cuentas + parte atribuida de cada bien                                     |
+| Pasivos                      | Parte atribuida de cada saldo + otras obligaciones                                    |
+| Patrimonio neto              | Activos − pasivos                                                                     |
+
+El principal de una hipoteca cuenta una vez, como saldo. La cuota no se resta del patrimonio. La aportación a lo común es una transferencia interna y no se suma en el hogar.
+
+### Titularidad, responsabilidad y pago
+
+| Concepto                           | Pregunta                                | Efecto                                                                          |
+| ---------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
+| Titularidad legal de un bien       | `asset_owner`                           | Si es de una persona, cuenta entero para ella                                   |
+| Responsabilidad legal de una deuda | `debt_owner`, `debt_liable`             | `debtExposure`: una persona responde del saldo **completo** aunque sea conjunto |
+| Parte económica                    | `*_part_*`                              | Activos, pasivos y patrimonio neto de cada persona                              |
+| Pago real                          | `debt_payer`, `debt_share`, `debt_pays` | Cuota y flujo de caja                                                           |
+| Acceso al dinero                   | `cash_own`, `cash_joint`, `restricted*` | El dinero conjunto y el no disponible van aparte                                |
+
+- Nada desconocido se reparte: queda en `unattributed`. Nunca se supone un 50 %.
+- En el hogar, lo compartido entre sus miembros cuenta entero una vez. Lo compartido con alguien de fuera solo cuenta por las partes declaradas.
+- Convivir no implica compartir dinero.
+- Ser titular de un bien no implica poder disponer de su valor: la liquidez se calcula solo con efectivo y cuentas.
+
+**Supuestos aplicados** (figuran en `assumptions`): cuando no puede haber otra persona implicada, el bien o la deuda se atribuye a quien responde; un importe opcional dejado en blanco significa que no existe; los gastos anuales no se clasifican como imprescindibles ni prescindibles.
+
+### Ingresos irregulares
+
+El flujo de caja usa el intervalo entre el menor y el mayor de los tres últimos meses. Aparte se informa la media de tres meses, la de doce (si se da), el importe esperado y el actual (solo si es regular). **El ingreso sostenible no se calcula:** no hay criterio aprobado. Tres meses no recogen estacionalidad.
+
+### Ejemplo verificado
+
+Dos personas. A cobra 2.000 € al mes; B, 14 pagas de 1.400 €. Gastos comunes 1.600 € al mes (incluidos 1.200 € anuales); personales 300 € (A) y 200 € (B); A aporta 900 € a lo común. Hipoteca conjunta de 100.000 €, cuota 500 € (A paga 400), 40 % de A. Tarjeta de B de 500 €, cuota 50 €, que paga A. Dinero 10.000 € (3.000 solo de A; 1.000 no disponibles, 500 de A). Vivienda de 200.000 € (40 % de A), vehículo de A de 10.000 €. Otras deudas 300 € (100 de A).
+
+| Resultado                        | Persona A  | Hogar      |
+| -------------------------------- | ---------- | ---------- |
+| Ingreso mensual                  | 2.000,00 € | 3.633,33 € |
+| Gasto mensual                    | 1.200,00 € | 2.100,00 € |
+| Cuotas pagadas                   | 450,00 €   | 550,00 €   |
+| Flujo de caja                    | 350,00 €   | 983,33 €   |
+| Cuotas sobre ingresos            | 22,50 %    | 15,14 %    |
+| Responsabilidad legal por deudas | 100.000 €  | 100.500 €  |
+| Saldo atribuido                  | 40.000 €   | 100.500 €  |
+| Activos                          | 93.000 €   | 220.000 €  |
+| Pasivos                          | 40.100 €   | 100.800 €  |
+| Patrimonio neto                  | 52.900 €   | 119.200 €  |
+| Dinero disponible                | 2.500 €    | 9.000 €    |
+
+El hogar cubre 5,81 meses de gasto imprescindible (1.550 €) y 4,29 con cuotas. Comprobado en `src/lib/questionnaire/calculations.test.ts`.
+
+### Limitaciones
+
+- Concentración por persona, no por fuente: no se piden importes por fuente.
+- El gasto imprescindible individual no se calcula en combinado: no se sabe qué parte de la aportación lo es.
+- Los depósitos a plazo se informan aparte y no cuentan como disponibles.
+- Los valores de bienes son los declarados; no se descuentan impuestos ni costes de venta.
+- Las fechas de cambio de ingresos no se proyectan.

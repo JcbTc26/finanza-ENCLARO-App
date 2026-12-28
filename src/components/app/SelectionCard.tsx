@@ -2,17 +2,20 @@ interface Props {
   name: string;
   value: string;
   title: string;
-  description: string;
+  description?: string | undefined;
+  type?: 'radio' | 'checkbox';
+  detail?: string;
   checked: boolean;
   onSelect: (value: string) => void;
 }
 
 export function SelectionCard(props: Props) {
-  const { name, value, title, description, checked, onSelect } = props;
+  const { name, value, title, description, detail, checked, onSelect } = props;
+  const { type = 'radio' } = props;
   return (
     <label className="app-choice">
       <input
-        type="radio"
+        type={type}
         name={name}
         value={value}
         checked={checked}
@@ -20,7 +23,8 @@ export function SelectionCard(props: Props) {
       />
       <span>
         <strong>{title}</strong>
-        <span>{description}</span>
+        {description && <span>{description}</span>}
+        {detail && <span className="app-choice__detail">{detail}</span>}
       </span>
     </label>
   );

@@ -7,7 +7,7 @@
 | `npm run check`        | Tipos y componentes Astro                                                                                                                 |
 | `npm run lint`         | Reglas ESLint para JS/TS/TSX                                                                                                              |
 | `npm run format:check` | Formato, incluidos archivos Astro                                                                                                         |
-| `npm test`             | Validación del nombre con Vitest                                                                                                          |
+| `npm test`             | Dominio, cuestionario y cálculos (Vitest)                                                                                                 |
 | `npm run build`        | Generación estática de producción                                                                                                         |
 | `npm run test:e2e`     | Enlaces principales, ausencia de formularios y almacenamiento, rótulo del ejemplo, menú móvil, anchos, teclado, axe y peticiones externas |
 
@@ -50,6 +50,42 @@ Sin ese paso, una terminal situada en `c:\...` (minúscula) hace que Node cargue
 Para pasar argumentos: `npm test -- -t "nombre"`.
 
 Las pruebas de anchos cubren 320, 375, 390, 768, 861, 1280 y 1440 px. Playwright reutiliza un servidor ya abierto en el puerto 4321.
+
+## Prueba en dispositivo real (QA-02)
+
+Google Pixel 8 Pro (`husky`), Android 17, Chrome 159.0.8154.112, 28 de diciembre de 2026. Servidor de desarrollo a través de `adb reverse`. Toques y teclas con `adb shell input`; el estado de la página se leyó con la depuración remota de Chrome. Los guiones fueron temporales y no están en el repositorio.
+
+| Comprobación                                      | Personal  | Hogar          | Combinado |
+| ------------------------------------------------- | --------- | -------------- | --------- |
+| Recorrido hasta la revisión (pantallas)           | PASS (50) | PASS (59)      | PASS (74) |
+| Teclado numérico o decimal y botón visible encima | PASS      | PASS           | PASS      |
+| Preguntas condicionales                           | PASS      | PASS           | PASS      |
+| Aclaración de contradicciones                     | PASS      | PASS (déficit) | PASS      |
+| Revisión final                                    | PASS      | PASS           | PASS      |
+
+| Comprobación transversal                                                             | Resultado                                       |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Importes: `1.800`, `1200,12`, intervalo, 14 pagas                                    | PASS                                            |
+| Selectores nativos de periodicidad y de mes                                          | PASS                                            |
+| Tecla de acción del teclado envía y cierra el teclado                                | PASS                                            |
+| «Atrás» de Android (primero cierra el teclado) y de la cabecera, conservando valores | PASS                                            |
+| Corregir y editar desde la revisión                                                  | PASS                                            |
+| 45 s en segundo plano                                                                | PASS: respuestas conservadas                    |
+| Aviso de Chrome al recargar con respuestas                                           | PASS                                            |
+| Campo tapado por la barra al abrir el teclado                                        | FAIL, corregido y verificado                    |
+| Zoom de Chrome al 200 % (recorrido personal, 50 pantallas)                           | PASS                                            |
+| Texto del sistema al 200 %                                                           | Sin efecto en la página (Chrome sigue en 16 px) |
+| Orientación vertical                                                                 | PASS                                            |
+| Orientación horizontal                                                               | NOT RUN                                         |
+| Descarte de la pestaña por Android, gesto de atrás, TalkBack, otros navegadores      | NOT RUN                                         |
+
+El recorrido automatizado comprueba desbordamiento, botón visible y foco en cada pantalla, pero no sustituye a que una persona juzgue la comodidad. Solo se revisaron a ojo capturas de algunas pantallas.
+
+Para repetirla: activar la depuración por USB, `adb devices -l`, `adb reverse tcp:4321 tcp:4321` y abrir `http://127.0.0.1:4321/evaluacion` en el móvil.
+
+## Cálculos (P02)
+
+`calculations.test.ts` compara con cifras calculadas a mano: repartos 20/80, 50/50, 100/0, parciales y desconocidos; periodicidades y redondeo; los tres modos; datos desconocidos, no dados o que no aplican; y errores de reparto. Las preguntas nuevas tienen dos recorridos E2E. **NOT RUN:** dispositivo real para P02.
 
 ## Revisión manual pendiente antes de publicar
 

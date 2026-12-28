@@ -1,0 +1,10 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { ModeSelection } from '../components/app/ModeSelection';
+
+// Not linked from the landing page yet: pending product approval (docs/STATUS).
+---
+
+<AppLayout title="Elige tu diagnóstico — ENCLARO">
+  <ModeSelection client:load />
+</AppLayout>

@@ -1,0 +1,1401 @@
+import { parseAmount, type Period } from './money';
+import type { Block, Context, Option, Question } from './types';
+
+/*
+ * The question catalogue. Order matters: a condition may only look at earlier
+ * questions. docs/P01-QUESTIONNAIRE-SPEC.md is generated from this file.
+ */
+const all = ['unknown', 'declined'] as const;
+const withNA = ['unknown', 'declined', 'not_applicable'] as const;
+const opts = (...list: [string, string][]): Option[] =>
+  list.map(([id, label]) => ({ id, label }));
+const none = (label: string): Option => ({
+  id: 'none',
+  label,
+  exclusive: true,
+});
+
+const isShared = (owner: unknown) =>
+  owner === 'shared' || owner === 'shared_outside';
+const household = (c: Context) => c.mode !== 'personal';
+const many = (c: Context) => household(c) && c.adults.length > 1;
+const notAlone = (c: Context) => {
+  const living = c.known('living');
+  return living !== undefined && living !== 'alone';
+};
+const num = (value: unknown) => (typeof value === 'string' ? Number(value) : 0);
+const has = (value: unknown, id: string) =>
+  Array.isArray(value) && value.includes(id);
+const hasDependants = (c: Context) => num(c.known('dependants')) > 0;
+
+/** "¿Tienes…?" for the respondent, "¿Tiene Adulto B…?" for anyone else. */
+const who = (self: string, other: string) => (c: Context) =>
+  c.instance.self ? self : other.replace('{x}', c.instance.label);
+
+const recurring: Period[] = [
+  'monthly',
+  'weekly',
+  'fortnightly',
+  'quarterly',
+  'semiannual',
+  'annual',
+];
+const salary: Period[] = [
+  'monthly',
+  'pays14',
+  'weekly',
+  'fortnightly',
+  'annual',
+  'custom',
+];
+const monthly: Period[] = ['monthly'];
+
+const frequency = opts(
+  ['never', 'Nunca'],
+  ['sometimes', 'A veces'],
+  ['often', 'A menudo'],
+  ['always', 'Casi siempre'],
+);
+const months = opts(
+  ['under1', 'Menos de un mes'],
+  ['1to3', 'Entre uno y tres meses'],
+  ['3to6', 'Entre tres y seis meses'],
+  ['over6', 'Más de seis meses'],
+);
+
+export const debtTypes = opts(
+  ['mortgage', 'Hipoteca'],
+  ['personal_loan', 'Préstamo personal'],
+  ['credit_card', 'Tarjeta de crédito'],
+  ['deferred', 'Compra aplazada'],
+  ['private', 'Préstamo de familiares o conocidos'],
+  ['other_debt', 'Otra deuda'],
+);
+export const assetTypes = opts(
+  ['home', 'Vivienda habitual'],
+  ['property', 'Otros inmuebles'],
+  ['vehicle', 'Vehículos'],
+  ['term_deposit', 'Depósitos a plazo'],
+  ['funds', 'Acciones y fondos'],
+  ['crypto', 'Criptomonedas'],
+  ['other_asset', 'Otros bienes de valor'],
+);
+
+/** Types of which there may be several with different owners. */
+export const countable = ['property', 'vehicle', 'term_deposit', 'other_asset'];
+
+/** Assumed liquidity classes, pending methodological approval. */
+export const liquidityClass: Record<
+  string,
+  'marketable' | 'restricted' | 'illiquid'
+> = {
+  funds: 'marketable',
+  crypto: 'marketable',
+  term_deposit: 'restricted',
+  home: 'illiquid',
+  property: 'illiquid',
+  vehicle: 'illiquid',
+  other_asset: 'illiquid',
+};
+
+export const expenseCategories = [
+  ['housing', 'vivienda (alquiler o comunidad, sin la hipoteca)'],
+  ['utilities', 'suministros (luz, agua, gas, internet y móvil)'],
+  ['food', 'alimentación'],
+  ['transport', 'transporte'],
+  ['health', 'salud'],
+  ['education', 'educación'],
+  ['subscriptions', 'suscripciones'],
+  ['leisure', 'ocio'],
+  ['care', 'cuidado de personas dependientes'],
+  ['other', 'otros gastos que no hayan salido'],
+] as const;
+
+const expense = ([id, name]: (typeof expenseCategories)[number]): Question => ({
+  id: `exp_${id}`,
+  section: 'Q03',
+  type: 'money',
+  periods: recurring,
+  required: true,
+  critical: ['housing', 'utilities', 'food'].includes(id),
+  allow: [...withNA],
+  text: (c) =>
+    household(c)
+      ? `¿Cuánto gasta el hogar en común en ${name}?`
+      : `¿Cuánto pagas tú en ${name}?`,
+  help: (c) => {
+    if (!household(c)) {
+      return 'Si compartes el gasto, indica solo la parte que pagas.';
+    }
+    return many(c)
+      ? 'Solo gastos compartidos. Los personales se preguntan después.'
+      : 'Si no hay este gasto, pon 0.';
+  },
+  ...(id === 'care' && {
+    appliesText: 'Hay al menos una persona dependiente',
+    applies: hasDependants,
+  }),
+  relevance: 'Parte del gasto mensual y del margen disponible.',
+  missing: 'El gasto total queda incompleto y el margen puede parecer mayor.',
+});
+
+const debtName = (c: Context) => c.instance.label.toLowerCase();
+/** True when someone else could own, owe or pay. */
+const others = (c: Context) => many(c) || notAlone(c);
+/** Homes and loans are often co-owned even by people who live alone. */
+const coOwnable = ['home', 'property', 'mortgage', 'personal_loan'];
+const ownerApplies = (c: Context) =>
+  others(c) || coOwnable.includes(c.instance.type ?? '');
+const ownerText =
+  'Hay otras personas en casa o en el hogar, o es vivienda, hipoteca o préstamo personal';
+const ownerOf = (c: Context, kind: 'debt' | 'asset') =>
+  c.known(`${kind}_owner`) as string | undefined;
+const sharedItem = (c: Context, kind: 'debt' | 'asset') =>
+  isShared(ownerOf(c, kind));
+const splitPayment = (c: Context) =>
+  ['shared_home', 'shared_outside'].includes(c.known('debt_payer') as string);
+
+const ownerOptions =
+  (own: string, shared: string) =>
+  (c: Context): Option[] =>
+    household(c)
+      ? [
+          ...c.adults.map((a) => ({
+            id: a.key,
+            label: a.self ? own : `De ${a.label}`,
+          })),
+          ...(c.adults.length > 1
+            ? [{ id: 'shared', label: `${shared} en el hogar` }]
+            : []),
+          { id: 'shared_outside', label: `${shared} con alguien de fuera` },
+        ]
+      : opts(
+          ['a1', `Solo ${own.toLowerCase()}`],
+          ['shared', `${shared} con otra persona`],
+        );
+
+const payerOptions = (c: Context): Option[] => [
+  ...c.adults.map((a) => ({
+    id: a.key,
+    label: a.self ? 'La pago yo' : `La paga ${a.label}`,
+  })),
+  ...(c.adults.length > 1
+    ? [{ id: 'shared_home', label: 'Entre varias personas del hogar' }]
+    : []),
+  {
+    id: 'shared_outside',
+    label: household(c)
+      ? 'A medias con alguien de fuera'
+      : 'La pagamos entre varias personas',
+  },
+  { id: 'outside', label: 'La paga otra persona' },
+];
+
+/** The three questions that say which part of a shared item is whose. */
+const part = (kind: 'debt' | 'asset'): Question[] => {
+  const section = kind === 'debt' ? 'Q04' : 'Q06';
+  const what = (c: Context) => c.instance.label.split(' · ')[0]!.toLowerCase();
+  const whose = (c: Context) =>
+    c.instance.self
+      ? 'te corresponde'
+      : `corresponde a ${c.instance.label.split(' · ')[1]}`;
+  const applies = (c: Context) => sharedItem(c, kind);
+  const appliesText = 'Compartido; por cada persona adulta';
+  const missing = 'Esa parte queda sin atribuir; no se reparte.';
+  return [
+    {
+      id: `${kind}_part_basis`,
+      section,
+      type: 'single',
+      required: true,
+      allow: [...all],
+      appliesText,
+      applies,
+      text: (c) => `¿Cómo sabes qué parte ${whose(c)} de: ${what(c)}?`,
+      help: 'No se supone ningún reparto.',
+      options: opts(['percent', 'En porcentaje'], ['amount', 'En euros']),
+      relevance: 'Parte económica de cada persona.',
+      missing,
+    },
+    {
+      id: `${kind}_part_pct`,
+      section,
+      type: 'percent',
+      max: 100,
+      required: true,
+      allow: [...all],
+      appliesText: 'Se conoce en porcentaje',
+      applies: (c) => applies(c) && c.known(`${kind}_part_basis`) === 'percent',
+      text: (c) => `¿Qué porcentaje ${whose(c)} de: ${what(c)}?`,
+      relevance: 'Parte económica de cada persona.',
+      missing,
+    },
+    {
+      id: `${kind}_part_amount`,
+      section,
+      type: 'money',
+      required: true,
+      allow: [...all],
+      appliesText: 'Se conoce en euros',
+      applies: (c) => applies(c) && c.known(`${kind}_part_basis`) === 'amount',
+      text: (c) => `¿Cuántos euros ${whose(c)} de: ${what(c)}?`,
+      relevance: 'Parte económica de cada persona.',
+      missing,
+    },
+  ];
+};
+
+export const blocks: Block[] = [
+  {
+    questions: [
+      {
+        id: 'living',
+        section: 'Q01',
+        type: 'single',
+        required: true,
+        allow: ['declined'],
+        text: '¿Con quién vives?',
+        options: opts(
+          ['alone', 'Sin nadie más'],
+          ['partner', 'Con mi pareja'],
+          ['family', 'Con mi familia'],
+          ['flatmates', 'En un piso compartido'],
+        ),
+        relevance: 'Determina si puede haber gastos o deudas compartidos.',
+        missing: 'No se preguntará por lo compartido en el modo personal.',
+      },
+      {
+        id: 'adults',
+        section: 'Q01',
+        type: 'count',
+        required: true,
+        min: 1,
+        max: 8,
+        allow: ['declined'],
+        appliesText: 'Modos hogar y combinado',
+        applies: household,
+        text: (c) =>
+          c.mode === 'combined'
+            ? 'Contando contigo, ¿cuántas personas adultas forman el hogar?'
+            : '¿Cuántas personas adultas forman el hogar?',
+        help: 'No hacen falta nombres.',
+        relevance: 'Define los miembros del hogar.',
+        missing:
+          'Solo se preguntará por una persona y el hogar quedará incompleto.',
+        critical: true,
+      },
+      {
+        id: 'dependants',
+        section: 'Q01',
+        type: 'count',
+        required: true,
+        min: 0,
+        max: 12,
+        allow: ['declined'],
+        text: (c) =>
+          household(c)
+            ? '¿Cuántas personas dependen económicamente del hogar?'
+            : '¿Cuántas personas dependen económicamente de ti?',
+        help: 'Hijas, hijos o personas mayores a cargo. Pon 0 si no hay ninguna.',
+        relevance: 'Obligaciones que no se pueden reducir fácilmente.',
+        missing: 'No se preguntará por los costes de cuidado.',
+        critical: true,
+      },
+      {
+        id: 'dependant_duties',
+        section: 'Q01',
+        type: 'multi',
+        required: true,
+        allow: ['declined'],
+        appliesText: 'Hay al menos una persona dependiente',
+        applies: hasDependants,
+        text: '¿Qué responsabilidades económicas hay con esas personas?',
+        options: [
+          ...opts(
+            ['childcare', 'Cuidado infantil'],
+            ['education', 'Estudios'],
+            ['care', 'Atención a mayores o personas con discapacidad'],
+            ['support', 'Pensión o manutención que se paga'],
+          ),
+          none('Ninguna de estas'),
+        ],
+        relevance: 'Identifica obligaciones fijas.',
+        missing: 'Las obligaciones familiares quedan sin identificar.',
+      },
+      {
+        id: 'organisation',
+        section: 'Q01',
+        type: 'single',
+        required: true,
+        allow: ['declined', 'not_applicable'],
+        appliesText:
+          'No vive sin nadie más, o el hogar tiene dos o más personas adultas',
+        applies: (c) => notAlone(c) || many(c),
+        text: '¿Cómo organizáis el dinero en casa?',
+        options: opts(
+          ['joint', 'Todo en común'],
+          ['mixed', 'Una parte en común y otra separada'],
+          ['separate', 'Cada cual lo suyo'],
+        ),
+        relevance: 'Distingue finanzas individuales y compartidas.',
+        missing: 'No se sabrá cuánto depende cada persona de las demás.',
+      },
+      {
+        id: 'shared_duties',
+        section: 'Q01',
+        type: 'yesno',
+        required: true,
+        allow: [...all],
+        appliesText:
+          'No vive sin nadie más, o el hogar tiene dos o más personas adultas',
+        applies: (c) => notAlone(c) || many(c),
+        text: '¿Hay gastos o deudas de los que respondáis conjuntamente?',
+        help: 'Por ejemplo, un alquiler o un préstamo a nombre de varias personas.',
+        relevance: 'Responsabilidad compartida ante terceros.',
+        missing: 'No se podrá valorar la responsabilidad compartida.',
+      },
+    ],
+  },
+  {
+    repeat: 'adult',
+    questions: [
+      {
+        id: 'employment',
+        section: 'Q02',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        text: who(
+          '¿Cuál es tu situación laboral?',
+          '¿Cuál es la situación laboral de {x}?',
+        ),
+        options: opts(
+          ['permanent', 'Contrato indefinido'],
+          ['temporary', 'Contrato temporal'],
+          ['self', 'Trabajo por cuenta propia'],
+          ['unemployed', 'En desempleo'],
+          ['retired', 'Jubilación'],
+          ['student', 'Estudios'],
+          ['other', 'Otra'],
+        ),
+        relevance: 'Estabilidad de los ingresos.',
+        missing: 'No se podrá valorar la estabilidad laboral.',
+      },
+      {
+        id: 'income_has',
+        section: 'Q02',
+        type: 'yesno',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: who('¿Tienes ingresos?', '¿Tiene ingresos {x}?'),
+        help: 'No cuentes el dinero que os pasáis entre personas del hogar.',
+        relevance: 'Base de cualquier comparación.',
+        missing: 'No se pueden comparar ingresos y gastos.',
+      },
+      {
+        id: 'income_sources',
+        section: 'Q02',
+        type: 'multi',
+        required: true,
+        allow: [...all],
+        appliesText: 'La persona tiene ingresos',
+        applies: (c) => c.known('income_has', c.instance.key) === 'yes',
+        text: who(
+          '¿De dónde vienen tus ingresos?',
+          '¿De dónde vienen los ingresos de {x}?',
+        ),
+        options: opts(
+          ['salary', 'Nómina'],
+          ['business', 'Actividad propia'],
+          ['pension', 'Pensión'],
+          ['benefit', 'Prestaciones o ayudas'],
+          ['rental', 'Alquileres'],
+          ['other', 'Otra fuente'],
+        ),
+        relevance: 'Concentración de ingresos.',
+        missing: 'No se podrá valorar la dependencia de una sola fuente.',
+      },
+      {
+        id: 'income_regularity',
+        section: 'Q02',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: 'La persona tiene ingresos',
+        applies: (c) => c.known('income_has', c.instance.key) === 'yes',
+        text: who(
+          '¿Cobras una cantidad parecida cada mes?',
+          '¿Cobra {x} una cantidad parecida cada mes?',
+        ),
+        options: opts(
+          ['regular', 'Sí, es parecida'],
+          ['irregular', 'No, cambia bastante'],
+        ),
+        relevance: 'Decide si basta un importe o hace falta el historial.',
+        missing: 'No se preguntan importes y los ingresos quedan sin conocer.',
+      },
+      {
+        id: 'income_net',
+        section: 'Q02',
+        type: 'money',
+        periods: salary,
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: 'Ingresos regulares',
+        applies: (c) =>
+          c.known('income_regularity', c.instance.key) === 'regular',
+        text: who(
+          '¿Cuánto cobras, ya sin impuestos?',
+          '¿Cuánto cobra {x}, ya sin impuestos?',
+        ),
+        help: 'La cantidad principal que llega a la cuenta.',
+        relevance: 'Ingreso mensual neto.',
+        missing: 'No se pueden comparar ingresos y gastos.',
+      },
+      ...[1, 2, 3].map((n): Question => ({
+        id: `income_month${n}`,
+        section: 'Q02',
+        type: 'money',
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: 'Ingresos irregulares',
+        applies: (c) =>
+          c.known('income_regularity', c.instance.key) === 'irregular',
+        text: (c) =>
+          `¿Cuánto ${c.instance.self ? 'cobraste' : `cobró ${c.instance.label}`} ${['el mes pasado', 'hace dos meses', 'hace tres meses'][n - 1]}?`,
+        help: 'Ya sin impuestos. Un mes sin cobrar es 0.',
+        relevance: 'Variabilidad de los ingresos.',
+        missing: 'El ingreso irregular queda incompleto.',
+      })),
+      {
+        id: 'income_year',
+        section: 'Q02',
+        type: 'money',
+        allow: [...all],
+        appliesText: 'Ingresos irregulares',
+        applies: (c) =>
+          c.known('income_regularity', c.instance.key) === 'irregular',
+        text: who(
+          '¿Cuánto ingresaste en los últimos doce meses?',
+          '¿Cuánto ingresó {x} en los últimos doce meses?',
+        ),
+        help: 'Opcional. Ayuda a ver si los últimos tres meses son normales.',
+        relevance: 'Contexto histórico de los ingresos irregulares.',
+        missing: 'Solo se conocerán los tres últimos meses.',
+      },
+      {
+        id: 'income_extra',
+        section: 'Q02',
+        type: 'money',
+        periods: recurring,
+        allow: [...withNA],
+        appliesText: 'La persona tiene ingresos',
+        applies: (c) => c.known('income_has', c.instance.key) === 'yes',
+        text: who(
+          '¿Tienes otros ingresos que no hayas contado?',
+          '¿Tiene {x} otros ingresos sin contar?',
+        ),
+        help: 'Opcional. Pagas extra no incluidas, alquileres o ayudas.',
+        relevance: 'Ingresos adicionales.',
+        missing: 'Se considera solo el ingreso principal.',
+      },
+      {
+        id: 'income_stability',
+        section: 'Q02',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        appliesText: 'La persona tiene ingresos',
+        applies: (c) => c.known('income_has', c.instance.key) === 'yes',
+        text: who(
+          '¿Cómo de seguros ves tus ingresos?',
+          '¿Cómo de seguros son los ingresos de {x}?',
+        ),
+        options: opts(
+          ['stable', 'Seguros'],
+          ['unsure', 'Con alguna duda'],
+          ['unstable', 'Poco seguros'],
+        ),
+        relevance: 'Riesgo percibido de perder ingresos.',
+        missing: 'No se conocerá la estabilidad percibida.',
+      },
+      {
+        id: 'income_change',
+        section: 'Q02',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        text: who(
+          '¿Esperas que cambien tus ingresos?',
+          '¿Se esperan cambios en los ingresos de {x}?',
+        ),
+        options: opts(
+          ['up', 'Van a subir'],
+          ['down', 'Van a bajar'],
+          ['same', 'Sin cambios'],
+        ),
+        relevance: 'Cambios previstos.',
+        missing: 'No se tendrán en cuenta cambios futuros.',
+      },
+      {
+        id: 'income_change_when',
+        section: 'Q02',
+        type: 'month',
+        allow: [...all],
+        appliesText: 'Se espera que los ingresos suban o bajen',
+        applies: (c) =>
+          ['up', 'down'].includes(
+            c.known('income_change', c.instance.key) as string,
+          ),
+        text: '¿A partir de qué mes?',
+        help: 'Opcional.',
+        relevance: 'Momento del cambio.',
+        missing: 'No se sabrá cuándo ocurre.',
+      },
+      {
+        id: 'income_expected',
+        section: 'Q02',
+        type: 'money',
+        periods: salary,
+        allow: [...all],
+        appliesText: 'Se espera que los ingresos suban o bajen',
+        applies: (c) =>
+          ['up', 'down'].includes(
+            c.known('income_change', c.instance.key) as string,
+          ),
+        text: who(
+          '¿Cuánto esperas cobrar después del cambio?',
+          '¿Cuánto se espera que cobre {x} después del cambio?',
+        ),
+        help: 'Opcional. Ya sin impuestos.',
+        relevance: 'Ingreso esperado, distinto del actual.',
+        missing: 'No habrá una cifra de ingreso esperado.',
+      },
+    ],
+  },
+  {
+    repeat: 'dependant',
+    questions: [
+      {
+        id: 'dependant_income',
+        section: 'Q02',
+        type: 'money',
+        periods: monthly,
+        allow: [...withNA],
+        appliesText: 'Modos hogar y combinado, por cada dependiente',
+        applies: household,
+        text: (c) => `¿Aporta ${c.instance.label} algún ingreso al hogar?`,
+        help: 'Opcional. Por ejemplo, una pensión.',
+        relevance: 'Ingresos del hogar.',
+        missing: 'No se suma ningún ingreso de esta persona.',
+      },
+    ],
+  },
+  {
+    questions: [
+      ...expenseCategories.map(expense),
+      {
+        id: 'exp_annual',
+        section: 'Q03',
+        type: 'money',
+        periods: ['annual', 'quarterly', 'monthly'],
+        required: true,
+        allow: [...withNA],
+        text: (c) =>
+          household(c)
+            ? '¿Cuánto suman los gastos anuales o imprevistos del hogar?'
+            : '¿Cuánto suman tus gastos anuales o imprevistos?',
+        help: 'Seguros, impuestos, reparaciones o vacaciones que no hayas contado.',
+        relevance: 'Gastos que suelen olvidarse en el presupuesto mensual.',
+        missing: 'El gasto real puede ser mayor que el declarado.',
+      },
+      {
+        id: 'exp_essential',
+        section: 'Q03',
+        type: 'multi',
+        text: '¿Cuáles de estos gastos consideras imprescindibles?',
+        help: 'Lo decides tú. Sin marcarlos no se separan.',
+        options: (c) => [
+          ...expenseCategories
+            .filter(([id]) => id !== 'care' || hasDependants(c))
+            .map(([id, name]) => ({
+              id,
+              label:
+                name.charAt(0).toUpperCase() + name.slice(1).split(' (')[0]!,
+            })),
+          none('Ninguno'),
+        ],
+        relevance: 'Separa gasto imprescindible del resto.',
+        missing: 'No se calcula la cobertura de gastos imprescindibles.',
+      },
+    ],
+  },
+  {
+    repeat: 'adult',
+    questions: [
+      {
+        id: 'exp_personal',
+        section: 'Q03',
+        type: 'money',
+        periods: recurring,
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: 'Hogar o combinado con dos o más personas adultas',
+        applies: many,
+        text: who(
+          '¿Cuánto gastas al mes en cosas solo tuyas?',
+          '¿Cuánto gasta {x} en cosas solo suyas?',
+        ),
+        help: 'Lo que no hayáis contado como gasto común.',
+        relevance: 'Separa lo personal de lo compartido.',
+        missing: 'El gasto del hogar queda incompleto.',
+      },
+      {
+        id: 'exp_personal_essential',
+        section: 'Q03',
+        type: 'money',
+        periods: recurring,
+        allow: [...all],
+        appliesText: 'Hogar o combinado con dos o más personas adultas',
+        applies: many,
+        text: who(
+          'De tus gastos personales, ¿cuánto es imprescindible?',
+          'De los gastos de {x}, ¿cuánto es imprescindible?',
+        ),
+        help: 'Opcional.',
+        relevance: 'Separa gasto imprescindible del resto.',
+        missing: 'No se calcula la cobertura de gastos imprescindibles.',
+      },
+    ],
+  },
+  {
+    questions: [
+      {
+        id: 'exp_contribution',
+        section: 'Q03',
+        type: 'money',
+        periods: recurring,
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: 'Combinado con dos o más personas adultas',
+        applies: (c) => c.mode === 'combined' && many(c),
+        text: '¿Cuánto aportas tú a los gastos comunes?',
+        help: 'La cantidad real, aunque no sea a partes iguales.',
+        relevance: 'Gasto individual sin suponer un reparto.',
+        missing: 'No se puede calcular tu gasto individual.',
+      },
+      {
+        id: 'debt_types',
+        section: 'Q04',
+        type: 'multi',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) =>
+          household(c) ? '¿Qué deudas hay en el hogar?' : '¿Qué deudas tienes?',
+        help: 'Incluye lo que debas a familiares y las compras a plazos.',
+        options: [...debtTypes, none('Ninguna')],
+        relevance: 'Obligaciones de pago.',
+        missing: 'Las deudas quedan sin conocer; no se supone que no haya.',
+      },
+      ...debtTypes.map((type): Question => ({
+        id: `debt_count_${type.id}`,
+        section: 'Q04',
+        type: 'count',
+        required: true,
+        min: 1,
+        max: 6,
+        allow: ['declined'],
+        appliesText: `Se ha marcado «${type.label}»`,
+        applies: (c) => has(c.known('debt_types'), type.id),
+        text: `¿Cuántas deudas de este tipo hay: ${type.label.toLowerCase()}?`,
+        relevance: 'Distingue deudas individuales y compartidas.',
+        missing: 'Se preguntará por una sola.',
+      })),
+    ],
+  },
+  {
+    repeat: 'debt',
+    questions: [
+      {
+        id: 'debt_balance',
+        section: 'Q04',
+        type: 'money',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) => `¿Cuánto queda por pagar de: ${debtName(c)}?`,
+        relevance: 'Pasivo pendiente.',
+        missing: 'El endeudamiento total queda incompleto.',
+      },
+      {
+        id: 'debt_payment',
+        section: 'Q04',
+        type: 'money',
+        periods: ['monthly', 'quarterly', 'annual'],
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) => `¿Qué cuota se paga por: ${debtName(c)}?`,
+        help: 'La cuota completa. Si ahora no se paga nada, pon 0.',
+        relevance: 'Carga mensual de la deuda.',
+        missing: 'No se conocerá la carga mensual de deuda.',
+      },
+      {
+        id: 'debt_rate',
+        section: 'Q04',
+        type: 'percent',
+        allow: [...all],
+        text: (c) => `¿Qué interés (TAE) tiene: ${debtName(c)}?`,
+        help: 'Opcional. Suele figurar en el contrato o en el extracto.',
+        relevance: 'Coste del crédito.',
+        missing: 'No se podrá valorar lo cara que es la deuda.',
+      },
+      {
+        id: 'debt_owner',
+        section: 'Q04',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: ownerText,
+        applies: ownerApplies,
+        text: (c) => `¿Quién responde legalmente de: ${debtName(c)}?`,
+        help: 'A nombre de quién está la deuda.',
+        options: ownerOptions('Tuya', 'Compartida'),
+        relevance: 'Responsabilidad legal.',
+        missing: 'No se asigna a nadie ni se reparte.',
+      },
+      {
+        id: 'debt_liable',
+        section: 'Q04',
+        type: 'multi',
+        required: true,
+        allow: [...all],
+        appliesText:
+          'Hogar con varias personas adultas y deuda compartida con alguien de fuera, o entre tres o más',
+        applies: (c) =>
+          many(c) &&
+          (ownerOf(c, 'debt') === 'shared_outside' ||
+            (ownerOf(c, 'debt') === 'shared' && c.adults.length > 2)),
+        text: (c) => `¿Qué personas del hogar responden de: ${debtName(c)}?`,
+        options: (c) =>
+          c.adults.map((a) => ({ id: a.key, label: a.self ? 'Tú' : a.label })),
+        relevance: 'Responsabilidad legal de cada persona.',
+        missing: 'No se sabrá a quién se puede exigir.',
+      },
+      {
+        id: 'debt_payer',
+        section: 'Q04',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText: ownerText,
+        applies: ownerApplies,
+        text: (c) => `¿Quién paga en realidad la cuota de: ${debtName(c)}?`,
+        help: 'Puede no ser quien responde de la deuda.',
+        options: payerOptions,
+        relevance: 'Carga mensual de cada persona.',
+        missing: 'No se sabrá quién soporta la cuota.',
+      },
+      {
+        id: 'debt_share',
+        section: 'Q04',
+        type: 'money',
+        periods: monthly,
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText:
+          'La cuota se paga entre varias personas (personal o combinado)',
+        applies: (c) => c.mode !== 'household' && splitPayment(c),
+        text: '¿Cuánto pagas tú de esa cuota al mes?',
+        help: 'No se supone que sea la mitad.',
+        relevance: 'Tu carga individual.',
+        missing: 'Tu carga de deuda queda incompleta.',
+      },
+      {
+        id: 'card_payment',
+        section: 'Q04',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        appliesText: 'La deuda es una tarjeta de crédito',
+        applies: (c) => c.instance.type === 'credit_card',
+        text: '¿Cómo pagas normalmente esta tarjeta?',
+        options: opts(
+          ['full', 'Todo el saldo cada mes'],
+          ['partial', 'Una parte'],
+          ['minimum', 'Solo el mínimo'],
+        ),
+        relevance: 'Deuda revolvente.',
+        missing: 'No se sabrá si la tarjeta genera intereses.',
+      },
+      {
+        id: 'debt_arrears',
+        section: 'Q04',
+        type: 'yesno',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) => `¿Hay pagos atrasados en: ${debtName(c)}?`,
+        relevance: 'Impagos.',
+        missing: 'No se podrá saber si hay impagos.',
+      },
+    ],
+  },
+  {
+    repeat: 'debtShare',
+    questions: [
+      ...part('debt'),
+      {
+        id: 'debt_pays',
+        section: 'Q04',
+        type: 'money',
+        periods: monthly,
+        required: true,
+        allow: [...all],
+        appliesText:
+          'La cuota se paga entre varias personas; en hogar y combinado, por cada otra persona adulta',
+        applies: (c) => household(c) && !c.instance.self && splitPayment(c),
+        text: (c) =>
+          `¿Cuánto paga ${c.instance.label.split(' · ')[1]} al mes de: ${c.instance.label.split(' · ')[0]!.toLowerCase()}?`,
+        relevance: 'Carga de cada persona.',
+        missing: 'La cuota que asume el hogar queda incompleta.',
+      },
+    ],
+  },
+  {
+    questions: [
+      {
+        id: 'credit_essentials',
+        section: 'Q04',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        text: '¿Usas crédito para pagar cosas básicas, como comida o recibos?',
+        options: opts(
+          ['never', 'Nunca'],
+          ['sometimes', 'Alguna vez'],
+          ['often', 'Varias veces al año'],
+          ['monthly', 'Casi todos los meses'],
+        ),
+        relevance: 'Señal de que el presupuesto no alcanza.',
+        missing: 'No se detectará el uso de crédito para lo básico.',
+        critical: true,
+      },
+      {
+        id: 'credit_amount',
+        section: 'Q04',
+        type: 'money',
+        periods: monthly,
+        required: true,
+        allow: [...all],
+        appliesText: 'Usa crédito para gastos básicos',
+        applies: (c) =>
+          ['sometimes', 'often', 'monthly'].includes(
+            c.known('credit_essentials') as string,
+          ),
+        text: '¿Qué cantidad sueles cubrir así en un mes en que lo usas?',
+        relevance: 'Tamaño del descuadre.',
+        missing: 'No se conocerá cuánto falta.',
+      },
+      {
+        id: 'credit_cause',
+        section: 'Q04',
+        type: 'multi',
+        required: true,
+        allow: [...all],
+        appliesText: 'Usa crédito para gastos básicos',
+        applies: (c) =>
+          ['sometimes', 'often', 'monthly'].includes(
+            c.known('credit_essentials') as string,
+          ),
+        text: '¿Por qué suele faltar dinero?',
+        options: opts(
+          ['income', 'Los ingresos no alcanzan'],
+          ['irregular', 'Los ingresos cambian'],
+          ['unexpected', 'Gastos imprevistos'],
+          ['timing', 'Las fechas de cobro y pago no coinciden'],
+          ['spending', 'Gasto más de lo previsto'],
+        ),
+        relevance: 'Origen del descuadre.',
+        missing: 'No se conocerá la causa.',
+      },
+      {
+        id: 'cash',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) =>
+          household(c)
+            ? 'Sumando a todo el hogar, ¿cuánto dinero hay en cuentas y efectivo?'
+            : '¿Cuánto dinero tienes en cuentas y efectivo?',
+        help: 'Sin contar depósitos a plazo ni inversiones.',
+        relevance: 'Liquidez inmediata.',
+        missing: 'No se podrá valorar la liquidez.',
+      },
+      {
+        id: 'cash_own',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        appliesText: 'Combinado con dos o más personas adultas',
+        applies: (c) => c.mode === 'combined' && many(c),
+        text: 'De esa cantidad, ¿cuánto es solo tuyo?',
+        relevance: 'Liquidez individual.',
+        missing: 'No se conocerá tu liquidez propia.',
+      },
+      {
+        id: 'cash_joint',
+        section: 'Q05',
+        type: 'money',
+        allow: [...all],
+        appliesText:
+          'Combinado con varias personas adultas, o personal sin vivir solo',
+        applies: (c) =>
+          c.mode === 'combined'
+            ? many(c)
+            : c.mode === 'personal' && notAlone(c),
+        text: (c) =>
+          c.mode === 'combined'
+            ? 'De esa cantidad, ¿cuánto está en cuentas conjuntas?'
+            : 'Aparte, ¿cuánto hay en cuentas conjuntas que puedas usar?',
+        help: 'Opcional. No se atribuye a nadie.',
+        relevance: 'Dinero accesible pero compartido.',
+        missing: 'No se distinguirá el dinero conjunto.',
+      },
+      {
+        id: 'saving_monthly',
+        section: 'Q05',
+        type: 'money',
+        periods: monthly,
+        required: true,
+        allow: [...all],
+        text: (c) =>
+          household(c)
+            ? '¿Cuánto ahorra el hogar en un mes normal?'
+            : '¿Cuánto ahorras en un mes normal?',
+        help: 'Si no queda nada, pon 0.',
+        relevance: 'Capacidad de ahorro declarada.',
+        missing: 'No se podrá contrastar el ahorro con el margen.',
+      },
+      {
+        id: 'saving_own',
+        section: 'Q05',
+        type: 'money',
+        periods: monthly,
+        required: true,
+        allow: [...all],
+        appliesText: 'Combinado con dos o más personas adultas',
+        applies: (c) => c.mode === 'combined' && many(c),
+        text: 'De ese ahorro mensual, ¿cuánto es tuyo?',
+        relevance: 'Ahorro individual.',
+        missing: 'No se conocerá tu ahorro propio.',
+      },
+      {
+        id: 'reserve',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        text: '¿Cuánto de ese dinero está reservado para emergencias?',
+        relevance: 'Colchón separado del gasto corriente.',
+        missing: 'No se distinguirá el colchón del resto.',
+      },
+      {
+        id: 'unexpected_cover',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        text: '¿Qué imprevisto podrías pagar hoy sin pedir prestado?',
+        help: 'La cantidad máxima. Si ninguno, pon 0.',
+        relevance: 'Respuesta ante imprevistos.',
+        missing: 'No se podrá valorar la respuesta a un imprevisto.',
+      },
+      {
+        id: 'restricted',
+        section: 'Q05',
+        type: 'yesno',
+        required: true,
+        allow: [...all],
+        text: 'De ese dinero, ¿hay una parte que no puedas usar de inmediato?',
+        help: 'Por ejemplo, dinero bloqueado o con penalización.',
+        relevance: 'Disponibilidad real del ahorro.',
+        missing: 'Se desconoce si todo el ahorro está disponible.',
+      },
+      {
+        id: 'restricted_amount',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        appliesText: 'Hay ahorro no disponible',
+        applies: (c) => c.known('restricted') === 'yes',
+        text: '¿Cuánto dinero no está disponible?',
+        relevance: 'Liquidez efectiva.',
+        missing: 'La liquidez disponible queda sin precisar.',
+      },
+      {
+        id: 'restricted_own',
+        section: 'Q05',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        appliesText:
+          'Combinado con varias personas adultas y dinero no disponible',
+        applies: (c) =>
+          c.mode === 'combined' && many(c) && c.known('restricted') === 'yes',
+        text: '¿Cuánto de lo no disponible es tuyo?',
+        relevance: 'Liquidez individual.',
+        missing: 'No se conocerá tu dinero disponible.',
+      },
+      {
+        id: 'asset_types',
+        section: 'Q06',
+        type: 'multi',
+        required: true,
+        allow: [...all],
+        text: (c) =>
+          household(c)
+            ? '¿Qué bienes o inversiones hay en el hogar?'
+            : '¿Qué bienes o inversiones tienes?',
+        help: 'El dinero en cuentas ya está contado.',
+        options: [...assetTypes, none('Ninguno')],
+        relevance: 'Patrimonio, separando lo líquido de lo que no lo es.',
+        missing: 'El patrimonio queda sin conocer.',
+      },
+      ...assetTypes
+        .filter((t) => countable.includes(t.id))
+        .map((type): Question => ({
+          id: `asset_count_${type.id}`,
+          section: 'Q06',
+          type: 'count',
+          min: 1,
+          max: 6,
+          appliesText: `Se ha marcado «${type.label}» y hay otras personas implicadas`,
+          applies: (c) => others(c) && has(c.known('asset_types'), type.id),
+          text: `¿Cuántos hay de este tipo: ${type.label.toLowerCase()}?`,
+          help: 'Opcional. Útil si son de personas distintas.',
+          relevance: 'Permite titulares distintos.',
+          missing: 'Se preguntará por uno solo, con su valor total.',
+        })),
+    ],
+  },
+  {
+    repeat: 'asset',
+    questions: [
+      {
+        id: 'asset_value',
+        section: 'Q06',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        text: (c) => `¿Qué valor aproximado tiene: ${debtName(c)}?`,
+        help: 'Valor total, aunque sea compartido. No restes las deudas.',
+        relevance: 'Activo del patrimonio.',
+        missing: 'El patrimonio queda incompleto.',
+      },
+      {
+        id: 'asset_owner',
+        section: 'Q06',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        appliesText: ownerText,
+        applies: ownerApplies,
+        text: (c) => `¿A nombre de quién está: ${debtName(c)}?`,
+        options: ownerOptions('Tuyo', 'Compartido'),
+        relevance: 'Titularidad legal.',
+        missing: 'No se asigna a nadie ni se reparte.',
+      },
+    ],
+  },
+  { repeat: 'assetShare', questions: part('asset') },
+  {
+    questions: [
+      {
+        id: 'other_liabilities',
+        section: 'Q06',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        text: '¿Debes algo más que no haya salido?',
+        help: 'Impuestos o recibos atrasados. Si no, pon 0.',
+        relevance: 'Pasivo no financiero.',
+        missing: 'Puede haber obligaciones sin contar.',
+      },
+      {
+        id: 'other_liabilities_own',
+        section: 'Q06',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        appliesText: 'Combinado con varias personas adultas y hay otras deudas',
+        applies: (c) => {
+          const total = c.known('other_liabilities');
+          return (
+            c.mode === 'combined' &&
+            many(c) &&
+            typeof total === 'object' &&
+            !Array.isArray(total) &&
+            parseAmount(total.min) !== 0
+          );
+        },
+        text: 'De eso, ¿cuánto debes tú?',
+        relevance: 'Pasivo individual.',
+        missing: 'Tu patrimonio neto queda incompleto.',
+      },
+      ...(
+        [
+          ['impulse', '¿Compras por impulso?', 'Gasto no planificado.'],
+          [
+            'unneeded',
+            '¿Compras cosas que luego no usas o no necesitas?',
+            'Gasto prescindible.',
+          ],
+          [
+            'overspend',
+            '¿Gastas más de lo que ingresas?',
+            'Gasto por encima del ingreso.',
+          ],
+          [
+            'avoidance',
+            '¿Aplazas mirar tus cuentas o cartas del banco?',
+            'Evitación financiera.',
+          ],
+        ] as const
+      ).map(([id, text, relevance]): Question => ({
+        id,
+        section: 'Q07',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        options: frequency,
+        text,
+        relevance,
+        missing: 'No se valorará este hábito.',
+      })),
+      {
+        id: 'hidden',
+        section: 'Q07',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        options: frequency,
+        appliesText:
+          'No vive sin nadie más, o el hogar tiene dos o más personas adultas',
+        applies: (c) => notAlone(c) || many(c),
+        text: '¿Haces compras o tienes deudas que en casa no conocen?',
+        help: 'Solo sobre ti. No se comparte con nadie.',
+        relevance: 'Obligaciones ocultas que afectan al hogar.',
+        missing: 'No se valorará este hábito.',
+      },
+      {
+        id: 'budget',
+        section: 'Q07',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        text: '¿Sigues un presupuesto?',
+        options: opts(
+          ['yes', 'Sí, y lo cumplo'],
+          ['partly', 'A medias'],
+          ['no', 'No tengo'],
+        ),
+        relevance: 'Planificación del gasto.',
+        missing: 'No se valorará la planificación.',
+      },
+      {
+        id: 'credit_compare',
+        section: 'Q07',
+        type: 'single',
+        required: true,
+        allow: [...withNA],
+        appliesText: 'Hay alguna deuda',
+        applies: (c) => debtTypes.some((t) => has(c.known('debt_types'), t.id)),
+        text: 'Antes de pedir crédito, ¿comparas su coste total?',
+        options: opts(
+          ['always', 'Siempre'],
+          ['sometimes', 'A veces'],
+          ['never', 'No'],
+        ),
+        relevance: 'Forma de decidir sobre el crédito.',
+        missing: 'No se valorará este hábito.',
+      },
+      {
+        id: 'loss_months',
+        section: 'Q08',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) =>
+          household(c)
+            ? 'Si el hogar dejara de ingresar, ¿cuánto tiempo podría cubrir sus gastos?'
+            : 'Si dejaras de ingresar, ¿cuánto tiempo podrías cubrir tus gastos?',
+        options: months,
+        relevance: 'Resistencia ante la pérdida de ingresos.',
+        missing: 'No se conocerá la resistencia percibida.',
+      },
+      {
+        id: 'drop30',
+        section: 'Q08',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: 'Si los ingresos bajaran un 30 %, ¿qué pasaría?',
+        options: opts(
+          ['fine', 'Se podría pagar todo'],
+          ['cut', 'Habría que recortar gastos no básicos'],
+          ['essentials', 'Costaría pagar gastos básicos'],
+          ['debts', 'No se podrían pagar las deudas'],
+        ),
+        relevance: 'Escenario adverso.',
+        missing: 'No se valorará el escenario de caída de ingresos.',
+      },
+      {
+        id: 'drop30_first',
+        section: 'Q08',
+        type: 'multi',
+        required: true,
+        allow: [...all],
+        appliesText: 'Con un 30 % menos costaría pagar lo básico o las deudas',
+        applies: (c) =>
+          ['essentials', 'debts'].includes(c.known('drop30') as string),
+        text: '¿Qué pagos costaría más mantener?',
+        options: opts(
+          ['housing', 'Vivienda'],
+          ['utilities', 'Suministros'],
+          ['food', 'Alimentación'],
+          ['debts', 'Deudas'],
+          ['dependants', 'Cuidado de dependientes'],
+          ['other', 'Otros'],
+        ),
+        relevance: 'Obligaciones en riesgo.',
+        missing: 'No se sabrá qué pagos peligran.',
+      },
+      {
+        id: 'support',
+        section: 'Q08',
+        type: 'yesno',
+        required: true,
+        allow: [...all],
+        text: 'En una emergencia, ¿hay alguien que pueda ayudarte económicamente?',
+        relevance: 'Apoyo externo.',
+        missing: 'No se tendrá en cuenta ningún apoyo.',
+      },
+      {
+        id: 'surprises',
+        section: 'Q08',
+        type: 'single',
+        required: true,
+        allow: [...all],
+        text: 'En el último año, ¿cuántos gastos imprevistos importantes hubo?',
+        options: opts(
+          ['none', 'Ninguno'],
+          ['one', 'Uno'],
+          ['several', 'Varios'],
+        ),
+        relevance: 'Frecuencia de imprevistos.',
+        missing: 'No se conocerá la frecuencia de imprevistos.',
+      },
+      {
+        id: 'one_payer',
+        section: 'Q08',
+        type: 'yesno',
+        required: true,
+        allow: [...all],
+        appliesText: 'Modo personal con ingresos de una sola fuente',
+        applies: (c) =>
+          c.mode === 'personal' &&
+          (c.known('income_sources', 'a1') as string[] | undefined)?.length ===
+            1,
+        text: '¿Todo ese ingreso depende de un solo pagador o cliente?',
+        relevance: 'Concentración de ingresos.',
+        missing: 'No se valorará la concentración.',
+      },
+      {
+        id: 'earner_loss',
+        section: 'Q08',
+        type: 'single',
+        required: true,
+        critical: true,
+        allow: [...all],
+        appliesText:
+          'Hogar con dos o más personas adultas y una sola con ingresos (las demás sin ellos, confirmado)',
+        applies: (c) => many(c) && singleEarner(c),
+        text: 'Solo una persona ingresa. Si perdiera ese ingreso, ¿cuánto aguantaría el hogar?',
+        options: months,
+        relevance: 'Concentración de ingresos del hogar.',
+        missing: 'No se valorará la dependencia de una persona.',
+      },
+      {
+        id: 'earner_backup',
+        section: 'Q08',
+        type: 'yesno',
+        required: true,
+        allow: [...all],
+        appliesText: 'La misma condición que la pregunta anterior',
+        applies: (c) => many(c) && singleEarner(c),
+        text: '¿Podría otra persona del hogar empezar a ingresar pronto?',
+        relevance: 'Capacidad de reacción.',
+        missing: 'No se tendrá en cuenta otra fuente.',
+      },
+    ],
+  },
+];
+
+function singleEarner(c: Context): boolean {
+  const answers = c.adults.map((a) => c.known('income_has', a.key));
+  return (
+    answers.filter((a) => a === 'yes').length === 1 &&
+    answers.filter((a) => a === 'no').length === c.adults.length - 1
+  );
+}
+
+/** Asked in section Q09 only when the expenses exceed the income. */
+export const deficitQuestion: Question = {
+  id: 'deficit_cover',
+  section: 'Q09',
+  type: 'multi',
+  required: true,
+  allow: [...all],
+  appliesText:
+    'Los gastos y cuotas declarados superan con seguridad a los ingresos',
+  text: 'Los gastos y cuotas que has indicado superan a los ingresos. ¿Cómo se cubre la diferencia?',
+  help: 'No es un juicio: sirve para entender la situación.',
+  options: [
+    ...opts(
+      ['savings', 'Con ahorros'],
+      ['credit', 'Con crédito'],
+      ['family', 'Con ayuda de otras personas'],
+      ['unpaid', 'Quedan pagos pendientes'],
+    ),
+    {
+      id: 'estimate',
+      label: 'No se cubre: alguna cifra está mal',
+      exclusive: true,
+    },
+  ],
+  relevance: 'Retiradas de ahorro, endeudamiento e impagos.',
+  missing: 'El indicador de margen queda como no fiable.',
+};
+
+export const clarifyOptions = opts(
+  ['fix', 'Quiero corregir las cifras'],
+  ['explained', 'Son correctas'],
+  ['unsure', 'No estoy seguro'],
+);
