@@ -496,3 +496,159 @@ describe('validation', () => {
     ).toMatch(/pagas/);
   });
 });
+
+const outcomes = (mode: AssessmentMode, answers: Answers) => {
+  const result = run(mode, answers);
+  return (['individual', 'household'] as const).flatMap((view) =>
+    Object.entries(result[view] ?? {}).map(
+      ([name, o]) => [`${view}.${name}`, o as Outcome] as const,
+    ),
+  );
+};
+
+describe('P02.1 invariants', () => {
+  const baseline = new Map(outcomes('combined', couple));
+  const questions = new Map(
+    buildQuestionnaire('combined', couple).steps.map((s) => [s.id, s.question]),
+  );
+  const amounts = Object.keys(couple).filter(
+    (id) => questions.get(id)?.type === 'money',
+  );
+
+  it.each(
+    Object.keys(couple).filter((id) =>
+      questions.get(id)?.allow?.includes('unknown'),
+    ),
+  )('%s unknown never yields a different complete figure', (id) => {
+    for (const [name, o] of outcomes('combined', {
+      ...couple,
+      [id]: unknown,
+    })) {
+      if (o.status === 'complete') {
+        expect(o.value, name).toEqual(value(baseline.get(name)));
+      }
+    }
+  });
+
+  /** Every amount at `factor` times its figure, or between both. */
+  const scaled = (ids: string[], range: boolean, factor = 1.1) => ({
+    ...couple,
+    ...Object.fromEntries(
+      ids.map((id) => {
+        const money = (couple[id] as { value: { min: string } }).value;
+        const top = String(Math.round(Number(money.min) * factor));
+        return [
+          id,
+          k(
+            range
+              ? { ...money, max: top }
+              : { ...money, min: top, max: undefined },
+          ),
+        ];
+      }),
+    ),
+  });
+
+  it.each(amounts)('a range in %s covers both of its ends', (id) => {
+    const low = baseline;
+    const high = new Map(outcomes('combined', scaled([id], false)));
+    for (const [name, o] of outcomes('combined', scaled([id], true))) {
+      for (const end of [low.get(name), high.get(name)]) {
+        if (o.status !== 'complete' || end?.status !== 'complete') continue;
+        expect(o.value.min, name).toBeLessThanOrEqual(end.value.min);
+        expect(o.value.max, name).toBeGreaterThanOrEqual(end.value.max);
+      }
+    }
+  });
+
+  it('deducts each instalment exactly once', () => {
+    const without = run('combined', {
+      ...couple,
+      debt_types: k(['none']),
+    });
+    const flow = (r: typeof without, view: 'individual' | 'household') =>
+      (value(r[view]?.cashFlow) as { min: number }).min;
+    const withDebts = run('combined', couple);
+    expect(flow(without, 'individual') - flow(withDebts, 'individual')).toBe(
+      45_000,
+    );
+    expect(flow(without, 'household') - flow(withDebts, 'household')).toBe(
+      55_000,
+    );
+  });
+
+  it('keeps internal transfers out of the household', () => {
+    const other = new Map(
+      outcomes('combined', { ...couple, exp_contribution: month('100') }),
+    );
+    for (const [name, o] of baseline) {
+      if (name.startsWith('household.')) {
+        expect(value(other.get(name)), name).toEqual(value(o));
+      }
+    }
+    expect(value(other.get('individual.expenses'))).toEqual(exact(400));
+  });
+
+  it('asks only what the mode needs', () => {
+    const asked = (mode: AssessmentMode) =>
+      buildQuestionnaire(mode, couple).steps.map((s) => s.id);
+    const personal = asked('personal');
+    for (const id of [
+      'adults',
+      'income_has:a2',
+      'exp_personal:a1',
+      'exp_contribution',
+      'cash_own',
+      'debt_pays:mortgage-1.a2',
+      'debt_part_basis:mortgage-1.a2',
+    ]) {
+      expect(personal).not.toContain(id);
+    }
+    const house = asked('household');
+    for (const id of [
+      'exp_contribution',
+      'cash_own',
+      'cash_joint',
+      'saving_own',
+      'restricted_own',
+      'debt_share:mortgage-1',
+      'other_liabilities_own',
+    ]) {
+      expect(house).not.toContain(id);
+    }
+    expect(personal.length).toBeLessThan(house.length);
+    expect(house.length).toBeLessThan(asked('combined').length);
+  });
+});
+
+describe('P02.1 suspected defects', () => {
+  it('tells people not to put instalments in their expenses', () => {
+    for (const mode of ['personal', 'household', 'combined'] as const) {
+      const spendingSteps = buildQuestionnaire(mode, couple).steps.filter(
+        (s) =>
+          /^exp_(?!essential|personal_essential)/.test(s.id) &&
+          s.question.type === 'money',
+      );
+      for (const step of spendingSteps) {
+        expect(step.help, `${mode} ${step.id}`).toContain('cuotas');
+      }
+    }
+  });
+
+  it('notices more of your own restricted money than you have', () => {
+    const { contradictions } = buildQuestionnaire('combined', {
+      ...couple,
+      cash_own: eur('100'),
+    });
+    expect(contradictions.map((c) => c.id)).toContain('restricted_cash_own');
+  });
+});
+
+it('gives no liquidity figure when restricted money exceeds the money held', () => {
+  const { household } = run('combined', {
+    ...couple,
+    restricted_amount: eur('20000'),
+  });
+  expect(household?.availableCash.status).toBe('unavailable');
+  expect(household?.essentialCoverage.status).toBe('unavailable');
+});

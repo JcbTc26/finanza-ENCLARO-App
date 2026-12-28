@@ -111,6 +111,8 @@ export const expenseCategories = [
   ['other', 'otros gastos que no hayan salido'],
 ] as const;
 
+const noDebts = 'No incluyas cuotas de deudas ni compras a plazos.';
+
 const expense = ([id, name]: (typeof expenseCategories)[number]): Question => ({
   id: `exp_${id}`,
   section: 'Q03',
@@ -125,11 +127,11 @@ const expense = ([id, name]: (typeof expenseCategories)[number]): Question => ({
       : `¿Cuánto pagas tú en ${name}?`,
   help: (c) => {
     if (!household(c)) {
-      return 'Si compartes el gasto, indica solo la parte que pagas.';
+      return `Si compartes el gasto, indica solo tu parte. ${noDebts}`;
     }
     return many(c)
-      ? 'Solo gastos compartidos. Los personales se preguntan después.'
-      : 'Si no hay este gasto, pon 0.';
+      ? `Solo gastos compartidos. ${noDebts}`
+      : `Si no hay este gasto, pon 0. ${noDebts}`;
   },
   ...(id === 'care' && {
     appliesText: 'Hay al menos una persona dependiente',
@@ -609,7 +611,7 @@ export const blocks: Block[] = [
           household(c)
             ? '¿Cuánto suman los gastos anuales o imprevistos del hogar?'
             : '¿Cuánto suman tus gastos anuales o imprevistos?',
-        help: 'Seguros, impuestos, reparaciones o vacaciones que no hayas contado.',
+        help: `Seguros, impuestos, reparaciones o vacaciones. ${noDebts}`,
         relevance: 'Gastos que suelen olvidarse en el presupuesto mensual.',
         missing: 'El gasto real puede ser mayor que el declarado.',
       },
@@ -651,7 +653,7 @@ export const blocks: Block[] = [
           '¿Cuánto gastas al mes en cosas solo tuyas?',
           '¿Cuánto gasta {x} en cosas solo suyas?',
         ),
-        help: 'Lo que no hayáis contado como gasto común.',
+        help: `Lo que no sea gasto común. ${noDebts}`,
         relevance: 'Separa lo personal de lo compartido.',
         missing: 'El gasto del hogar queda incompleto.',
       },
@@ -686,7 +688,7 @@ export const blocks: Block[] = [
         appliesText: 'Combinado con dos o más personas adultas',
         applies: (c) => c.mode === 'combined' && many(c),
         text: '¿Cuánto aportas tú a los gastos comunes?',
-        help: 'La cantidad real, aunque no sea a partes iguales.',
+        help: 'La cantidad real. Resta las cuotas de deudas: se preguntan aparte.',
         relevance: 'Gasto individual sin suponer un reparto.',
         missing: 'No se puede calcular tu gasto individual.',
       },

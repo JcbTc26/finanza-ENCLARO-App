@@ -221,6 +221,12 @@ export function findContradictions(facts: Facts): Contradiction[] {
     'Tu dinero no disponible supera el total no disponible.',
   );
   exceeds(
+    'restricted_own',
+    'cash_own',
+    'restricted_cash_own',
+    'Tu dinero no disponible supera tu propio dinero.',
+  );
+  exceeds(
     'other_liabilities_own',
     'other_liabilities',
     'liabilities_own',

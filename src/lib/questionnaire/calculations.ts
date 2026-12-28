@@ -437,8 +437,10 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
   const nothing = amount(facts, 'other_liabilities')?.max === 0;
   if (!nothing) addAnswer(liabilities, facts, otherId, undefined, amount);
 
+  const excess = 'Lo no disponible supera el dinero declarado.';
   const available = () =>
     derive([held, restricted], (h, r) => {
+      if (r!.min > h!.max) return excess;
       const value = difference(h!, r!);
       return { min: Math.max(0, value.min), max: Math.max(0, value.max) };
     });
@@ -447,6 +449,7 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
     return derive([held, restricted, ...need], (h, r, e, p) => {
       const low = e!.min + (p?.min ?? 0);
       const high = e!.max + (p?.max ?? 0);
+      if (r!.min > h!.max) return excess;
       if (low <= 0) return 'No hay gasto imprescindible que cubrir.';
       const cash = difference(h!, r!);
       // Needs are annual cents: ×12 gives months, ×100 keeps hundredths.
