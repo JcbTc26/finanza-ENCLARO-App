@@ -1,0 +1,9 @@
+node_modules
+dist
+.astro
+.npm-cache
+.playwright-browsers
+playwright-report
+test-results
+coverage
+package-lock.json

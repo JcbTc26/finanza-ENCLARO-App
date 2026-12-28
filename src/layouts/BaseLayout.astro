@@ -1,0 +1,85 @@
+---
+import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'ENCLARO — Tus finanzas, sin filtros.',
+  description = 'Estamos preparando una forma clara de entender tus finanzas personales y familiares.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0F5D4F" />
+    <link rel="icon" href="/brand/enclaro-favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">
+      Saltar al contenido
+    </a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <BrandLogo variant="compact" href="/" />
+        <nav class="site-header__nav" aria-label="Navegación principal">
+          <a href="#como-funciona">Cómo funciona</a>
+          <a href="#privacidad">Privacidad</a>
+          <a class="site-header__cta" href="#como-funciona">
+            Descubrir cómo funciona <span aria-hidden="true">→</span>
+          </a>
+        </nav>
+        <details class="site-menu">
+          <summary aria-label="Menú">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18"></path>
+            </svg>
+          </summary>
+          <nav aria-label="Navegación móvil">
+            <a href="#como-funciona">Cómo funciona</a>
+            <a href="#privacidad">Privacidad</a>
+          </nav>
+        </details>
+      </div>
+    </header>
+    <main id="contenido">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div>
+          <BrandLogo variant="horizontal" href="/" inverse />
+        </div>
+        <p>Una mirada más clara empieza contigo.</p>
+        <span>© {new Date().getFullYear()} ENCLARO</span>
+      </div>
+    </footer>
+    <script>
+      // The menu works without this; it only closes it after use.
+      const menu = document.querySelector<HTMLDetailsElement>('.site-menu');
+      menu?.addEventListener('click', (event) => {
+        if ((event.target as Element).closest('a')) menu.open = false;
+      });
+      menu?.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !menu.open) return;
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      });
+    </script>
+  </body>
+</html>

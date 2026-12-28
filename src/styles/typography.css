@@ -1,0 +1,46 @@
+/* Manrope is self-hosted from @fontsource (OFL); no third-party font requests. */
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+
+:root {
+  --font-sans: Manrope, system-ui, Arial, sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* rem + vw keeps text responsive and still zoomable */
+  --text-label: 0.75rem;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-lead: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --text-h3: clamp(1.125rem, 1.07rem + 0.25vw, 1.25rem);
+  --text-h2-card: clamp(1.4rem, 1.2rem + 0.9vw, 1.8rem);
+  --text-h2: clamp(2.125rem, 1.4rem + 3vw, 3.5rem);
+  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5rem);
+  --text-figure: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: 1.6;
+}
+h1,
+h2,
+h3 {
+  font-weight: var(--weight-bold);
+  text-wrap: balance;
+}
+
+/* Amounts, percentages and scores */
+.figure {
+  font-size: var(--text-figure);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}

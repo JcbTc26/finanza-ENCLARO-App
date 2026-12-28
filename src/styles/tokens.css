@@ -1,0 +1,51 @@
+/* Single source of truth for ENCLARO colours, shape and spacing. See docs/BRAND_GUIDELINES.md. */
+:root {
+  /* Brand */
+  --color-primary: #0f5d4f;
+  --color-secondary: #2e8b73;
+  --color-support: #cfe8de;
+  --color-accent: #f5c26b;
+  --color-deep: #123b32;
+
+  /* Surfaces */
+  --color-background: #f8faf7;
+  --color-white: #ffffff;
+
+  /* Functional: always pair with text or an icon, never colour alone */
+  --color-success: #39816b;
+  --color-warning: #b77927;
+  --color-danger: #b64d48;
+
+  /* Derived from the palette above; no new hues */
+  --color-text: var(--color-deep);
+  /* Warning hue darkened until it is readable as small text */
+  --color-warning-text: color-mix(
+    in srgb,
+    var(--color-warning) 75%,
+    var(--color-deep)
+  );
+  --color-text-muted: color-mix(
+    in srgb,
+    var(--color-deep) 82%,
+    var(--color-white)
+  );
+  --color-support-soft: color-mix(
+    in srgb,
+    var(--color-support) 45%,
+    var(--color-white)
+  );
+  --color-border: var(--color-support);
+  --color-border-control: var(--color-secondary);
+  --color-focus: var(--color-primary);
+  --color-on-dark: var(--color-background);
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.4rem;
+  --radius-pill: 100rem;
+  --shadow-card: 0 18px 50px
+    color-mix(in srgb, var(--color-deep) 6%, transparent);
+  --shadow-raised: 0 24px 70px
+    color-mix(in srgb, var(--color-deep) 9%, transparent);
+  --container: 72rem;
+  --duration-fast: 160ms;
+}

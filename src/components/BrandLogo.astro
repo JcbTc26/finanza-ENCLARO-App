@@ -1,0 +1,96 @@
+---
+/**
+ * Official ENCLARO lockups, served from public/brand.
+ * `compact` drops the tagline, which is illegible at navigation sizes.
+ */
+interface Props {
+  variant?: 'horizontal' | 'compact' | 'stacked';
+  inverse?: boolean;
+  href?: string;
+  class?: string;
+}
+
+const {
+  variant = 'horizontal',
+  inverse = false,
+  href,
+  class: className,
+} = Astro.props;
+
+const logos = {
+  horizontal: {
+    file: 'enclaro-logo-horizontal',
+    width: 1671,
+    height: 534,
+    alt: 'ENCLARO. Tus finanzas, sin filtros.',
+  },
+  compact: {
+    file: 'enclaro-logo-horizontal-compact',
+    width: 1671,
+    height: 533,
+    alt: 'ENCLARO',
+  },
+  stacked: {
+    file: 'enclaro-logo-stacked',
+    width: 1037,
+    height: 939,
+    alt: 'ENCLARO. Tus finanzas, sin filtros.',
+  },
+};
+const logo = logos[variant];
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  class:list={[
+    'brand-logo',
+    `brand-logo--${variant}`,
+    { 'brand-logo--inverse': inverse },
+    className,
+  ]}
+  href={href}
+>
+  <img
+    src={`/brand/${logo.file}.svg`}
+    width={logo.width}
+    height={logo.height}
+    alt={href ? `${logo.alt}, inicio` : logo.alt}
+    decoding="async"
+  />
+</Tag>
+
+<style>
+  a.brand-logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  .brand-logo {
+    display: inline-block;
+    flex: none;
+    max-width: 100%;
+  }
+  .brand-logo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .brand-logo--compact {
+    width: 10rem;
+  }
+  .brand-logo--horizontal {
+    width: 17rem;
+  }
+  .brand-logo--stacked {
+    width: 100%;
+  }
+  /* Single-colour white version for dark surfaces */
+  .brand-logo--inverse img {
+    filter: brightness(0) invert(1);
+  }
+  @media (max-width: 600px) {
+    .brand-logo--compact {
+      width: 8.5rem;
+    }
+  }
+</style>

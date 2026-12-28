@@ -1,0 +1,19 @@
+---
+/** Official ENCLARO symbol. Decorative unless a `label` is given. */
+interface Props {
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { size = 48, label = '', class: className } = Astro.props;
+---
+
+<img
+  class={className}
+  src="/brand/enclaro-symbol.svg"
+  width={size}
+  height={Math.round((size * 515) / 635)}
+  alt={label}
+  decoding="async"
+/>
