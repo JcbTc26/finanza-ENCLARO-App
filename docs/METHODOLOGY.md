@@ -93,6 +93,16 @@ El principal de una hipoteca cuenta una vez, como saldo. La cuota no se resta de
 
 **Supuestos aplicados** (figuran en `assumptions`): cuando no puede haber otra persona implicada, el bien o la deuda se atribuye a quien responde; un importe opcional dejado en blanco significa que no existe; los gastos anuales no se clasifican como imprescindibles ni prescindibles.
 
+### Cuotas y gastos
+
+Las preguntas de gasto piden no incluir cuotas de deudas ni compras a plazos: se preguntan aparte y se restan una vez. El motor no puede detectar una cuota escrita también como gasto.
+
+**Límite abierto (tarjetas):** quien paga todo el saldo cada mes y declara esa cifra como cuota, cuenta dos veces las compras que ya están en sus gastos. Cambiarlo requiere aprobar una regla.
+
+### Dinero no disponible
+
+Si supera el dinero declarado, el disponible y la cobertura quedan como no calculables, con su motivo. Nunca se presentan como 0.
+
 ### Ingresos irregulares
 
 El flujo de caja usa el intervalo entre el menor y el mayor de los tres últimos meses. Aparte se informa la media de tres meses, la de doce (si se da), el importe esperado y el actual (solo si es regular). **El ingreso sostenible no se calcula:** no hay criterio aprobado. Tres meses no recogen estacionalidad.

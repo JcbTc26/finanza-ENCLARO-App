@@ -87,6 +87,20 @@ Para repetirla: activar la depuración por USB, `adb devices -l`, `adb reverse t
 
 `calculations.test.ts` compara con cifras calculadas a mano: repartos 20/80, 50/50, 100/0, parciales y desconocidos; periodicidades y redondeo; los tres modos; datos desconocidos, no dados o que no aplican; y errores de reparto. Las preguntas nuevas tienen dos recorridos E2E. **NOT RUN:** dispositivo real para P02.
 
+### P02.1: validación (28 de diciembre de 2026)
+
+**PASS:** las 26 cifras del ejemplo coinciden con un cálculo independiente, también con las respuestas tecleadas en el teléfono. Pruebas de invariantes: ningún dato desconocido produce otra cifra completa, los rangos cubren sus extremos, las cuotas se restan una vez, las transferencias internas no afectan al hogar y cada modo pregunta solo lo suyo.
+
+**PASS en Pixel 8 Pro por ADB** (texto del sistema al 130 %, toques y teclas reales):
+
+- Combinado: 93 pantallas con deudas conjuntas e individuales, partes en porcentaje y en euros, gasto imprescindible y dinero no disponible; cuentas conjuntas y pagador cambiados desde la revisión.
+- Personal: 61 pantallas con ingreso irregular, 15 pagas, deuda compartida con alguien de fuera y cifras imposibles.
+- Sin desbordamientos, errores de consola ni peticiones externas; foco en el título, «Continuar» visible y teclado sin tapar el botón. Atrás desde una edición conserva la respuesta anterior.
+
+**NOT RUN:** modo hogar en el dispositivo, zoom al 200 %, TalkBack, Safari y Firefox.
+
+Capturas en [ux/P02](ux/P02/deuda-responsable.png).
+
 ## Revisión manual pendiente antes de publicar
 
 Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contraste y comprobación de red en el alojamiento real. Los tests de ancho verifican desbordamiento, no validan por sí mismos cada detalle visual.

@@ -42,23 +42,23 @@ La fuente de verdad es `src/lib/questionnaire/catalog.ts`. La sección «Pregunt
 
 Solo saltan cuando la contradicción es segura para todos los valores posibles; no usan márgenes de tolerancia. Hay dos niveles: **error** (las cifras no pueden ser ciertas a la vez; no admite «Son correctas») y **posible** incoherencia.
 
-| Identificador                                                                                     | Nivel   | Condición                                                                          |
-| ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
-| `shares_*`                                                                                        | Error   | Las partes suman más del 100 % o más que el total                                  |
-| `payers_*`                                                                                        | Error   | Lo que paga cada persona supera la cuota                                           |
-| `cash_split`                                                                                      | Error   | Dinero propio + conjunto > total del hogar                                         |
-| `essential_*`                                                                                     | Error   | Lo imprescindible de una persona supera sus gastos personales                      |
-| `deficit_*`                                                                                       | Posible | Gastos + cuotas pagadas > ingreso máximo (ingresos completos)                      |
-| `saving_*`                                                                                        | Posible | Ahorro mensual > ingreso máximo − gastos y cuotas conocidas                        |
-| `nopayment_*`                                                                                     | Posible | Saldo pendiente, cuota 0 y sin atrasos                                             |
-| `overpayment_*`                                                                                   | Posible | Cuota mayor que el saldo                                                           |
-| `alone_household`                                                                                 | Posible | «Vivo sin nadie más» con varias personas adultas                                   |
-| `credit_without_debt`                                                                             | Posible | Crédito habitual para lo básico y ninguna deuda                                    |
-| `food_zero`                                                                                       | Posible | Alimentación 0 sin gastos personales aparte                                        |
-| `contribution_shared`, `contribution_income`                                                      | Posible | Aportación mayor que los gastos comunes o que los ingresos propios                 |
-| `cash_own`, `saving_own`, `reserve`, `restricted`, `restricted_own`, `liabilities_own`, `cushion` | Posible | Una parte mayor que el total                                                       |
-| `months_cover`                                                                                    | Posible | El tiempo sin ingresos declarado exige más dinero del que hay y no hay inversiones |
-| `duplicate_*`                                                                                     | Posible | Dos deudas o bienes del mismo tipo con las mismas cifras                           |
+| Identificador                                                                                                            | Nivel   | Condición                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------- |
+| `shares_*`                                                                                                               | Error   | Las partes suman más del 100 % o más que el total                                  |
+| `payers_*`                                                                                                               | Error   | Lo que paga cada persona supera la cuota                                           |
+| `cash_split`                                                                                                             | Error   | Dinero propio + conjunto > total del hogar                                         |
+| `essential_*`                                                                                                            | Error   | Lo imprescindible de una persona supera sus gastos personales                      |
+| `deficit_*`                                                                                                              | Posible | Gastos + cuotas pagadas > ingreso máximo (ingresos completos)                      |
+| `saving_*`                                                                                                               | Posible | Ahorro mensual > ingreso máximo − gastos y cuotas conocidas                        |
+| `nopayment_*`                                                                                                            | Posible | Saldo pendiente, cuota 0 y sin atrasos                                             |
+| `overpayment_*`                                                                                                          | Posible | Cuota mayor que el saldo                                                           |
+| `alone_household`                                                                                                        | Posible | «Vivo sin nadie más» con varias personas adultas                                   |
+| `credit_without_debt`                                                                                                    | Posible | Crédito habitual para lo básico y ninguna deuda                                    |
+| `food_zero`                                                                                                              | Posible | Alimentación 0 sin gastos personales aparte                                        |
+| `contribution_shared`, `contribution_income`                                                                             | Posible | Aportación mayor que los gastos comunes o que los ingresos propios                 |
+| `cash_own`, `saving_own`, `reserve`, `restricted`, `restricted_own`, `restricted_cash_own`, `liabilities_own`, `cushion` | Posible | Una parte mayor que el total                                                       |
+| `months_cover`                                                                                                           | Posible | El tiempo sin ingresos declarado exige más dinero del que hay y no hay inversiones |
+| `duplicate_*`                                                                                                            | Posible | Dos deudas o bienes del mismo tipo con las mismas cifras                           |
 
 Una explicación («Son correctas») vale solo para las cifras sobre las que se dio; si cambian, caduca. «Quiero corregir» lleva a la pregunta afectada.
 

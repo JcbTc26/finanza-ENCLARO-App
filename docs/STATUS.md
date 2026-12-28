@@ -11,7 +11,7 @@ El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md
 | `npm run check`                            | PASS                 |
 | `npm run lint`                             | PASS                 |
 | `npm run format:check`                     | PASS                 |
-| `npm test` (Git Bash, PowerShell)          | PASS: 85 pruebas     |
+| `npm test` (Git Bash, PowerShell)          | PASS: 176 pruebas    |
 | `npm run build`                            | PASS                 |
 | `npm run test:e2e`                         | PASS: 47 pruebas     |
 | SVG: XML válido, solo trazados, sin raster | PASS: 6 archivos     |
@@ -69,7 +69,9 @@ Límites conocidos del modelo de datos en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTI
 
 **Implementado:** cálculos por persona y por hogar, atribución de bienes y deudas, resultados completos, parciales o no disponibles, y preguntas nuevas de titularidad y pago. Reglas y ejemplo en [METHODOLOGY.md](METHODOLOGY.md).
 
-**No ejecutado:** validación en dispositivo real de las preguntas nuevas. La de QA-02 es anterior.
+**Validado (P02.1):** ejemplo comprobado de forma independiente y preguntas nuevas probadas en un Pixel 8 Pro; detalle en [TESTING.md](TESTING.md). Se corrigieron las cuotas que podían contarse dos veces y la liquidez imposible mostrada como 0.
+
+**Pendiente de aprobación:** cómo tratar la tarjeta que se paga entera cada mes.
 
 **Pendiente de decisión:** mostrar resultados, criterio de ingreso sostenible, liquidez de cada tipo de bien y cuántas preguntas sobre las partes de otras personas merecen la pena.
 
