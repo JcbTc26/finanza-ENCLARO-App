@@ -28,7 +28,7 @@ Mismas preguntas, respuestas y hallazgos que en UX-05B.
 
 ## UX-05B: menos pantallas (29 de diciembre de 2026)
 
-**Implementado en local, sin commit ni despliegue:** las preguntas relacionadas comparten pantalla (`src/lib/questionnaire/layout.ts`); las preguntas que dependen de una respuesta aparecen en la misma pantalla; las opciones cortas son compactas y las preguntas opcionales se marcan. No cambian las preguntas, su orden, las condiciones, los cálculos ni la detección.
+**Implementado y subido a staging:** las preguntas relacionadas comparten pantalla (`src/lib/questionnaire/layout.ts`); las preguntas que dependen de una respuesta aparecen en la misma pantalla; las opciones cortas son compactas y las preguntas opcionales se marcan. No cambian las preguntas, su orden, las condiciones, los cálculos ni la detección.
 
 | Modo      | Pantallas antes | Pantallas después | Preguntas | Alto máximo a 390 px |
 | --------- | --------------- | ----------------- | --------- | -------------------- |
@@ -44,13 +44,13 @@ Con las mismas respuestas, las preguntas hechas, las respuestas de la revisión 
 
 ## UX-05A: cuestionario más claro (29 de diciembre de 2026)
 
-**Implementado en local, sin commit ni despliegue:** textos en lenguaje llano; letra mayor (pregunta 26 px, cuerpo y opciones 17 px); entrada de cada tema con su motivo; progreso por bloques; avisos repetidos eliminados; «Salir y borrar» deja de ser el botón principal. Sin cambios en cálculos, detección, ramas ni respuestas.
+**Implementado y subido a staging:** textos en lenguaje llano; letra mayor (pregunta 26 px, cuerpo y opciones 17 px); entrada de cada tema con su motivo; progreso por bloques; avisos repetidos eliminados; «Salir y borrar» deja de ser el botón principal. Sin cambios en cálculos, detección, ramas ni respuestas.
 
 **Verificación:** `check`, `lint`, `format:check`, `test` (254), `build` y `test:e2e` (50) PASS. Las 236 pantallas de los tres modos a 320, 375, 390 y 430 px sin desbordamiento (tampoco al 200 %), objetivos de 44 px y sin avisos de axe. **NOT RUN:** Pixel 8 Pro (no conectado), teclado virtual real, TalkBack, Safari, Firefox y prueba con personas.
 
 ## P04: diagnóstico financiero (29 de diciembre de 2026)
 
-**Metodología aprobada (D1–D11) y capa especificada, sin implementar:** [P04-DIAGNOSTIC-METHODOLOGY.md](P04-DIAGNOSTIC-METHODOLOGY.md) y [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md). No cambia código, cuestionario, interfaz ni configuración. Sin commit ni despliegue.
+**Metodología aprobada (D1–D11) y capa especificada, sin implementar:** [P04-DIAGNOSTIC-METHODOLOGY.md](P04-DIAGNOSTIC-METHODOLOGY.md) y [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md). No cambia código, cuestionario, interfaz ni configuración.
 
 **Pendiente:** decisiones E1 y E3–E8. E2 se corrigió en UX-05C.
 
