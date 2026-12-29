@@ -450,7 +450,7 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
       const low = e!.min + (p?.min ?? 0);
       const high = e!.max + (p?.max ?? 0);
       if (r!.min > h!.max) return excess;
-      if (low <= 0) return 'No hay gasto imprescindible que cubrir.';
+      if (low <= 0) return 'No hay gasto esencial que cubrir.';
       const cash = difference(h!, r!);
       // Needs are annual cents: ×12 gives months, ×100 keeps hundredths.
       return {

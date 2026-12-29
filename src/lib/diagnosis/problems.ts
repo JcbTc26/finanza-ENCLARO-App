@@ -192,11 +192,11 @@ function consolidate(signals: Signal[]): Grouped[] {
 /* ---- Attribution (§7) ---- */
 
 const labels: Record<Component, string> = {
-  income: 'Ingresos frente a lo imprescindible y las cuotas',
+  income: 'Ingresos frente a los gastos esenciales y las cuotas',
   housing: 'Vivienda',
   vehicle: 'Vehículo',
   instalments: 'Cuotas de deudas',
-  discretionary: 'Gasto no imprescindible',
+  discretionary: 'Gastos prescindibles',
   subscriptions: 'Suscripciones que sobran',
   small_spending: 'Compras pequeñas',
 };
@@ -391,10 +391,10 @@ function habits(ctx: Ctx): Statement[] {
   const say = (text: string, id: string) =>
     out.push(statement('fact', 'habit', text, answered(ctx, id), true));
   if (often('impulse')) {
-    say('Indicas que compras por impulso a menudo.', 'impulse');
+    say('Indicas que haces compras no planificadas a menudo.', 'impulse');
   }
   if (often('unneeded')) {
-    say('Indicas que compras cosas que luego no usas.', 'unneeded');
+    say('Indicas que compras cosas que apenas utilizas.', 'unneeded');
   }
   if (base.known('budget') === 'no') {
     say('Indicas que no tienes presupuesto.', 'budget');
@@ -579,7 +579,7 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
         statement(
           'calculation',
           'factor',
-          'La causa principal es que los ingresos no cubren lo imprescindible y las cuotas.',
+          'La causa principal es que los ingresos no cubren los gastos esenciales y las cuotas.',
           anchor.refs,
         ),
       );

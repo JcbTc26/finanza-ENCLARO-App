@@ -41,7 +41,7 @@ const whose = (scope: Scope) =>
 
 const figures = (scope: Scope) => [
   ...(scope.income
-    ? [{ label: 'Ingresos al mes', value: euros(scope.income) }]
+    ? [{ label: 'Ingresos netos al mes', value: euros(scope.income) }]
     : []),
   ...(scope.view.expenses.status === 'complete'
     ? [{ label: 'Gastos al mes', value: euros(scope.view.expenses.value) }]
@@ -61,7 +61,8 @@ function habits(base: Base): string[] {
   const often = (id: string) =>
     ['often', 'always'].includes(base.known(id) as string);
   const notes: string[] = [];
-  if (often('impulse')) notes.push('Indicas compras por impulso frecuentes.');
+  if (often('impulse'))
+    notes.push('Indicas compras no planificadas frecuentes.');
   if (often('unneeded')) {
     notes.push('Indicas compras que luego no se usan o no se necesitan.');
   }
@@ -134,12 +135,15 @@ export function budget(base: Base): void {
           refs: [...flowRefs, 'deficit_cover'],
           calculations: [`${perspective}.income`],
           context: [...common.context, PARTIAL_ESSENTIAL],
-          title: 'Los ingresos no cubren lo imprescindible y las cuotas',
-          what: `Solo con lo que se conoce, cada mes faltan al menos ${money(floor.min - income.max)} para lo imprescindible y las cuotas.`,
+          title: 'Los ingresos no cubren los gastos esenciales y las cuotas',
+          what: `Solo con lo que se conoce, cada mes faltan al menos ${money(floor.min - income.max)} para los gastos esenciales y las cuotas.`,
           why: 'Pueden quedar sin pagar gastos básicos o pagos comprometidos.',
           evidence: [
             ...figures(scope),
-            { label: 'Imprescindible y cuotas conocidos', value: euros(floor) },
+            {
+              label: 'Gastos esenciales y cuotas conocidos',
+              value: euros(floor),
+            },
           ],
           changes: ['Ingresos que no se hayan indicado.'],
         });
@@ -184,16 +188,16 @@ export function budget(base: Base): void {
             `${perspective}.essentialExpenses`,
             `${perspective}.debtService`,
           ],
-          title: 'Los ingresos no cubren lo imprescindible y las cuotas',
-          what: `Cada mes faltan al menos ${money(needs!.min - income.max)} para pagar lo que has marcado como imprescindible y las cuotas.`,
+          title: 'Los ingresos no cubren los gastos esenciales y las cuotas',
+          what: `Cada mes faltan al menos ${money(needs!.min - income.max)} para pagar lo que has marcado como esencial y las cuotas.`,
           why: 'Pueden quedar sin pagar gastos básicos o pagos comprometidos.',
           evidence: [
             ...figures(scope),
-            { label: 'Imprescindible y cuotas', value: euros(needs!) },
+            { label: 'Gastos esenciales y cuotas', value: euros(needs!) },
           ],
           changes: [
             'Ingresos que no se hayan indicado.',
-            'Algún gasto marcado como imprescindible que no lo sea.',
+            'Algún gasto marcado como esencial que no lo sea.',
           ],
         });
       } else if (
@@ -209,7 +213,7 @@ export function budget(base: Base): void {
           rule: 'budget.deficit',
           severity: 'high',
           refs: [...flowRefs, 'deficit_cover'],
-          title: 'Sale más dinero del que entra',
+          title: 'Los gastos superan a los ingresos',
           what: `Cada mes faltan al menos ${money(-flow.max)} (${whose(scope)}).`,
           why: 'La diferencia tiene que salir de ahorros, crédito, ayuda o pagos pendientes.',
           evidence: figures(scope),
@@ -248,7 +252,7 @@ export function budget(base: Base): void {
           // Habits are personal: the household view neither reads nor asks them.
           refs: [...flowRefs, id, ...(own ? habitRefs : [])],
           ask: own ? habitRefs : [],
-          title: 'No queda ahorro a final de mes',
+          title: 'No hay capacidad de ahorro al final del mes',
           what: `En un mes normal no queda ahorro, y las cifras dejan un margen de ${euros(flow)}.`,
           why: 'Sin ahorro, cualquier imprevisto se paga con deuda o ayuda.',
           evidence: [

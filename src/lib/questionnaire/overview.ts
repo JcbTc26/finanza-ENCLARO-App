@@ -39,14 +39,14 @@ const months = ({ min, max }: Range) => {
 };
 
 const rows: [keyof View, string, (r: Range) => string][] = [
-  ['income', 'Ingresos al mes', euros],
+  ['income', 'Ingresos netos al mes', euros],
   ['expenses', 'Gastos al mes', euros],
   ['debtService', 'Cuotas de deudas al mes', euros],
-  ['cashFlow', 'Lo que queda al mes (ingresos menos gastos y cuotas)', euros],
+  ['cashFlow', 'Margen mensual (ingresos menos gastos y cuotas)', euros],
   ['availableCash', 'Dinero disponible', euros],
   [
     'essentialAndDebtCoverage',
-    'Tiempo que cubre lo imprescindible y las cuotas',
+    'Tiempo que cubre los gastos esenciales y las cuotas',
     months,
   ],
 ];
@@ -78,7 +78,7 @@ export function buildOverview(
         value: outcome.status === 'complete' ? show(outcome.value) : null,
         missing,
         blocked: unclassified
-          ? 'No se sabe qué parte de tu aportación a lo común es imprescindible.'
+          ? 'No se sabe qué parte de tu aportación a lo común es esencial.'
           : outcome.status !== 'complete' && missing.length === 0
             ? outcome.reason
             : null,
@@ -101,7 +101,7 @@ export function buildOverview(
   }
 
   const notes = [
-    'Son cifras provisionales, solo con lo que has contado. Sin notas ni consejos.',
+    'Son cifras provisionales, solo con lo que has contado. No valoran ni aconsejan.',
   ];
   if (facts.debts.some((d) => d.type === 'credit_card')) {
     notes.push(

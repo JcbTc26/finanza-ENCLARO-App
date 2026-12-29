@@ -119,7 +119,7 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
         if (m.startsWith('contribution_not_classified')) {
           return block(
             'unshared_split',
-            'No se sabe qué parte de la aportación común es imprescindible.',
+            'No se sabe qué parte de la aportación común es esencial.',
           );
         }
         return gap(ctx, m.replace(/^income_month(?=:|$)/, 'income_month1'));
@@ -232,11 +232,15 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
       const small = base.known('small_count') !== undefined;
       const subs = base.known('subs_issues') !== undefined || none;
       if (small && subs) return [];
-      const unasked = !base.asked('small_count') || !base.asked('subs_issues');
+      // Only what is really missing is named.
+      const gaps = [
+        ...(small ? [] : [['small_count', 'las compras pequeñas']]),
+        ...(subs ? [] : [['subs_issues', 'las suscripciones']]),
+      ] as [string, string][];
       return [
         block(
-          unasked ? 'not_asked' : 'missing',
-          'No se han revisado las compras pequeñas o las suscripciones.',
+          gaps.some(([id]) => !base.asked(id)) ? 'not_asked' : 'missing',
+          `No se han revisado ${gaps.map(([, name]) => name).join(' ni ')}.`,
         ),
       ];
     }
@@ -304,9 +308,14 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
       blockers.splice(0, blockers.length, ...kept, hidden);
     }
     const unique = [...new Map(blockers.map((b) => [b.text, b])).values()];
+    // A declared fact worth watching, which is not a problem by itself.
+    const noted =
+      id === 'income'
+        ? signals.find((s) => s.rule === 'income.single_payer')
+        : undefined;
     const state: DimensionState = raised.some((s) => s.status === 'problem')
       ? 'attention'
-      : raised.length
+      : raised.length || noted
         ? 'watch'
         : unique.length
           ? 'not_assessable'
@@ -326,6 +335,9 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
       confidence: marking.length ? confidences[Math.max(...marking)]! : null,
       signals: signals.map((s) => s.id),
       blockers: unique,
+      ...(noted && {
+        note: 'Todo el ingreso depende de un solo pagador. No significa que el empleo sea inestable.',
+      }),
       // Not even as a reference may a hidden answer show through.
       refs: [...new Set(refsFor(ctx, id, signals))].filter(
         (r) =>

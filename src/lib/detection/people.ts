@@ -73,13 +73,14 @@ export function income(base: Base): void {
         figures: true,
         refs,
         calculations: [`${perspective}.income`],
-        title: 'En los meses bajos los ingresos no cubren lo imprescindible',
-        what: `En un mes bajo entran ${money(worst)} y lo imprescindible y las cuotas suman ${money(floor.min)}.`,
+        title:
+          'En los meses bajos los ingresos no cubren los gastos esenciales',
+        what: `En un mes bajo entran ${money(worst)} y los gastos esenciales y las cuotas suman ${money(floor.min)}.`,
         why: 'Hace falta dinero guardado para pasar esos meses.',
         evidence: [
           { label: 'Ingreso en un mes bajo', value: money(worst) },
           { label: 'Ingreso en los meses vistos', value: euros(total) },
-          { label: 'Imprescindible y cuotas al mes', value: euros(floor) },
+          { label: 'Gastos esenciales y cuotas al mes', value: euros(floor) },
           ...(cash ? [{ label: 'Dinero disponible', value: euros(cash) }] : []),
         ],
         context: [
@@ -115,7 +116,7 @@ export function income(base: Base): void {
         ask: ['income_expected'],
         title: 'Se espera que bajen los ingresos',
         what: short
-          ? `Tras el cambio entrarían como mucho ${money(after!)}, menos de lo imprescindible y las cuotas.`
+          ? `Tras el cambio entrarían como mucho ${money(after!)}, menos de los gastos esenciales y las cuotas.`
           : `Indicas que ${whoIs(adult)} van a bajar.`,
         why: 'Lo que hoy alcanza puede dejar de hacerlo.',
         missing: next ? [] : ['Cuánto se espera ingresar después.'],
@@ -131,8 +132,8 @@ export function income(base: Base): void {
         status: 'context',
         confidence: 'medium',
         refs: ['income_stability', 'employment'],
-        title: 'Ingresos poco seguros',
-        what: `Indicas que ${whoIs(adult)} son poco seguros.`,
+        title: 'Ingresos poco estables',
+        what: `Indicas que ${whoIs(adult)} son poco estables.`,
         why: 'Conviene tenerlo en cuenta al mirar el colchón y las deudas.',
         changes: ['Un contrato o una fuente más estable.'],
       });
@@ -146,8 +147,8 @@ export function income(base: Base): void {
       status: 'context',
       refs: ['one_payer', 'income_sources'],
       title: 'Todo el ingreso depende de un solo pagador',
-      what: 'Indicas que el ingreso viene de un único pagador o cliente.',
-      why: 'Si se corta, no hay otra fuente.',
+      what: 'Indicas que todo el ingreso viene de una sola empresa, cliente o pagador.',
+      why: 'Si se corta, no hay otra fuente. No significa que el empleo sea inestable.',
       changes: ['Otra fuente de ingresos.'],
     });
   }
@@ -181,13 +182,13 @@ export function household(base: Base): void {
         ask: ['earner_backup'],
         calculations: ['household.incomeConcentration'],
         title: 'El hogar depende sobre todo de un ingreso',
-        what: `Sin ${top.adult.self ? 'tu ingreso' : `el de ${top.adult.label}`} quedarían ${money(rest)} al mes, menos que lo imprescindible y las cuotas (${euros(home.floor)}).`,
+        what: `Sin ${top.adult.self ? 'tu ingreso' : `el de ${top.adult.label}`} quedarían ${money(rest)} al mes, menos que los gastos esenciales y las cuotas (${euros(home.floor)}).`,
         why: 'Una baja, un despido o una separación dejaría pagos sin cubrir.',
         evidence: [
           { label: 'Ingreso principal', value: euros(top.income!) },
           { label: 'Resto de ingresos', value: money(rest) },
           {
-            label: 'Imprescindible y cuotas al mes',
+            label: 'Gastos esenciales y cuotas al mes',
             value: euros(home.floor),
           },
         ],
@@ -218,7 +219,7 @@ export function household(base: Base): void {
       figures: true,
       refs: [...incomeRefs, ...spendingRefs, ...debtRefs],
       calculations: ['individual.cashFlow', 'household.cashFlow'],
-      title: 'El hogar llega, pero tú no',
+      title: 'El hogar cubre sus gastos, pero tus ingresos no cubren los tuyos',
       what: `En conjunto quedan ${euros(home.flow)} al mes, pero a ti te faltan al menos ${money(-(individual.flow!.max + individual.cardFull))}.`,
       why: 'Dependes de lo que aporten otras personas o de tus ahorros.',
       evidence: [
@@ -262,7 +263,7 @@ export function household(base: Base): void {
       what: `Ingresa ${euros(income)} y entre gastos propios y cuotas paga ${euros(needs)}, sin contar lo común.`,
       why: 'Depende de otras personas del hogar.',
       evidence: [
-        { label: 'Ingresos al mes', value: euros(income) },
+        { label: 'Ingresos netos al mes', value: euros(income) },
         { label: 'Gastos propios y cuotas', value: euros(needs) },
       ],
       missing: ['Cuánto aporta a los gastos comunes.'],

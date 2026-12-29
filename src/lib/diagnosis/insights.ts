@@ -2,6 +2,7 @@ import { euros, money, percent } from '../detection/base';
 import { screening } from '../detection/sources';
 import { mortgagePayments } from '../detection/triggers';
 import { formatEuros, type Range } from '../questionnaire/money';
+import { lumpyExpenses } from '../questionnaire/totals';
 import {
   answered,
   calc,
@@ -75,10 +76,54 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
     });
 
   const flow = complete(view.cashFlow);
-  if (flow) {
-    monthly('monthly_margin', 'Margen mensual', flow, calc(ctx, 'cashFlow'));
-  }
   const income = complete(view.income);
+  if (flow) {
+    // A negative margin weighs most against the lowest income.
+    const of = (part: number, whole: number) =>
+      Math.round((part * 10_000) / whole);
+    monthly('monthly_margin', 'Margen mensual', flow, calc(ctx, 'cashFlow'), {
+      ...(income &&
+        income.min > 0 && {
+          ratio: {
+            min: of(flow.min, flow.min < 0 ? income.min : income.max),
+            max: of(flow.max, flow.max < 0 ? income.max : income.min),
+          },
+        }),
+    });
+  }
+  const cash = ctx.main ? complete(view.availableCash) : null;
+  if (cash) {
+    push({
+      id: 'available_cash',
+      label: 'Dinero disponible',
+      kind: 'calculation',
+      amount: cash,
+      period: 'once',
+      refs: calc(ctx, 'availableCash'),
+    });
+  }
+  const restricted = ctx.main ? complete(view.restrictedCash) : null;
+  if (restricted && restricted.max > 0) {
+    push({
+      id: 'restricted_cash',
+      label: 'Dinero que no está disponible y no se cuenta',
+      kind: 'calculation',
+      amount: restricted,
+      period: 'once',
+      refs: answered(ctx, 'restricted', 'restricted_amount'),
+    });
+  }
+  const worth = complete(view.netWorth);
+  if (worth) {
+    push({
+      id: 'net_worth',
+      label: 'Patrimonio neto',
+      kind: 'calculation',
+      amount: worth,
+      period: 'once',
+      refs: calc(ctx, 'assets', 'liabilities', 'netWorth'),
+    });
+  }
   if (main) {
     const rent = base.amount('exp_housing');
     const loan = mortgagePayments(ctx.questionnaire.facts, ctx.perspective);
@@ -140,7 +185,8 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   if (main && covered) {
     push({
       id: 'emergency_coverage',
-      label: 'Meses de imprescindible y cuotas que cubre el dinero disponible',
+      label:
+        'Meses de gastos esenciales y cuotas que cubre el dinero disponible',
       kind: 'calculation',
       months: covered,
       refs: calc(ctx, 'availableCash', 'essentialAndDebtCoverage'),
@@ -230,8 +276,8 @@ export function distribution(ctx: Ctx): Distribution {
         max: essential.max + other.max + irregular.max,
       });
     if (split) {
-      add('essential', 'Gastos imprescindibles', essential);
-      add('non_essential', 'Resto de gastos', other);
+      add('essential', 'Gastos esenciales', essential);
+      add('non_essential', 'Gastos prescindibles', other);
       add('irregular', 'Gastos anuales, repartidos por mes', irregular);
     } else add('spending', 'Gastos', spending);
     add('debt', 'Cuotas de deudas', debt);
@@ -310,7 +356,7 @@ export function scenarios(ctx: Ctx): Scenario[] {
     add(
       'no_income',
       'Si dejara de entrar dinero',
-      'Sin ningún ingreso ni prestación, pagando solo lo imprescindible y las cuotas.',
+      'Sin ningún ingreso ni prestación, pagando solo los gastos esenciales y las cuotas.',
       null,
       monthsOf(cash, need),
       calc(ctx, 'availableCash', 'essentialExpenses', 'debtService'),
@@ -385,9 +431,15 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
       : 'saving_monthly';
   const saving = base.amount(savingId);
   if (saving && saving.min > 0 && clean('sustainability')) {
+    // A normal month does not carry the yearly payments: say why they differ.
+    const apart =
+      flow &&
+      flow.min >= 0 &&
+      saving.min > flow.max &&
+      lumpyExpenses(facts, ctx.perspective).max > 0;
     add(
       'saves',
-      `Indicas un ahorro de ${euros(saving)} en un mes normal.`,
+      `Indicas un ahorro de ${euros(saving)} en un mes normal.${apart ? ` Los pagos que no son de cada mes salen aparte: repartiéndolos, de media quedan ${euros(flow)} al mes.` : ''}`,
       answered(ctx, savingId),
     );
   }
@@ -400,7 +452,7 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
   ) {
     add(
       'buffer',
-      `El dinero disponible cubre ${monthsText(covered)} de imprescindible y cuotas.`,
+      `El dinero disponible cubre ${monthsText(covered)} de gastos esenciales y cuotas.`,
       calc(ctx, 'availableCash', 'essentialAndDebtCoverage'),
     );
   }
@@ -432,7 +484,8 @@ export function declared(ctx: Ctx): Statement[] {
   const cash = complete(view.availableCash);
   const covered = complete(view.essentialAndDebtCoverage);
   const unsettled = (prefix: string) =>
-    ctx.contradictions.find((c) => c.id.startsWith(prefix));
+    ctx.questionnaire.unresolved.find((c) => c.id.startsWith(prefix));
+  let compared = false;
   const say = (id: string, text: string, extra: string[] = []) =>
     out.push(
       statement('fact', 'resilience', text, [...answered(ctx, id), ...extra]),
@@ -448,13 +501,11 @@ export function declared(ctx: Ctx): Statement[] {
   const band = months ? bands[months] : undefined;
   if (band) {
     const [label, low, high] = band;
-    const apart =
-      covered &&
-      !unsettled('months') &&
-      (covered.max < low || covered.min > high);
+    const apart = covered && (covered.max < low || covered.min > high);
+    compared = Boolean(apart);
     say(
       'loss_months',
-      `Indicas que sin ingresos aguantarías ${label}.${apart ? ` No coincide con el dinero disponible, que daría para ${monthsText(covered)}.` : ''}`,
+      `Indicas que sin ingresos aguantarías ${label}.${apart ? ` No coincide con las cifras: el dinero disponible daría para ${monthsText(covered)}. Puede que cuentes con recortes o recursos que no has indicado.` : ''}`,
       apart ? calc(ctx, 'essentialAndDebtCoverage') : [],
     );
   }
@@ -488,13 +539,13 @@ export function declared(ctx: Ctx): Statement[] {
       income.max * 0.7 < need.min;
     say(
       'drop30',
-      `Indicas que con un 30 % menos ${answers[drop]}.${apart ? ' Según las cifras, con un 30 % menos no llegaría para lo imprescindible y las cuotas.' : ''}`,
+      `Indicas que con un 30 % menos ${answers[drop]}.${apart ? ` Según las cifras, con un 30 % menos los ingresos no bastarían para los gastos esenciales y las cuotas.${cash && cash.min > 0 ? ' La diferencia podría salir un tiempo del dinero disponible.' : ''}` : ''}`,
       apart ? calc(ctx, 'income', 'essentialExpenses') : [],
     );
   }
   // An open doubt is shown as it is, instead of a second comparison.
-  for (const c of ctx.questionnaire.unresolved.filter((c) =>
-    isDeclared(c.id),
+  for (const c of ctx.questionnaire.unresolved.filter(
+    (c) => isDeclared(c.id) && !(compared && c.id.startsWith('months')),
   )) {
     out.push(statement('fact', 'resilience', c.message, [`answer:${c.fix}`]));
   }
@@ -592,8 +643,9 @@ export function lenses(ctx: Ctx): Lens[] {
       notes.push(statement('fact', 'habit', text, answered(ctx, id), true));
     const often = (id: string) =>
       ['often', 'always'].includes(base.known(id) as string);
-    if (often('impulse')) say('impulse', 'Compras por impulso a menudo.');
-    if (often('unneeded')) say('unneeded', 'Compras cosas que luego no usas.');
+    if (often('impulse')) say('impulse', 'Compras no planificadas a menudo.');
+    if (often('unneeded'))
+      say('unneeded', 'A menudo compras cosas que apenas utilizas.');
     if (base.known('budget') === 'no') say('budget', 'No tienes presupuesto.');
     if (often('avoidance')) say('avoidance', 'Dejas para luego mirar cuentas.');
     if (often('hidden')) {
@@ -659,15 +711,15 @@ export function situation(
   const covered = ctx.main ? complete(view.essentialAndDebtCoverage) : null;
 
   const headline = uncovered
-    ? 'Los ingresos no cubren lo imprescindible y las cuotas.'
+    ? 'Los ingresos no cubren los gastos esenciales y las cuotas.'
     : find(ctx, 'household.individual_vulnerability')
       ? 'El hogar llega, pero tus cifras no.'
       : noCash
         ? 'Algún pago de este mes está en riesgo.'
         : flow && flow.max < 0
           ? behind
-            ? 'Sale más de lo que entra y hay pagos atrasados.'
-            : 'Sale más de lo que entra: así no se puede sostener.'
+            ? 'Los gastos superan a los ingresos y hay pagos atrasados.'
+            : 'Los gastos superan a los ingresos: la situación no es sostenible.'
           : behind
             ? 'Hay pagos atrasados o un proceso por deudas: es lo primero que conviene mirar.'
             : !flow
@@ -675,15 +727,15 @@ export function situation(
               : flow.min < 0
                 ? 'Algunos meses podría faltar dinero.'
                 : short
-                  ? 'Se llega a fin de mes, pero un imprevisto lo cambiaría.'
+                  ? 'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.'
                   : found.length
-                    ? 'Se llega a fin de mes, con asuntos que conviene revisar.'
+                    ? 'Los ingresos cubren el mes, con aspectos que conviene revisar.'
                     : ctx.limited
-                      ? 'Se llega a fin de mes. Esta vista no permite descartar otros problemas.'
+                      ? 'Los ingresos cubren el mes. Esta vista no permite descartar otros problemas.'
                       : list.find((d) => d.id === 'sustainability')!.state ===
                           'no_signals'
                         ? 'No vemos señales de presión en lo que has contado.'
-                        : 'Se llega a fin de mes, pero faltan datos para valorar el resto.';
+                        : 'Los ingresos cubren el mes, pero faltan datos para valorar el resto.';
 
   const statements: Statement[] = [];
   if (flow) {
@@ -705,7 +757,7 @@ export function situation(
       statement(
         'calculation',
         'note',
-        `El dinero disponible cubre ${monthsText(covered)} de imprescindible y cuotas.`,
+        `El dinero disponible cubre ${monthsText(covered)} de gastos esenciales y cuotas.`,
         calc(ctx, 'essentialAndDebtCoverage'),
       ),
     );
@@ -719,6 +771,12 @@ export function situation(
         `Las cuotas suponen el ${percent(ratio.min / 10_000)} o más de los ingresos.`,
         calc(ctx, 'debtServiceRatio'),
       ),
+    );
+  }
+  const note = list.find((d) => d.id === 'income')?.note;
+  if (note) {
+    statements.push(
+      statement('fact', 'note', note, answered(ctx, 'one_payer')),
     );
   }
   const unknown = list.filter((d) => d.state === 'not_assessable');

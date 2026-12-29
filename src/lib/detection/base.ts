@@ -87,7 +87,7 @@ export interface Draft extends Omit<
 }
 
 export const PARTIAL_ESSENTIAL =
-  'Falta parte del gasto imprescindible o de las cuotas: la cifra real puede ser mayor.';
+  'Falta parte del gasto esencial o de las cuotas: la cifra real puede ser mayor.';
 
 export const CARD_EXCLUDED =
   'No se cuenta la tarjeta que se paga entera, para no repetir compras.';
@@ -201,7 +201,7 @@ function guard(questionnaire: Questionnaire, draft: Draft): Finding {
     confidence,
     context: [
       ...(rest.context ?? []),
-      ...(doubtful ? ['Hay datos que no cuadran: conviene revisarlos.'] : []),
+      ...(doubtful ? ['Hay datos que no coinciden: conviene revisarlos.'] : []),
     ],
     answers,
     followUps: steps

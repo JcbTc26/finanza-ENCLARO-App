@@ -9,7 +9,7 @@ const radio = (page: Page, name: string) =>
 
 async function open(page: Page) {
   await page.goto('/evaluacion');
-  await expect(radio(page, 'Mis finanzas personales')).toBeEnabled();
+  await expect(radio(page, 'Finanzas personales')).toBeEnabled();
 }
 
 async function audit(page: Page) {
@@ -21,18 +21,18 @@ async function audit(page: Page) {
 
 const modes = [
   {
-    title: 'Mis finanzas personales',
+    title: 'Finanzas personales',
     sections: ['Sobre ti'],
-    absent: ['Sobre tu hogar', 'Las dos juntas'],
+    absent: ['Sobre tu hogar', 'Comparación'],
   },
   {
-    title: 'Las finanzas de mi familia',
+    title: 'Finanzas familiares',
     sections: ['Sobre tu hogar'],
-    absent: ['Sobre ti', 'Las dos juntas'],
+    absent: ['Sobre ti', 'Comparación'],
   },
   {
-    title: 'Mi economía y la de mi hogar',
-    sections: ['Sobre ti', 'Sobre tu hogar', 'Las dos juntas'],
+    title: 'Evaluación personal y familiar',
+    sections: ['Sobre ti', 'Sobre tu hogar', 'Comparación'],
     absent: [],
   },
 ];
@@ -81,17 +81,17 @@ test('se maneja con teclado y no guarda ni envía nada', async ({
 
   await page.keyboard.press('Tab'); // Salir
   await page.keyboard.press('Tab');
-  await expect(radio(page, 'Mis finanzas personales')).toBeFocused();
+  await expect(radio(page, 'Finanzas personales')).toBeFocused();
   await page.keyboard.press('ArrowDown');
-  await expect(radio(page, 'Las finanzas de mi familia')).toBeChecked();
+  await expect(radio(page, 'Finanzas familiares')).toBeChecked();
   await page.keyboard.press('Tab');
   await expect(next(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'Las finanzas de mi familia',
+    'Finanzas familiares',
   );
   await page.goBack();
-  await expect(radio(page, 'Las finanzas de mi familia')).toBeChecked();
+  await expect(radio(page, 'Finanzas familiares')).toBeChecked();
 
   await expect(page).toHaveURL(/\/evaluacion$/);
   expect(await context.cookies()).toEqual([]);
@@ -117,8 +117,8 @@ for (const width of [320, 375, 390, 430]) {
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
     // The whole card is the target, not just the radio
-    await page.getByText('El dinero de toda la casa').click();
-    await expect(radio(page, 'Las finanzas de mi familia')).toBeChecked();
+    await page.getByText('La economía de tu hogar').click();
+    await expect(radio(page, 'Finanzas familiares')).toBeChecked();
   });
 }
 

@@ -50,7 +50,7 @@ interface Visit {
 const emptySession: Session = { answers: {}, seen: new Set() };
 
 const stages: Record<Tier, string> = {
-  essential: 'Lo esencial',
+  essential: 'Datos principales',
   detail: 'Detalle',
   extra: 'Opcionales',
 };
@@ -314,11 +314,11 @@ export function ModeSelection() {
             <h1 ref={heading} tabIndex={-1}>
               {chosen.title}
             </h1>
-            <p>Vamos paso a paso:</p>
+            <p>La evaluación tiene tres partes:</p>
             <ol className="app-steps">
-              <li>Primero, lo esencial.</li>
-              <li>Después verás un primer resumen.</li>
-              <li>Luego, algún detalle más si hace falta.</li>
+              <li>Datos principales.</li>
+              <li>Un resumen provisional.</li>
+              <li>Información adicional, si hace falta.</li>
             </ol>
             <p>
               Si no sabes un dato o prefieres no darlo, puedes decirlo. Ayuda
@@ -326,8 +326,12 @@ export function ModeSelection() {
             </p>
             <div className="app-field">
               <label htmlFor="first-name">Tu nombre (opcional)</label>
+              <p id="first-name-help" className="app-muted">
+                Solo sirve para dirigirnos a ti. No se guarda ni se envía.
+              </p>
               <input
                 id="first-name"
+                aria-describedby="first-name-help"
                 type="text"
                 autoComplete="off"
                 maxLength={40}
@@ -343,8 +347,8 @@ export function ModeSelection() {
             ))}
             {chosen.crossAnalyses.length > 0 && (
               <section>
-                <h2>Las dos juntas</h2>
-                <p>Lo tuyo comparado con lo de casa.</p>
+                <h2>Comparación</h2>
+                <p>Tus cifras frente a las del hogar.</p>
               </section>
             )}
           </main>
@@ -363,7 +367,7 @@ export function ModeSelection() {
             <fieldset disabled={!ready} aria-describedby="mode-help">
               <legend>
                 <h1 ref={heading} tabIndex={-1}>
-                  ¿Qué dinero quieres revisar?
+                  ¿Qué situación financiera quieres evaluar?
                 </h1>
               </legend>
               <p className="app-lead" id="mode-help">

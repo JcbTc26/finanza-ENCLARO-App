@@ -4,6 +4,35 @@
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
+## UX-06: lenguaje financiero profesional (29 de diciembre de 2026)
+
+Revisión de todos los textos visibles (cambios locales, sin publicar): selección de modo, preguntas, títulos, introducciones, validaciones, resúmenes, diagnóstico, estrategias y privacidad. No cambian identificadores, opciones internas, cálculos, reglas ni número de preguntas o pantallas. Criterios en [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#lenguaje). Pendiente: lectura por personas usuarias para comprobar que se entiende mejor y no se tarda más.
+
+**Verificación conjunta (QA-03A, P05.2 y UX-06):** `check`, `lint`, `format:check` y `build` sin errores; 370 pruebas unitarias y 52 de navegador superadas; caso de regresión completado en el Pixel 8 Pro. Detalle en [TESTING.md](TESTING.md).
+
+## QA-03A: precisión y coherencia del diagnóstico (29 de diciembre de 2026)
+
+Corregido a partir de una prueba real en staging (cambios locales, sin publicar):
+
+- Ya no se afirma que un mes sin ingresos obliga a pedir prestado cuando el dinero disponible lo cubre.
+- El ahorro de un mes normal ya no se marca como contradicción por los gastos anuales repartidos.
+- La dependencia de un solo pagador se muestra, sin presentarla como empleo inestable.
+- Las suscripciones revisadas no aparecen como sin revisar.
+- Informe: margen en importe y porcentaje, dinero disponible separado del patrimonio neto y tarjetas no urgentes más cortas.
+- Privacidad: sin registro; el nombre es opcional y no se guarda.
+
+## P05.2: motor del plan de mejora (29 de diciembre de 2026)
+
+`src/lib/plan`, sin interfaz y sin publicar. M1–M9 aprobadas con condiciones. Pendiente: revisión experta antes del lanzamiento público y P05.3.
+
+## P05.1: metodología del plan de mejora (29 de diciembre de 2026)
+
+**Propuesta escrita, sin código ni cambios en la aplicación:** [P05.1](P05.1-IMPROVEMENT-METHODOLOGY.md). Catálogo de estrategias, reglas de decisión, prioridad, fórmulas, doble contabilidad, escenarios e integración con P04.2. Aprobada con condiciones después; pendiente de revisión por una persona experta.
+
+**Aviso normativo:** el Real Decreto-ley 44/2026 deroga la Ley 16/2011 de crédito al consumo con efectos del 25 de enero de 2027. Su contenido sobre amortización, costes y revolving no se ha verificado.
+
+**Verificación:** revisión documental. No se ejecutaron pruebas de la aplicación (no hay cambios de código). **No leída:** guía de la CNMV.
+
 ## RELEASE-01: staging actualizado (29 de diciembre de 2026)
 
 **Publicado:** <https://enclaro-staging.netlify.app>, commit `604b915` (UX-05C, P04.2 y P04.3). `main` no se ha tocado.

@@ -315,7 +315,7 @@ describe('P04.2 scenarios', () => {
       support: 'yes',
     };
     const combined = run('combined', couple(habits)).result.views;
-    expect(text(combined[0])).toContain('compras por impulso');
+    expect(text(combined[0])).toContain('compras no planificadas');
     const household = run('household', couple(habits)).result.views;
     expect(household).toHaveLength(1);
     for (const view of [combined[2]!, household[0]!]) {
@@ -496,7 +496,7 @@ describe('households and priorities', () => {
     );
     expect(state(view, 'liquidity').state).toBe('watch');
     expect(view.situation.headline).toBe(
-      'Se llega a fin de mes, pero un imprevisto lo cambiaría.',
+      'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.',
     );
   });
 
@@ -513,7 +513,7 @@ describe('households and priorities', () => {
     expect(problem(view, 'liquidity')!.explanations).toEqual([]);
     expect(problem(view, 'liquidity')!.confidence).toBe('medium');
     expect(view.declared.map((s) => s.text).join(' ')).toContain(
-      'no alcanza para el tiempo',
+      'No coincide con las cifras',
     );
   });
 

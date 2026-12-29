@@ -124,7 +124,7 @@ export function Findings({ findings, title, showWhose, shared }: Props) {
     <section>
       <h2>{title}</h2>
       <p className="app-muted">
-        Sale de lo que has indicado. No pone nota ni recomienda nada.
+        Sale de lo que has indicado. No es una valoración ni un consejo.
       </p>
       {seen.length === 0 ? (
         <p>

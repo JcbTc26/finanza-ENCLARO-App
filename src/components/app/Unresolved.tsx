@@ -22,7 +22,7 @@ export function Unresolved({ questionnaire, onOpen }: Props) {
 
   return (
     <section className="app-alert">
-      <h2>Datos que no cuadran</h2>
+      <h2>Datos que no coinciden</h2>
       <p className="app-muted">
         Mientras no se aclaren, no se consideran fiables.
       </p>

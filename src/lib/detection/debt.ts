@@ -118,7 +118,7 @@ export function debt(base: Base): void {
       severity: regular ? 'high' : 'moderate',
       refs: ['credit_essentials', 'credit_amount', 'credit_cause'],
       ask: ['credit_amount', 'credit_cause'],
-      title: 'Se usa crédito para pagar cosas básicas',
+      title: 'Se usa crédito para pagar gastos básicos',
       what: `Indicas que ${credit[use]} usas crédito para comida, recibos u otros gastos básicos.`,
       why: 'El gasto básico se paga más tarde y puede costar intereses.',
       evidence: size
@@ -204,7 +204,7 @@ export function debt(base: Base): void {
         `${scope.perspective}.debtService`,
         `${scope.perspective}.income`,
       ],
-      title: 'Las cuotas se llevan una parte muy alta de los ingresos',
+      title: 'Las cuotas representan una parte muy elevada de los ingresos',
       what: `Las cuotas suponen al menos el ${percent(paid / income.max)} de los ingresos netos.`,
       why: 'Deja poco para el resto de gastos y poco margen si algo cambia.',
       evidence: [
@@ -282,7 +282,7 @@ export function liquidity(base: Base): void {
   const evidence = [
     { label: 'Dinero disponible', value: euros(cash) },
     ...(floor
-      ? [{ label: 'Imprescindible y cuotas al mes', value: euros(floor) }]
+      ? [{ label: 'Gastos esenciales y cuotas al mes', value: euros(floor) }]
       : []),
   ];
 
@@ -303,15 +303,19 @@ export function liquidity(base: Base): void {
     });
   } else if (floor && cash.max < screening.bufferMonths * floor.min) {
     const months = cash.max / floor.min;
+    // Said of the worst case: with a range, a month may not be covered.
+    const monthShort = cash.min < floor.max;
     base.emit({
       ...common,
       rule: 'liquidity.low_buffer',
       status: 'warning',
       severity: months < 1 ? 'high' : 'moderate',
       confidence: 'medium',
-      title: 'El colchón para imprevistos es corto',
-      what: `El dinero disponible cubre como mucho ${months.toLocaleString('es-ES', { maximumFractionDigits: 1 })} meses de gasto imprescindible y cuotas.`,
-      why: 'Un imprevisto o un mes sin cobrar obligaría a pedir prestado.',
+      title: 'El colchón de seguridad es reducido',
+      what: `El dinero disponible cubre como mucho ${months.toLocaleString('es-ES', { maximumFractionDigits: 1 })} meses de gasto esencial y cuotas.`,
+      why: monthShort
+        ? 'Un mes sin ingresos podría no quedar cubierto con el dinero disponible.'
+        : 'Alcanza para un primer tiempo sin ingresos, pero una falta más larga o un imprevisto grande podría no quedar cubierto.',
       evidence,
       context: [
         ...context,
@@ -328,7 +332,7 @@ export function liquidity(base: Base): void {
       rule: 'liquidity.insufficient',
       status: 'insufficient',
       title: 'No sabemos cuánto tiempo daría el dinero disponible',
-      what: 'Falta parte del gasto imprescindible o de las cuotas.',
+      what: 'Falta parte del gasto esencial o de las cuotas.',
       why: 'El mismo saldo puede ser mucho o poco según lo que haya que pagar.',
       evidence,
       missing: base.gaps(scope.view.essentialExpenses, scope.view.debtService),

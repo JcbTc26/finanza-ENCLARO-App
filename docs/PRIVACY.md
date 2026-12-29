@@ -1,13 +1,17 @@
 # Privacidad
 
-Describe el código actual de la portada.
+Describe el código actual. No hace falta registrarse y no se pide correo ni teléfono.
 
-- No hay formularios ni campos: no se pide nombre, correo, teléfono ni datos financieros.
+## Portada
+
+- No tiene formularios ni campos.
 - No existe registro ni conexión con cuentas bancarias.
 - El código no incluye analítica ni píxeles, y no escribe cookies, `localStorage` ni `sessionStorage`.
 - La fuente Manrope y las imágenes se sirven desde el mismo origen. Una prueba comprueba que la portada no hace peticiones a terceros.
 
 ## Selección de modo (`/evaluacion`)
+
+Tras elegir el modo se puede escribir un nombre de pila, que es opcional. Solo personaliza textos: vive en memoria, no se guarda ni se envía y no aparece en la vista para compartir.
 
 El modo elegido se guarda solo en memoria: no va a la URL, cookies ni almacenamiento, y se borra al recargar. El historial del navegador guarda únicamente el número de paso.
 

@@ -107,12 +107,12 @@ export function housing(base: Base): void {
       rule: 'housing.compromises_essentials',
       status: 'problem',
       severity: 'critical',
-      title: 'Con la vivienda, los ingresos no cubren lo imprescindible',
-      what: `Los ingresos llegarían para el resto de gastos imprescindibles y cuotas, pero no al sumar la vivienda: faltan al menos ${money(committed.min - income.max)} al mes.`,
+      title: 'Con la vivienda, los ingresos no cubren los gastos esenciales',
+      what: `Los ingresos llegarían para el resto de gastos esenciales y cuotas, pero no al sumar la vivienda: faltan al menos ${money(committed.min - income.max)} al mes.`,
       why: 'La vivienda está comprometiendo otros gastos básicos o pagos.',
       evidence: [
         ...evidence,
-        { label: 'Imprescindible y cuotas al mes', value: euros(committed) },
+        { label: 'Gastos esenciales y cuotas al mes', value: euros(committed) },
       ],
       changes: [
         'Ingresos que no se hayan indicado.',
@@ -142,7 +142,7 @@ export function housing(base: Base): void {
     status: 'warning',
     severity: flow && flow.min < 0 ? 'high' : 'moderate',
     confidence: tenure ? 'medium' : 'low',
-    title: 'La vivienda se lleva una parte alta de los ingresos',
+    title: 'La vivienda representa una parte elevada de los ingresos',
     what: `El ${tenure === 'rent' ? 'alquiler' : tenure === 'mortgage' || (loan?.max ?? 0) > 0 ? 'pago de la hipoteca' : 'pago de vivienda'} supone al menos el ${percent(share)} de los ingresos netos.`,
     why: 'Puede dejar menos margen para lo demás, sobre todo si bajan los ingresos.',
     context: [
@@ -259,7 +259,7 @@ export function vehicle(base: Base): void {
       rule: 'vehicle.compromises_budget',
       status: missing ? 'problem' : 'warning',
       severity: missing ? 'high' : 'moderate',
-      title: 'El vehículo pesa en un presupuesto que no da de sí',
+      title: 'El vehículo tiene un peso elevado en un presupuesto ajustado',
       what: `El vehículo cuesta ${euros(total)} al mes y ${missing ? 'cada mes falta dinero' : 'no queda ahorro'}. Indicas que hay alternativas.`,
       why: 'Es un coste fijo importante que limita el margen.',
     });
@@ -268,7 +268,7 @@ export function vehicle(base: Base): void {
       ...common,
       rule: 'vehicle.necessary_cost',
       status: 'context',
-      title: 'El vehículo cuesta, pero lo necesitas',
+      title: 'El vehículo supone un coste necesario',
       what: `Cuesta ${euros(total)} al mes y lo consideras necesario.`,
       why: 'Cuenta en el presupuesto, pero prescindir de él puede no ser posible.',
     });
@@ -369,7 +369,7 @@ export function subscriptions(base: Base): void {
     status: tight ? 'problem' : 'warning',
     severity: 'moderate',
     ...(exceeds && { confidence: 'low' as const }),
-    title: 'Hay suscripciones que sobran en parte',
+    title: 'Hay suscripciones que no se aprovechan',
     what: `Indicas ${list}, por ${euros(waste)} al mes.`,
     why: 'Es un gasto que se repite sin aprovecharse.',
     evidence: [

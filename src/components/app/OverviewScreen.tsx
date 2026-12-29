@@ -25,7 +25,7 @@ export function OverviewScreen(props: Props) {
   return (
     <>
       <main className="app-main">
-        <p className="app-kicker">Ya tenemos lo principal. Buen trabajo.</p>
+        <p className="app-kicker">Ya tenemos los datos principales.</p>
         <h1 ref={heading} tabIndex={-1}>
           Resumen provisional
         </h1>
@@ -41,7 +41,7 @@ export function OverviewScreen(props: Props) {
             <h2>{group.title}</h2>
             {unsure && (
               <p className="app-muted">
-                Cifras sin confirmar: hay datos que no cuadran.
+                Cifras sin confirmar: hay datos que no coinciden.
               </p>
             )}
             <ul className="app-list app-figures">

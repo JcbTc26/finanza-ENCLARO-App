@@ -24,15 +24,15 @@ export type Audience = 'private' | 'shared';
 
 export const dimensionLabels = {
   income: 'Estabilidad de los ingresos',
-  expenses: 'Gastos imprescindibles',
+  expenses: 'Gastos esenciales',
   housing: 'Vivienda',
   vehicle: 'Vehículo',
   debt: 'Deudas y crédito',
   liquidity: 'Liquidez y resistencia a imprevistos',
   household: 'Vulnerabilidad en el hogar',
-  recurring: 'Gasto recurrente prescindible',
+  recurring: 'Gastos prescindibles recurrentes',
   obligations: 'Pagos y cambios próximos',
-  sustainability: 'Flujo mensual',
+  sustainability: 'Estabilidad financiera',
 } as const;
 export type DimensionId = keyof typeof dimensionLabels;
 
@@ -130,6 +130,8 @@ export interface Dimension {
   confidence: Confidence | null;
   signals: string[];
   blockers: Blocker[];
+  /** A declared fact to show with the area, outside the problem list. */
+  note?: string;
   refs: string[];
 }
 

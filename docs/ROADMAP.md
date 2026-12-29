@@ -19,9 +19,14 @@
    - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Implementada en local; pendiente de revisión metodológica y textos._ Sin cambios en los cálculos de P02; sin interfaz, recomendaciones ni puntuación.
    - **P04.3 — Informe de diagnóstico:** pantalla final con situación, cifras, problemas, fortalezas, simulaciones y límites, en los tres modos. _Publicado en staging; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
 
-   Antes de una estrategia de actuación (puntuación o recomendaciones) hace falta especificarla y aprobarla: hoy no existe.
+6. **P05 — Plan de mejora:** convertir el diagnóstico en un plan priorizado.
+   - **P05.1 — Metodología:** [documento](P05.1-IMPROVEMENT-METHODOLOGY.md). _Aprobada con condiciones (M1–M9)._
+   - **P05.2 — Motor del plan:** escrito y probado, sin interfaz.
+   - **P05.3 — Interfaz del plan:** sin empezar.
 
-6. **P05 — Preparación de despliegue:** auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
+   La puntuación sigue aplazada (D11). La aplicación todavía no muestra el plan.
+
+7. **P06 — Preparación de despliegue** (antes numerada P05): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 
 Las fases posteriores son propuestas, no funciones implementadas.
 

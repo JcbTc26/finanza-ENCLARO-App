@@ -291,3 +291,35 @@ export function shares(facts: Facts, kind: 'asset' | 'debt', item: Instance) {
     ),
   );
 }
+
+/**
+ * Monthly equivalent of the expenses that are not paid every month: the yearly
+ * figure and any amount given by quarter, half-year or year. Unknown amounts
+ * add nothing.
+ */
+export function lumpyExpenses(
+  facts: Facts,
+  perspective: Perspective,
+): { min: number; max: number } {
+  const own = perspective === 'individual' && isSplit(facts);
+  const answers: [string, string?][] = own
+    ? [['exp_personal', 'a1'], ['exp_contribution']]
+    : [
+        ...categories(facts).map((id): [string] => [`exp_${id}`]),
+        ['exp_annual'],
+        ...(isSplit(facts)
+          ? facts.adults.map((a): [string, string] => ['exp_personal', a.key])
+          : []),
+      ];
+  const total = { min: 0, max: 0 };
+  for (const [id, key] of answers) {
+    const period = money(facts, id, key)?.period ?? '';
+    const lumpy =
+      id === 'exp_annual' ||
+      ['quarterly', 'semiannual', 'annual'].includes(period);
+    const value = lumpy ? amount(facts, id, key) : null;
+    total.min += value?.min ?? 0;
+    total.max += value?.max ?? 0;
+  }
+  return total;
+}

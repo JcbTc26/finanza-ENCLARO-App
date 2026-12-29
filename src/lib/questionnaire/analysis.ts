@@ -5,6 +5,7 @@ import {
   expenses,
   income,
   isShared,
+  lumpyExpenses,
   payments,
   shares,
   sharedExpenses,
@@ -99,14 +100,21 @@ export function findContradictions(facts: Facts): Contradiction[] {
     const savingId =
       perspective === 'individual' && split ? 'saving_own' : 'saving_monthly';
     const saving = amount(facts, savingId);
-    if (saving && complete(earn) && saving.min > Math.max(0, earn.max - out)) {
+    // Saving is asked for a normal month, which does not carry the yearly or
+    // quarterly payments: they are left out before comparing.
+    const usual = out - lumpyExpenses(facts, perspective).min;
+    if (
+      saving &&
+      complete(earn) &&
+      saving.min > Math.max(0, earn.max - usual)
+    ) {
       flag(
         `saving_${perspective}`,
         perspective,
-        `El ahorro mensual es mayor que lo que sobra cada mes${whose}.`,
+        `El ahorro mensual supera el margen de un mes habitual${whose}.`,
         savingId,
         saving.min,
-        earn.max - out,
+        earn.max - usual,
       );
     }
   }
@@ -312,8 +320,8 @@ export function findContradictions(facts: Facts): Contradiction[] {
         `essential_${adult.key}`,
         'data',
         adult.self
-          ? 'Lo imprescindible supera tus gastos personales.'
-          : `Lo imprescindible supera los gastos personales de ${adult.label}.`,
+          ? 'Los gastos esenciales superan tus gastos personales.'
+          : `Los gastos esenciales superan los gastos personales de ${adult.label}.`,
         `exp_personal_essential:${adult.key}`,
         [part.min, all.max],
       );

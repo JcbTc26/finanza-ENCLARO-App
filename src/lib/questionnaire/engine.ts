@@ -234,7 +234,7 @@ export function buildQuestionnaire(
     if (about && about !== 'essential') {
       const added = steps.at(-1)!;
       added.tier = 'detail';
-      added.reason = 'hay datos que no cuadran';
+      added.reason = 'hay datos que no coinciden';
     }
   }
   const order: Tier[] = ['essential', 'detail', 'extra'];
@@ -310,7 +310,7 @@ export function validate(
   const { question } = step;
   if (!answer) {
     return question.required
-      ? 'Responde o elige una opción para seguir.'
+      ? 'Responde o elige una opción para continuar.'
       : null;
   }
   if (answer.status !== 'known') {

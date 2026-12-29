@@ -28,6 +28,27 @@ Botones con zona táctil de al menos 44 px.
 - Tarjetas solo para elegir o para un hallazgo; las listas se separan con líneas.
 - En las preguntas: pregunta, explicación, motivo, respuesta y, aparte, «No lo sé» o «Prefiero no responder».
 
+## Lenguaje
+
+Español de España, profesional y cercano: frases cortas, tuteo, sin expresiones infantiles, coloquiales, robóticas ni jerga. Directo sin juzgar; preciso sin prometer.
+
+| Se usa                 | En lugar de                 |
+| ---------------------- | --------------------------- |
+| Ingresos netos         | Lo que entra, lo que cobras |
+| Gastos esenciales      | Lo imprescindible           |
+| Gastos prescindibles   | Gasto no imprescindible     |
+| Deudas pendientes      | Lo que debes                |
+| Cuotas mensuales       | Pagos de deudas             |
+| Dinero disponible      | Dinero a mano               |
+| Capacidad de ahorro    | Lo que se ahorra            |
+| Colchón de seguridad   | Colchón para imprevistos    |
+| Patrimonio neto        | Lo que tienes               |
+| Estabilidad financiera | Flujo mensual               |
+
+- Un término técnico (TAE, TIN, patrimonio neto) se explica en una frase solo donde haga falta.
+- Los hábitos se preguntan por frecuencia y sin adjetivos.
+- No se cambia el sentido financiero de un texto para acortarlo.
+
 ## Accesibilidad
 
 Objetivo WCAG 2.2 AA: salto al contenido, landmarks, etiquetas explícitas, errores asociados, estado anunciado, foco visible (verde sobre claro, ámbar sobre oscuro) y respeto por el movimiento reducido. Las comprobaciones automatizadas no sustituyen una auditoría manual completa.

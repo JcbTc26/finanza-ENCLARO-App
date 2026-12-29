@@ -61,6 +61,7 @@ function Big(props: {
   label: string;
   flow: Flow | null;
   signedValue?: boolean;
+  note?: string | undefined;
   tone?: 'bad' | undefined;
 }) {
   const { label, flow, tone } = props;
@@ -74,6 +75,7 @@ function Big(props: {
             <span>
               {(props.signedValue ? signed : euros)(flow.annual)} al año
             </span>
+            {props.note && <span> · {props.note}</span>}
           </>
         ) : (
           <strong className="report-figure__none">Faltan datos</strong>
@@ -89,13 +91,14 @@ function KeyFigures({ view }: { view: View }) {
   const covered = view.figures.find((f) => f.id === 'emergency_coverage');
   return (
     <section aria-labelledby="report-figures">
-      <h2 id="report-figures">Las cifras al mes</h2>
+      <h2 id="report-figures">Resumen mensual</h2>
       <dl className="report-figures">
-        <Big label="Entra" flow={income} />
-        <Big label="Sale" flow={out} />
+        <Big label="Ingresos netos" flow={income} />
+        <Big label="Gastos y cuotas" flow={out} />
         <Big
-          label="Queda"
+          label="Margen mensual"
           signedValue
+          note={margin?.ratio && `${share(margin.ratio)} de los ingresos`}
           tone={margin?.amount && margin.amount.min < 0 ? 'bad' : undefined}
           flow={
             margin?.amount && margin.annual
@@ -108,12 +111,46 @@ function KeyFigures({ view }: { view: View }) {
             <dt>El dinero disponible cubre</dt>
             <dd>
               <strong>{monthsText(covered.months)}</strong>
-              <span>de gastos imprescindibles y cuotas</span>
+              <span>de gastos esenciales y cuotas</span>
             </dd>
           </div>
         )}
       </dl>
       {margin?.note && <p className="app-muted">{margin.note}</p>}
+    </section>
+  );
+}
+
+/** Money at hand and net worth are different things and are shown apart. */
+function Holdings({ view }: { view: View }) {
+  const find = (id: string) => view.figures.find((f) => f.id === id);
+  const rows = [
+    ['available_cash', 'Disponible para pagos'],
+    ['restricted_cash', ''],
+    [
+      'net_worth',
+      'Bienes y dinero menos deudas. No equivale a dinero disponible',
+    ],
+  ] as const;
+  if (!find('available_cash') && !find('net_worth')) return null;
+  return (
+    <section aria-labelledby="report-holdings">
+      <h2 id="report-holdings">Dinero y patrimonio</h2>
+      <dl className="report-figures">
+        {rows.map(([id, note]) => {
+          const f = find(id);
+          if (!f?.amount) return null;
+          return (
+            <div className="report-figure" key={id}>
+              <dt>{f.label}</dt>
+              <dd>
+                <strong>{signed(f.amount)}</strong>
+                {note && <span>{note}</span>}
+              </dd>
+            </div>
+          );
+        })}
+      </dl>
     </section>
   );
 }
@@ -132,7 +169,7 @@ function Distribution({ view }: { view: View }) {
   );
   return (
     <section aria-labelledby="report-distribution">
-      <h2 id="report-distribution">A dónde va el dinero</h2>
+      <h2 id="report-distribution">Distribución del gasto</h2>
       {slices.length === 0 ? (
         <p>Faltan datos de gastos o cuotas para repartirlos.</p>
       ) : (
@@ -154,7 +191,7 @@ function Distribution({ view }: { view: View }) {
               </p>
               {bar(s.amount)}
               {s.share && (
-                <p className="app-muted">{share(s.share)} de lo que entra</p>
+                <p className="app-muted">{share(s.share)} de los ingresos</p>
               )}
             </li>
           ))}
@@ -169,7 +206,7 @@ function Impact({ problem }: { problem: Problem }) {
   const lines: [string, string][] = [];
   if (essentialGap && essentialGap.max > 0) {
     lines.push([
-      'Falta para lo imprescindible y las cuotas',
+      'Falta para los gastos esenciales y las cuotas',
       `${euros(essentialGap)} al mes`,
     ]);
   }
@@ -214,11 +251,15 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
   const [detected, ...rest] = problem.statements;
   const habits = rest.filter((s) => s.sensitive);
   const open = rest.filter((s) => !s.sensitive);
+  // Only the most pressing keep their explanation in full view.
+  const urgent = problem.effectiveLevel <= 2;
+  const why = (
+    <p>
+      <strong>Por qué importa:</strong> {problem.why}
+    </p>
+  );
   return (
-    <li
-      className="report-problem"
-      data-level={problem.effectiveLevel <= 2 ? 'high' : 'mid'}
-    >
+    <li className="report-problem" data-level={urgent ? 'high' : 'mid'}>
       <p className="report-problem__tag">
         Prioridad {at} · {urgencyLabels[problem.urgency]}
         {problem.severity && ` · ${severityLabels[problem.severity]}`}
@@ -234,14 +275,14 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
         )
       )}
       <p>{detected!.text}</p>
-      <p>
-        <strong>Por qué importa:</strong> {problem.why}
-      </p>
+      {urgent && why}
       <Impact problem={problem} />
       <details>
         <summary>
-          En qué se basa<span className="app-sr-only">: {problem.title}</span>
+          {urgent ? 'En qué se basa' : 'Por qué importa y en qué se basa'}
+          <span className="app-sr-only">: {problem.title}</span>
         </summary>
+        {!urgent && why}
         {problem.evidence.length > 0 && (
           <dl className="report-evidence">
             {problem.evidence.map((e) => (
@@ -289,7 +330,7 @@ function Problems({ view, hide }: { view: View; hide: boolean }) {
   );
   return (
     <section aria-labelledby="report-problems">
-      <h2 id="report-problems">Lo más importante</h2>
+      <h2 id="report-problems">Prioridades</h2>
       {problems.length === 0 ? (
         <p>
           No vemos problemas en lo que se ha podido revisar. No significa que
@@ -343,7 +384,13 @@ function figureValue(f: Figure) {
 }
 
 /** Figures already shown at the top are not repeated. */
-const above = ['monthly_margin', 'emergency_coverage'];
+const above = [
+  'monthly_margin',
+  'emergency_coverage',
+  'available_cash',
+  'restricted_cash',
+  'net_worth',
+];
 
 function Details({ view, hide }: { view: View; hide: boolean }) {
   const figures = view.figures.filter(
@@ -389,7 +436,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
       )}
       {view.declared.length > 0 && (
         <>
-          <h3>Lo que crees que aguantarías</h3>
+          <h3>Tu valoración ante imprevistos</h3>
           <Personal
             items={view.declared.filter((s) => s.sensitive)}
             hide={hide}
@@ -403,20 +450,26 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
           <Personal items={view.independence} hide={hide} />
         </>
       )}
-      {view.lenses.map((lens) => (
-        <div key={lens.id}>
-          <h3>{lens.label}</h3>
-          {lens.id === 'behaviour' ? (
-            lens.statements.length ? (
-              <Personal items={lens.statements} hide={hide} />
+      {view.lenses
+        .filter(
+          (lens) =>
+            lens.id !== 'net_worth' ||
+            !view.figures.some((f) => f.id === 'net_worth'),
+        )
+        .map((lens) => (
+          <div key={lens.id}>
+            <h3>{lens.label}</h3>
+            {lens.id === 'behaviour' ? (
+              lens.statements.length ? (
+                <Personal items={lens.statements} hide={hide} />
+              ) : (
+                <p>{stateLabels[lens.state]}.</p>
+              )
             ) : (
-              <p>{stateLabels[lens.state]}.</p>
-            )
-          ) : (
-            <Statements items={lens.statements} />
-          )}
-        </div>
-      ))}
+              <Statements items={lens.statements} />
+            )}
+          </div>
+        ))}
     </details>
   );
 }
@@ -424,7 +477,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
 function Areas({ view }: { view: View }) {
   return (
     <section aria-labelledby="report-areas">
-      <h2 id="report-areas">Área por área</h2>
+      <h2 id="report-areas">Análisis por áreas</h2>
       <ul className="report-areas">
         {view.dimensions.map((d) => (
           <li key={d.id} data-state={d.state} data-area={d.id}>
@@ -436,14 +489,15 @@ function Areas({ view }: { view: View }) {
                   {d.incomplete && ' · faltan datos'}
                 </span>
               </summary>
+              {d.note && <p>{d.note}</p>}
               {d.blockers.length > 0 ? (
                 <ul>
                   {d.blockers.map((b) => (
                     <li key={b.text}>{b.text}</li>
                   ))}
                 </ul>
-              ) : d.signals.length ? (
-                <p>Lo explicamos arriba, en «Lo más importante».</p>
+              ) : d.note ? null : d.signals.length ? (
+                <p>Lo explicamos arriba, en «Prioridades».</p>
               ) : (
                 <p>
                   Con los datos que has dado no aparece nada que señalar. No es
@@ -462,12 +516,13 @@ export function Report({ view, hide }: { view: View; hide: boolean }) {
   return (
     <>
       <KeyFigures view={view} />
+      <Holdings view={view} />
       <Distribution view={view} />
       <Problems view={view} hide={hide} />
       <Help view={view} />
       {view.strengths.length > 0 && (
         <section aria-labelledby="report-strengths">
-          <h2 id="report-strengths">Lo que juega a favor</h2>
+          <h2 id="report-strengths">Puntos fuertes</h2>
           <ul className="report-strengths">
             {view.strengths.map((s) => (
               <li key={s.id}>{s.text}</li>
@@ -477,8 +532,10 @@ export function Report({ view, hide }: { view: View; hide: boolean }) {
       )}
       {view.scenarios.length > 0 && (
         <section aria-labelledby="report-scenarios">
-          <h2 id="report-scenarios">¿Y si algo cambia?</h2>
-          <p className="app-muted">Son cuentas, no predicciones.</p>
+          <h2 id="report-scenarios">Simulaciones</h2>
+          <p className="app-muted">
+            Son cálculos orientativos, no predicciones.
+          </p>
           <ul className="report-scenarios">
             {view.scenarios.map((s) => (
               <li key={s.id}>

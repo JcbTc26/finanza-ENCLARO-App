@@ -187,6 +187,16 @@ El recorrido encontró y se corrigieron: la barra inferior fija ocupaba un terci
 
 Capturas: [inicio](ux/P04.3/inicio.png), [reparto](ux/P04.3/reparto.png), [problema](ux/P04.3/problema.png) y [para compartir](ux/P04.3/compartir.png).
 
+## QA-03A, P05.2 y UX-06 (29 de diciembre de 2026)
+
+- `npm run check`, `lint`, `format:check`, `build`: sin errores.
+- `npm test`: 370 superadas (14 archivos). Regresión de QA-03A en `src/lib/diagnosis/qa-03a.test.ts`; plan en `src/lib/plan/*.test.ts`.
+- `npm run test:e2e`: 52 superadas. Las búsquedas por texto se actualizaron a los textos de UX-06.
+
+**Pixel 8 Pro por ADB** (395 px CSS, Chrome del teléfono, servidor de desarrollo, guion temporal de Playwright fuera del repositorio): escenario reportado en modo personal, con las preguntas opcionales contestadas. Margen 95,00 € (5 %), 1.140,00 € al año, 2,1 meses, dinero disponible 3.000,00 €, patrimonio neto 5.200,00 €, ahorro posible 180,00 € al año, déficit 445,00 € con un 30 % menos; sin almacenamiento local. Un botón midió 43,995 px (redondeo de 44 px). El cambio de alquiler a 700 € se comprobó en las pruebas unitarias, no en el móvil.
+
+**NOT RUN:** modos hogar y combinado en el móvil (cubiertos por pruebas unitarias y de navegador); lector de pantalla; teclado real con toques.
+
 ## Revisión manual pendiente antes de publicar
 
 Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contraste y comprobación de red en el alojamiento real. Los tests de ancho verifican desbordamiento, no validan por sí mismos cada detalle visual.

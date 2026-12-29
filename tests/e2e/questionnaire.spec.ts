@@ -167,17 +167,17 @@ async function checkLayout(page: Page) {
 test('personal sin deudas: omite el detalle y permite corregir', async ({
   page,
 }) => {
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   const seen = await finish(page, [
     [/Con quién vives/, 'Sin nadie más'],
     [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobras/, { fill: '1.800' }],
+    [/tus ingresos netos/, { fill: '1.800' }],
     [/Qué deudas/, { check: ['Ninguna'] }],
-    [/pagar cosas básicas/, 'Nunca'],
+    [/pagar gastos básicos/, 'Nunca'],
     [/^Alimentación/, { fill: '0' }],
-    [/¿Lo revisamos/, 'No estoy seguro'],
+    [/¿Lo revisamos/, 'No lo tengo claro'],
   ]);
   const all = seen.join('\n');
   expect(all).not.toMatch(/queda por pagar|El hogar|forman el hogar/i);
@@ -219,13 +219,13 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
 });
 
 test('hogar: un solo ingreso, déficit y aclaración', async ({ page }) => {
-  await start(page, 'Las finanzas de mi familia');
+  await start(page, 'Finanzas familiares');
   let earners = 0;
   const base: Reply[] = [
     [/personas adultas/, { fill: '2' }],
     [/dependen/, { fill: '0' }],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobra Adulto/, { fill: '600' }],
+    [/ingresos netos de Adulto/, { fill: '600' }],
     [/^Vivienda/, { fill: '900' }],
     [/Qué deudas/, { check: ['Ninguna'] }],
   ];
@@ -247,7 +247,7 @@ test('hogar: un solo ingreso, déficit y aclaración', async ({ page }) => {
   seen.push(...(await finish(page)));
   expect(seen.join('\n')).toMatch(/Podría otra persona del hogar/);
   expect(seen.join('\n')).not.toMatch(/aportas tú|\bTú\b|Con quién vives/);
-  await expect(page.getByText('Datos que no cuadran')).toHaveCount(0);
+  await expect(page.getByText('Datos que no coinciden')).toHaveCount(0);
 });
 
 test('combinado: termina sin importes, sin guardar ni enviar nada', async ({
@@ -260,7 +260,7 @@ test('combinado: termina sin importes, sin guardar ni enviar nada', async ({
       external.push(request.url());
     }
   });
-  await start(page, 'Mi economía y la de mi hogar');
+  await start(page, 'Evaluación personal y familiar');
   const seen = await finish(page, [
     [/personas adultas/, { fill: '2' }],
     [/dependen/, { fill: '1' }],
@@ -287,7 +287,7 @@ test('con texto al 200 % nada se sale y avisa de la pérdida de datos', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   await expect(
     page.getByText('Si cierras o recargas la página, pierdes las respuestas.'),
   ).toBeVisible();
@@ -312,7 +312,7 @@ test('con texto al 200 % nada se sale y avisa de la pérdida de datos', async ({
 });
 
 test('teclado, foco, validación y vuelta atrás', async ({ page }) => {
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   await expect(title(page)).toBeFocused();
   await next(page).click();
   await expect(page.getByRole('alert').first()).toContainText('Responde');
@@ -330,7 +330,7 @@ test('teclado, foco, validación y vuelta atrás', async ({ page }) => {
   await expect(input).toHaveAttribute('aria-invalid', 'true');
   await input.fill('0');
   await input.press('Enter');
-  await expect(title(page)).not.toHaveText('Quién hay en casa');
+  await expect(title(page)).not.toHaveText('Composición del hogar');
   await expect(title(page)).toBeFocused();
 
   await back(page).click();
@@ -338,13 +338,13 @@ test('teclado, foco, validación y vuelta atrás', async ({ page }) => {
     page.getByRole('radio', { name: 'Con mi pareja' }),
   ).toBeChecked();
   await page.goForward();
-  await expect(title(page)).not.toHaveText('Quién hay en casa');
+  await expect(title(page)).not.toHaveText('Composición del hogar');
 });
 
 for (const width of [320, 375, 390, 430, 768, 1280]) {
   test(`preguntas y revisión a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
-    await start(page, 'Mi economía y la de mi hogar');
+    await start(page, 'Evaluación personal y familiar');
     await checkLayout(page);
     let money = false;
     let group = false;
@@ -391,7 +391,7 @@ test('el campo enfocado queda por encima de la barra al reducirse la altura', as
   page,
 }) => {
   await page.setViewportSize({ width: 395, height: 675 });
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   const field = page.locator('.app-field input');
   await field.focus();
   await page.setViewportSize({ width: 395, height: 383 });
@@ -407,7 +407,7 @@ test('el campo enfocado queda por encima de la barra al reducirse la altura', as
 test('combinado: atribuye un bien compartido y distingue quién paga', async ({
   page,
 }) => {
-  await start(page, 'Mi economía y la de mi hogar');
+  await start(page, 'Evaluación personal y familiar');
   const seen = await finish(page, [
     [/Con quién vives/, 'Con mi pareja'],
     [/personas adultas/, { fill: '2' }],
@@ -415,7 +415,7 @@ test('combinado: atribuye un bien compartido y distingue quién paga', async ({
     [/Qué deudas/, { check: ['Hipoteca'] }],
     [/de este tipo: hipoteca/, { fill: '1' }],
     [/A nombre de quién está esta deuda/, 'Compartida en el hogar'],
-    [/paga en realidad/, 'Entre varias personas del hogar'],
+    [/paga habitualmente/, 'Entre varias personas del hogar'],
     [/qué parte te corresponde de: hipoteca/i, 'En porcentaje'],
     [/porcentaje te corresponde de: hipoteca/, { fill: '140' }],
     [/qué bienes|Qué bienes/, { check: ['Vivienda habitual'] }],
@@ -440,7 +440,7 @@ test('combinado: atribuye un bien compartido y distingue quién paga', async ({
 });
 
 test('una nómina con otro número de pagas pide cuántas', async ({ page }) => {
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   const pay = page.locator('[data-step="income_net:a1"]');
   const fillHouse: Reply[] = [
     [/Con quién vives/, 'Sin nadie más'],
@@ -467,29 +467,29 @@ test('una nómina con otro número de pagas pide cuántas', async ({ page }) => 
 test('el resumen provisional no inventa cifras y permite parar', async ({
   page,
 }) => {
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   const replies: Reply[] = [
     [/Con quién vives/, 'Sin nadie más'],
     [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobras/, { fill: '1.800' }],
+    [/tus ingresos netos/, { fill: '1.800' }],
     [/^Vivienda/, { fill: '600' }],
     [/^Alimentación/, { fill: '200' }],
     [/^Suministros|^Transporte|^Salud|^Educación/, { fill: '0' }],
     [/^Suscripciones|^Ocio|^Otros|^Anuales/, { fill: '0' }],
     [/Qué deudas/, { check: ['Ninguna'] }],
-    [/no se pueda usar/, 'No'],
+    [/disponible de inmediato/, 'No'],
   ];
   while ((await title(page).innerText()) !== overview) {
     await answer(page, replies);
   }
   await expect(title(page)).toBeFocused();
   const figure = (label: string) =>
-    page.getByRole('listitem').filter({ hasText: label });
-  await expect(figure('Ingresos al mes')).toContainText('1.800,00');
+    page.getByRole('listitem').filter({ hasText: label }).first();
+  await expect(figure('Ingresos netos al mes')).toContainText('1.800,00');
   await expect(figure('Gastos al mes')).toContainText('800,00');
-  await expect(figure('Lo que queda al mes')).toContainText('1.000,00');
+  await expect(figure('Margen mensual')).toContainText('1.000,00');
   // Cash was declined: no figure and no zero.
   await expect(figure('Dinero disponible')).toContainText('Faltan datos');
   await expect(page.locator('main')).toContainText('Bienes');
@@ -514,7 +514,7 @@ test('el resumen provisional no inventa cifras y permite parar', async ({
 test('un grupo valida cada campo y el teclado pasa al siguiente', async ({
   page,
 }) => {
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   while (!(await page.locator('[data-step="exp_housing"]').count())) {
     await answer(page, [
       [/Tienes ingresos/, 'Sí'],
@@ -545,26 +545,29 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await start(page, 'Mis finanzas personales');
+  await start(page, 'Finanzas personales');
   const replies: Reply[] = [
     [/Con quién vives/, 'Sin nadie más'],
     [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobras/, { fill: '1.000' }],
+    [/tus ingresos netos/, { fill: '1.000' }],
     [/^Vivienda/, { fill: '900' }],
     [/^Alimentación/, { fill: '200' }],
     [/^Suministros/, { fill: '100' }],
     [/^Suscripciones/, { fill: '30' }],
     [/^Transporte|^Salud|^Educación|^Ocio|^Otros|^Anuales/, { fill: '0' }],
-    [/imprescindibles/, { check: ['Vivienda', 'Suministros', 'Alimentación'] }],
+    [/esenciales/, { check: ['Vivienda', 'Suministros', 'Alimentación'] }],
     [/Qué deudas/, { check: ['Ninguna'] }],
     [/en cuentas y efectivo\?/, { fill: '100' }],
-    [/no se pueda usar/, 'No'],
+    [/disponible de inmediato/, 'No'],
     [/superan a los ingresos/, { check: ['Con ahorros'] }],
     [/ahorras en un mes/, { fill: '0' }],
     [/En qué situación está la vivienda/, 'De alquiler'],
-    [/Pasa algo de esto/, { check: ['Hay servicios repetidos'] }],
+    [
+      /situaciones con las suscripciones/,
+      { check: ['Hay servicios repetidos'] },
+    ],
     [/las que sobran/, { fill: '12' }],
     [/dar de baja/, 'Sí, sin coste'],
   ];
@@ -574,7 +577,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   const main = page.locator('main');
   await expect(main).toContainText('Problema detectado · Presupuesto');
   await expect(main).toContainText(
-    'Los ingresos no cubren lo imprescindible y las cuotas',
+    'Los ingresos no cubren los gastos esenciales y las cuotas',
   );
 
   await page.getByRole('button', { name: 'Seguir con el detalle' }).click();
@@ -589,7 +592,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
     'Te lo preguntamos porque queremos entender cuánto pesa la vivienda.',
   ]);
   await expect(title(page)).toContainText(
-    'Los ingresos no cubren lo imprescindible y las cuotas.',
+    'Los ingresos no cubren los gastos esenciales y las cuotas.',
   );
   await expect(main).toContainText('Prioridad 1 · Atender ya');
   await expect(main).toContainText('Por qué importa:');
@@ -597,7 +600,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
 
   const others = main.getByText(/^Otros asuntos/);
   if (await others.count()) await others.click();
-  await expect(main).toContainText('Hay suscripciones que sobran en parte');
+  await expect(main).toContainText('Hay suscripciones que no se aprovechan');
   for (const summary of await main.locator('summary').all()) {
     if (await summary.isVisible()) {
       const open = await summary.evaluate(
@@ -619,24 +622,21 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
 test('hogar compartido: adelanta el margen y no muestra hábitos propios', async ({
   page,
 }) => {
-  await start(page, 'Mi economía y la de mi hogar');
+  await start(page, 'Evaluación personal y familiar');
   const replies: Reply[] = [
     [/personas adultas/, { fill: '2' }],
     [/dependen/, { fill: '0' }],
     [/Tienes ingresos|Tiene ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobra/, { fill: '2000' }],
+    [/ingresos netos/, { fill: '2000' }],
     [/otro ingreso/, { fill: '0' }],
     [/^Vivienda|^Suministros|^Alimentación|^Transporte/, { fill: '50' }],
     [/^Salud|^Educación|^Suscripciones|^Ocio|^Otros|^Anuales/, { fill: '50' }],
     [/aportas tú/, { fill: '200' }],
-    [
-      /cosas solo tuyas|cosas solo suyas|cuánto es imprescindible/,
-      { fill: '100' },
-    ],
+    [/cosas solo tuyas|cosas solo suyas|cuánto es esencial/, { fill: '100' }],
     [/Qué deudas/, { check: ['Ninguna'] }],
     [/ahorra|ahorras|ahorro mensual/i, { fill: '0' }],
-    [/impulso/, 'A menudo'],
+    [/no planificadas/, 'A menudo'],
   ];
   const figure = page.getByText('Adelanto:');
   let early = false;
@@ -647,7 +647,9 @@ test('hogar compartido: adelanta el margen y no muestra hábitos propios', async
   expect(early).toBe(true);
   await finish(page, replies);
   const main = page.locator('main');
-  const note = page.getByText('Compras por impulso a menudo.', { exact: true });
+  const note = page.getByText('Compras no planificadas a menudo.', {
+    exact: true,
+  });
   await expect(note).toBeHidden();
   await main.getByText('Más cifras').click();
   await main.getByText('Ver algo que es solo sobre ti').last().click();
@@ -675,7 +677,7 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/evaluacion');
-  await page.getByRole('radio', { name: 'Mis finanzas personales' }).check();
+  await page.getByRole('radio', { name: 'Finanzas personales' }).check();
   await page.getByRole('button', { name: 'Continuar' }).click();
   await page.getByRole('textbox', { name: 'Tu nombre (opcional)' }).fill('Ana');
   await page.getByRole('button', { name: 'Empezar cuestionario' }).click();
@@ -684,7 +686,7 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
     [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
-    [/Cuánto cobras/, { fill: '1.800' }],
+    [/tus ingresos netos/, { fill: '1.800' }],
     [/^Vivienda/, { fill: '600' }],
     [/^Alimentación/, { fill: '200' }],
     [/^Suministros|^Transporte|^Salud|^Educación/, { fill: '0' }],
@@ -696,7 +698,7 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
   await expect(title(page)).toContainText('Ana, este es tu diagnóstico');
   const figures = main.locator('.report-figures');
   await expect(figures).toContainText('1.000,00');
-  await expect(main.getByText('A dónde va el dinero')).toBeVisible();
+  await expect(main.getByText('Distribución del gasto')).toBeVisible();
   await checkLayout(page);
   await audit(page);
 
@@ -708,7 +710,7 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
   await page.getByRole('textbox', { name: 'Vivienda' }).fill('2.500');
   await next(page).click();
   await finish(page);
-  await expect(title(page)).toContainText('Sale más de lo que entra');
+  await expect(title(page)).toContainText('Los gastos superan a los ingresos');
   await expect(main.locator('.report-problem').first()).toContainText(
     'Prioridad 1',
   );

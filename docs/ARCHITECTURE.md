@@ -36,6 +36,14 @@ El dominio no importa React. La interfaz no decide qué se pregunta: pinta los p
 
 No existe código. La propuesta es una capa pura sobre la salida de `detect()` y de P02, sin cambiar ninguno de los dos, sin almacenamiento ni red: `calculate` → `detect` → diagnóstico → interfaz. Contrato y límites en [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md).
 
+## Plan de mejora (P05.2)
+
+`src/lib/plan` es TypeScript sin React: `planImprovement({ questionnaire, calculation, findings, diagnosis })` devuelve una vista por cada perspectiva y audiencia del diagnóstico.
+
+- `catalogue.ts`: textos de las estrategias. `plan.ts`: activación, orden y aplazamientos. `liquidity.ts`: referencia de protección. `debt.ts` y `simulate.ts`: cálculos hipotéticos. `aids.ts`: ayudas públicas con fecha de verificación y caducidad.
+- No modifica P02 ni el diagnóstico. Las vistas del hogar limitadas y las compartidas no leen respuestas personales.
+- No tiene interfaz (pendiente, P05.3).
+
 ## Flujo de datos
 
 La portada es estática y no recoge datos. El único script cierra el menú móvil. Las respuestas del cuestionario viven en el estado de React: sin cookies, almacenamiento, URL ni peticiones. El historial del navegador guarda solo un número de paso.
