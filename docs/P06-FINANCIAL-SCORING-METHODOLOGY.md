@@ -123,7 +123,13 @@ Cálculo: 2.000 € de ingresos, 1.800 € de salidas (400 € de cuotas), 1.200
 
 Fronteras: margen 0 → 80; un mes de colchón → 81; tres meses → 91; caso intermedio → 70; mes bajo → 76; pagos cubiertos → 100.
 
-Distribución sobre 34 casos (30 con puntuación en 0.2): 0.1, unos 10 en 100 y ninguno por debajo de 20; 0.2, los mismos en 100 y los casos con límite repartidos entre 11 y 79.
+Distribución de los 32 casos con puntuación (de 35); la columna 0.1 se reconstruye aplicando sus reglas a las mismas cifras:
+
+| Banda                     | 0.1     | 0.2     |
+| ------------------------- | ------- | ------- |
+| 80–100 (de ellos, en 100) | 17 (10) | 16 (10) |
+| 40–79                     | 7       | 8       |
+| 0–39                      | 8       | 8       |
 
 ## Validación
 
@@ -149,7 +155,7 @@ Distribución sobre 34 casos (30 con puntuación en 0.2): 0.1, unos 10 en 100 y 
 
 1. **Salto en el margen cero:** 2.000 € de ingresos y 2.000 € de salidas da 80 («Sólida»); con 1 € más de gasto, 39 («Vulnerable»). Es el defecto principal y bloquea la publicación.
 2. **Margen cero puede ser «Sólida»:** el colchón, la ausencia de deuda y la estabilidad suman 80 por sí solos.
-3. **Saturación:** deuda y estabilidad dan 30 puntos por ausencia de riesgo. Unos 10 de 30 casos llegan a 100; 100 significa «nada medido va mal», no «sin riesgos».
+3. **Saturación:** deuda y estabilidad dan 30 puntos por ausencia de riesgo. 10 de 32 casos llegan a 100; 100 significa «nada medido va mal», no «sin riesgos».
 4. **Salto en un mes de colchón:** 81 → 69.
 5. **Intermedios apretados:** los casos con límite no pueden pasar de su máximo por mucho que mejore el resto.
 6. **Hogar 100 con un miembro vulnerable o un solo ingreso:** correcto según las reglas; solo lo matizan las limitaciones.
