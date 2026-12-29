@@ -21,10 +21,11 @@
 
 6. **P05 — Plan de mejora:** convertir el diagnóstico en un plan priorizado.
    - **P05.1 — Metodología:** [documento](P05.1-IMPROVEMENT-METHODOLOGY.md). _Aprobada con condiciones (M1–M9)._
-   - **P05.2 — Motor del plan:** escrito y probado, sin interfaz.
-   - **P05.3 — Interfaz del plan:** sin empezar.
+   - **P05.2 — Motor del plan:** escrito y probado.
+   - **P05.2A — Gasto según el contexto:** clasificación, hallazgo de asequibilidad y reducciones por categoría. _Implementado en local; pendiente de revisión metodológica._
+   - **P05.3 — Interfaz del plan:** etapas, prioridades, simulaciones y privacidad en los tres modos. _Implementado en local, sin publicar; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
 
-   La puntuación sigue aplazada (D11). La aplicación todavía no muestra el plan.
+   La puntuación sigue aplazada (D11). La revisión por una persona experta es obligatoria antes del lanzamiento público.
 
 7. **P06 — Preparación de despliegue** (antes numerada P05): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 

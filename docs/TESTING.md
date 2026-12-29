@@ -200,3 +200,9 @@ Capturas: [inicio](ux/P04.3/inicio.png), [reparto](ux/P04.3/reparto.png), [probl
 ## Revisión manual pendiente antes de publicar
 
 Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contraste y comprobación de red en el alojamiento real. Los tests de ancho verifican desbordamiento, no validan por sí mismos cada detalle visual.
+
+## P05.3 y P05.2A (29 de diciembre de 2026)
+
+- `npm test`: 384 superadas (15 archivos). Escenarios de gasto en `src/lib/detection/spending.test.ts`: déficit, margen holgado, atrasos, poco dinero, ingresos irregulares, necesidades sin marcar, ocio marcado como esencial, suscripciones, datos que faltan y privacidad del hogar.
+- `npm run test:e2e`: 56 superadas. `tests/e2e/plan.spec.ts` cubre los tres modos a 320 px, simulaciones, edición y privacidad.
+- Pixel 8 Pro por ADB: plan en modo personal, hogar y conjunto (vistas propia, del hogar y para compartir), y después lectura del gasto y reducción por categoría en modo personal. Sin desbordamiento. La lectura del gasto no se ha repetido en el teléfono en los modos hogar y conjunto.

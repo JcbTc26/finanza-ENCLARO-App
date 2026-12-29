@@ -42,7 +42,8 @@ No existe código. La propuesta es una capa pura sobre la salida de `detect()` y
 
 - `catalogue.ts`: textos de las estrategias. `plan.ts`: activación, orden y aplazamientos. `liquidity.ts`: referencia de protección. `debt.ts` y `simulate.ts`: cálculos hipotéticos. `aids.ts`: ayudas públicas con fecha de verificación y caducidad.
 - No modifica P02 ni el diagnóstico. Las vistas del hogar limitadas y las compartidas no leen respuestas personales.
-- No tiene interfaz (pendiente, P05.3).
+- Interfaz (P05.3): `components/app/PlanReport.tsx` ordena lo que devuelve el motor y `PlanSimulations.tsx` recoge cifras y muestra resultados. No calculan nada por su cuenta. Lo escrito en las simulaciones vive en el estado del componente y no toca las respuestas.
+- Gasto (P05.2A): `detection/spending.ts` clasifica y el plan lo expone en `PlanView.spending`.
 
 ## Flujo de datos
 

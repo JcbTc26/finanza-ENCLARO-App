@@ -177,3 +177,7 @@ También se prueban los bordes (30 %, 40 % y tres meses exactos), la confianza f
 4. Cómo tratar en P02 la tarjeta que se paga entera (hoy solo lo compensa P03).
 5. Si el gasto imprescindible personal debe ser obligatorio en hogares.
 6. Cómo pasar de hallazgos a diagnóstico y recomendaciones (fase posterior).
+
+## Gasto y asequibilidad (P05.2A)
+
+Regla `spending.affordability`, evaluada después de las demás porque lee sus resultados. Aviso si la situación es incompatible; contexto si es frágil; nada si no hay presión. Criterios en [METHODOLOGY.md](METHODOLOGY.md).

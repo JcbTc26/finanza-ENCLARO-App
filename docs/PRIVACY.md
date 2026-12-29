@@ -40,3 +40,7 @@ Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá q
 ## Antes de desplegar
 
 Revisar la configuración del alojamiento, sus registros (un servidor suele registrar direcciones IP) y las cabeceras de seguridad; quedan fuera del repositorio.
+
+## Plan de mejora
+
+Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se quedan en la memoria de la pantalla: no modifican respuestas, no se guardan y no se envían.

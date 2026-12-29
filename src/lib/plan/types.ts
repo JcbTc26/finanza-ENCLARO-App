@@ -2,6 +2,7 @@ import type { Perspective } from '../assessment';
 import type { Confidence, Finding } from '../detection/types';
 import type { SupportResource } from '../diagnosis/resources';
 import type { Audience, Diagnosis, Level, Urgency } from '../diagnosis/types';
+import type { SpendingAnalysis } from '../detection/spending';
 import type { Calculation } from '../questionnaire/calculations';
 import type { Questionnaire } from '../questionnaire/engine';
 import type { Range } from '../questionnaire/money';
@@ -110,6 +111,8 @@ export interface Proposal {
   urgency: Urgency;
   /** Problem ids, or signal ids when no problem groups them. */
   findings: string[];
+  /** Readable reason it applies to this person: never empty. */
+  basis: string[];
   title: string;
   objective: string;
   text: string;
@@ -131,6 +134,7 @@ export interface Proposal {
 
 export interface Deferred {
   strategy: StrategyId;
+  title: string;
   reason:
     | 'protect_first'
     | 'deficit_first'
@@ -165,6 +169,17 @@ export interface Baseline {
   };
 }
 
+/** What is already known of a debt, to start a simulation from. */
+export interface PlanDebt {
+  id: string;
+  label: string;
+  /** Cents; null when not known exactly. */
+  balance: number | null;
+  payment: number | null;
+  mortgage: boolean;
+  arrears: boolean;
+}
+
 export interface PlanView {
   audience: Audience;
   perspective: Perspective;
@@ -177,6 +192,10 @@ export interface PlanView {
   proposals: Proposal[];
   deferred: Deferred[];
   baseline: Baseline;
+  /** P05.2A: how each expense was read, and why. */
+  spending: SpendingAnalysis;
+  /** Empty where debt details must not be shown. */
+  debts: PlanDebt[];
   simulations: SimulationId[];
   notices: string[];
   resources: SupportResource[];

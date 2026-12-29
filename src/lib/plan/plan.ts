@@ -1,4 +1,5 @@
 import { euros, money } from '../detection/base';
+import { adjustable, analyseSpending, total } from '../detection/spending';
 import { mortgagePayments } from '../detection/triggers';
 import type { Confidence } from '../detection/types';
 import {
@@ -86,9 +87,26 @@ interface Extra {
   missing?: string[];
   refs?: string[];
   optional?: boolean;
+  title?: string;
+  objective?: string;
 }
 
 const often = ['often', 'always'];
+
+/** Why a strategy applies when no single finding names it. */
+const grounds: Partial<Record<StrategyId, string>> = {
+  F1: 'Faltan datos o hay cifras sin confirmar.',
+  G3: 'Has marcado gastos como no esenciales.',
+  L1: 'Has indicado gastos anuales o pagos próximos.',
+  L2: 'El dinero disponible no llega a la referencia de protección.',
+  I1: 'Tus ingresos cambian a lo largo del año.',
+  H1: 'Has indicado que no sigues un presupuesto, o solo en parte.',
+  H3: 'Has señalado algún hábito que ocurre a menudo.',
+  P1: 'El diagnóstico no ha encontrado asuntos urgentes en las áreas revisadas.',
+  P2: 'Tienes margen mensual, colchón de referencia y no hay asuntos urgentes.',
+};
+
+const exact = (r: Range | null) => (r && r.min === r.max ? r.min : null);
 
 function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   const { base, scope, figures, signals, own, limited, main } = ctx;
@@ -108,6 +126,9 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
 
   const rule = (...ids: string[]) =>
     signals.filter((s) => ids.includes(s.rule));
+  const spending = analyseSpending(base, scope, input.findings);
+  // A shared view never reads one person's own purchases.
+  const loose = adjustable(spending.items);
   const has = (...ids: string[]) =>
     signals.some(
       (s) =>
@@ -164,7 +185,12 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   const proposals: Proposal[] = [];
   const deferred: Deferred[] = [];
   const defer = (strategy: StrategyId, reason: Deferred['reason']) =>
-    deferred.push({ strategy, reason, text: reasons[reason] });
+    deferred.push({
+      strategy,
+      title: catalogue[strategy].title,
+      reason,
+      text: reasons[reason],
+    });
 
   function add(id: StrategyId, extra: Extra = {}) {
     const strategy = catalogue[id];
@@ -198,8 +224,13 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       priority: { rank: 0, level: first?.effectiveLevel ?? null },
       urgency: first?.urgency ?? 'ongoing',
       findings: linked.length ? linked.map((p) => p.id) : [...ids],
-      title: strategy.title,
-      objective: strategy.objective,
+      basis: linked.length
+        ? linked.map((p) => p.title)
+        : used.length
+          ? [...new Set(used.map((s) => s.title))]
+          : [grounds[id] ?? 'Se basa en las cifras que has indicado.'],
+      title: extra.title ?? strategy.title,
+      objective: extra.objective ?? strategy.objective,
       text: extra.text ?? strategy.text,
       options: [...strategy.options, ...(extra.options ?? [])],
       conditions: strategy.conditions,
@@ -459,17 +490,26 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       impactNote: 'Si ya están dentro del gasto no esencial, no se suman a él.',
     });
   }
-  if (
-    (short || has('budget.no_saving')) &&
-    nonEssential &&
-    nonEssential.max > 0
-  ) {
-    const impact = impactOf({ min: 0, max: nonEssential.max }, 'hypothetical');
+  const tight =
+    short ||
+    has('budget.no_saving') ||
+    spending.pressure === 'incompatible' ||
+    has('obligations.upcoming_shortfall');
+  if (tight && loose.length) {
+    const sum = total(loose);
+    const impact = impactOf({ min: 0, max: sum.max }, 'hypothetical');
     add('G3', {
-      triggers: ['budget.no_saving', 'budget.deficit'],
+      triggers: [
+        'spending.affordability',
+        'budget.no_saving',
+        'budget.deficit',
+      ],
       impact,
       kind: coverageOf(impact, gap) === 'not_enough' ? 'minor' : 'relieve',
-      impactNote: `Como mucho ${money(nonEssential.max)} al mes. Incluye suscripciones y compras pequeñas: no se suman aparte.`,
+      options: loose.flatMap((i) =>
+        i.alternatives.map((a) => `${i.label}: ${a}`),
+      ),
+      impactNote: `Como mucho ${money(sum.max)} al mes: ${loose.map((i) => `${i.label.toLowerCase()} ${euros(i.amount!)}`).join(', ')}. No hace falta quitarlo todo.`,
     });
   }
 
@@ -619,6 +659,16 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       add('P2');
   }
 
+  // Never an empty plan: what cannot be assessed is the next step.
+  if (!proposals.length && !deferred.length) {
+    add('F1', {
+      title: 'Completar los datos que faltan',
+      objective: 'Poder valorar las áreas que siguen abiertas.',
+      text: 'Faltan datos para valorar algunas áreas. No significa que haya un problema: completarlos es el siguiente paso.',
+      missing: view.missing.map((m) => m.text),
+    });
+  }
+
   /* ---- Order ---- */
   const stages = Object.keys(stageLabels) as Stage[];
   const position = (p: Proposal) => {
@@ -663,6 +713,20 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
     proposals,
     deferred,
     baseline,
+    spending,
+    debts: limited
+      ? []
+      : view.debts
+          .filter((d) => base.known('card_payment', d.id) !== 'full')
+          .map((d) => ({
+            id: d.id,
+            label: d.label,
+            balance: exact(d.balance),
+            payment: exact(d.payment),
+            mortgage:
+              facts.debts.find((x) => x.key === d.id)?.type === 'mortgage',
+            arrears: base.known('debt_arrears', d.id) === 'yes',
+          })),
     simulations: [...new Set(proposals.flatMap((p) => p.simulations))],
     notices: [EDUCATIONAL_NOTICE, ...(limited ? [PRIVATE_DEBT_NOTICE] : [])],
     resources,

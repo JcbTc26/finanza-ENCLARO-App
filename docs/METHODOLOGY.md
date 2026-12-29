@@ -149,3 +149,44 @@ Separa problema, señal de alerta, falta de información y contexto, con graveda
 - Los depósitos a plazo se informan aparte y no cuentan como disponibles.
 - Los valores de bienes son los declarados; no se descuentan impuestos ni costes de venta.
 - Las fechas de cambio de ingresos no se proyectan.
+
+### Análisis del gasto según el contexto (P05.2A)
+
+`src/lib/detection/spending.ts` clasifica cada gasto ya declarado. No cambia ningún cálculo de P02, no añade preguntas y no usa porcentajes ni umbrales de asequibilidad.
+
+| Clase                         | Qué entra                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| Esencial                      | Vivienda, salud, educación, cuidados                                                  |
+| Comprometido por contrato     | Cuotas de deudas; suscripciones con permanencia                                       |
+| Necesario, con posible margen | Suministros, alimentación, transporte; vivienda si se indica una opción más barata    |
+| Discrecional                  | Ocio, suscripciones, gasto personal no esencial, compras pequeñas                     |
+| Difícil de sostener hoy       | Lo discrecional, cuando la situación es incompatible y no se ha marcado como esencial |
+| Sin uso o repetido            | Suscripciones que la persona señala                                                   |
+| Depende del caso              | Otros gastos y gastos anuales (mezclan cosas distintas)                               |
+
+**Situación**, por perspectiva:
+
+- **Incompatible:** esenciales sin cubrir, déficit, pagos atrasados, o pagos de los próximos tres meses mayores que el dinero disponible más tres meses de margen.
+- **Frágil:** posible déficit algunos meses, poco colchón, sin capacidad de ahorro o ingresos irregulares.
+- **Sin presión:** nada de lo anterior. No se señala ningún gasto, sea cual sea el importe.
+
+**Margen de reducción:** confirmado por la persona (suscripción que sobra y se puede dar de baja; compras pequeñas que no merecen la pena), posible, marcado como esencial (depende del caso), sin datos, o no se propone recortar.
+
+Reglas de prudencia:
+
+- Alimentación, suministros, transporte, salud, educación, cuidados y vivienda no entran en la reducción propuesta aunque no se hayan marcado como esenciales.
+- Las partidas incluidas en otras (suscripciones que sobran, compras pequeñas) se muestran y no se suman.
+- Ningún porcentaje de ahorro se presenta como alcanzable: la persona escribe cuánto reduciría y el motor calcula el efecto mensual y anual.
+- En la vista del hogar del modo combinado no se leen compras personales.
+
+Con situación incompatible se emite `spending.affordability` como aviso; con situación frágil, como contexto. El diagnóstico lo cuelga del déficit cuando existe, sin abrir un segundo problema, y el plan usa la suma discrecional como máximo de la estrategia G3.
+
+**Información que el cuestionario no recoge** (no se ha añadido ninguna pregunta):
+
+| Falta                                    | Hoy se ve dentro de                         | Posible seguimiento, pendiente de aprobación                                 |
+| ---------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| Bares y restaurantes, comida a domicilio | Ocio, alimentación o compras pequeñas       | «Del ocio, ¿cuánto es comer o beber fuera?», solo con situación incompatible |
+| Ropa, accesorios, lujo, electrónica      | Otros gastos                                | «De otros gastos, ¿cuánto se podría aplazar?»                                |
+| Vacaciones                               | Gastos anuales, junto a seguros e impuestos | «De los gastos anuales, ¿cuánto se puede aplazar?»                           |
+| Alcohol                                  | No se distingue                             | Ninguno: se trata como ocio, sin inferir hábitos                             |
+| Permanencia en otros contratos           | No se sabe                                  | Solo si se va a proponer cambiar de suministrador                            |

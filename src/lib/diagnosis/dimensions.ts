@@ -46,6 +46,7 @@ export const assignment: Record<string, DimensionId[]> = {
   'household.single_income_dependency': ['household', 'income'],
   'spending.small_recurring': ['recurring'],
   'spending.insufficient': ['recurring'],
+  'spending.affordability': ['expenses'],
   'subscriptions.unused_or_duplicate': ['recurring'],
   'subscriptions.insufficient': ['recurring'],
   'obligations.upcoming_shortfall': ['obligations', 'liquidity'],

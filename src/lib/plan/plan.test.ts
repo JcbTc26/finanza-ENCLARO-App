@@ -261,3 +261,50 @@ describe('P05.2 guarantees', () => {
     expect(ids(view)).not.toContain('D4');
   });
 });
+
+describe('P05.3 contracts for the interface', () => {
+  const views = Object.values(scenarios).flatMap(
+    ([mode, replies]) => run(mode, replies).plan.views,
+  );
+
+  it('says for every proposal why it applies, and names what it defers', () => {
+    for (const view of views) {
+      for (const p of view.proposals) expect(p.basis, p.id).not.toEqual([]);
+      for (const d of view.deferred) expect(d.title).toBeTruthy();
+    }
+  });
+
+  it('hands debt figures only to views that may show them', () => {
+    const one = run('personal', person(loan)).view;
+    expect(one.debts).toEqual([
+      expect.objectContaining({
+        balance: 500_000,
+        payment: 10_000,
+        mortgage: false,
+        arrears: false,
+      }),
+    ]);
+    for (const view of views) {
+      if (view.notices.length > 1) expect(view.debts).toEqual([]);
+    }
+  });
+});
+
+describe('P05.3 open data', () => {
+  it('asks for the missing data instead of giving an empty plan', () => {
+    const { view } = run(
+      'personal',
+      person({
+        income_net: '2500',
+        cash: '12000',
+        saving_monthly: '500',
+        other_overdue: 'unknown',
+        credit_essentials: 'unknown',
+      }),
+    );
+    expect(view.proposals.map((p) => p.title)).toEqual([
+      'Completar los datos que faltan',
+    ]);
+    expect(view.proposals[0]!.basis).not.toEqual([]);
+  });
+});

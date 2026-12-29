@@ -138,6 +138,7 @@ const perspectiveTitles: Record<Perspective, string> = {
 
 export function ModeSelection() {
   const { ready, index, heading, next, back } = useStepHistory();
+  const [planOpen, setPlanOpen] = useState(false);
   // Kept in memory only, as docs/PRIVACY.md requires: a reload clears it.
   const [mode, setMode] = useState<AssessmentMode | null>(null);
   // Optional, presentation only: it never reaches the questionnaire.
@@ -292,6 +293,8 @@ export function ModeSelection() {
         ) : (
           <DiagnosisScreen
             questionnaire={questionnaire}
+            planOpen={planOpen}
+            onPlan={setPlanOpen}
             name={firstNameSchema.safeParse(name).data ?? ''}
             heading={heading}
             onOpen={(id) => go(id, true)}

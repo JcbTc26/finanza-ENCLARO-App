@@ -4,6 +4,7 @@ import { budget } from './budget';
 import { housing, smallSpending, subscriptions, vehicle } from './costs';
 import { debt, liquidity } from './debt';
 import { household, income } from './people';
+import { spending } from './spending';
 import type { Confidence, Finding, Severity, Status } from './types';
 
 const statuses: Status[] = ['problem', 'warning', 'insufficient', 'context'];
@@ -38,6 +39,7 @@ export const order = [
   'budget.no_saving',
   'subscriptions.unused_or_duplicate',
   'spending.small_recurring',
+  'spending.affordability',
 ];
 const place = (rule: string) => {
   const at = order.indexOf(rule);
@@ -64,6 +66,8 @@ export function detect(questionnaire: Questionnaire): Finding[] {
   ]) {
     rule(base);
   }
+  // Last: affordability is read from everything found before it.
+  spending(base, found);
   return found.sort(
     (a, b) =>
       statuses.indexOf(a.status) - statuses.indexOf(b.status) ||

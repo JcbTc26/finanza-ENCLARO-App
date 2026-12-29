@@ -413,7 +413,7 @@ export const catalogue: Record<StrategyId, Strategy> = {
     category: 'spending',
     kind: 'minor',
     objective: 'Liberar dinero sin tocar lo necesario.',
-    text: 'Esto es lo que has marcado como no esencial. Tú eliges cuánto cambiar.',
+    text: 'Gasto que no cubre una necesidad básica. Tú eliges cuánto cambiar: menos veces, menos cantidad, algo más barato o más adelante.',
     options: ['Aplazar gastos o fijar un tope mensual.'],
     conditions: ['No tocar los gastos esenciales.'],
     risks: [

@@ -75,6 +75,37 @@ export function reduceRecurring(
   return done(baseline, { min: Math.min(cut, has.min), max: cut }, [component]);
 }
 
+/**
+ * Cuts typed category by category. Categories never overlap, and none can lose
+ * more than is spent on it.
+ */
+export function reduceSpending(
+  items: { id: string; label: string; amount: Range }[],
+  baseline: Baseline,
+  cuts: Record<string, number>,
+): Simulation {
+  const uses = ['discretionary'];
+  const chosen = items.filter((i) => cuts[i.id]);
+  if (!valid(...Object.values(cuts))) return failed(invalid, uses);
+  if (!chosen.length) return failed('Indica al menos una cantidad.', uses);
+  const over = chosen.find((i) => cuts[i.id]! > i.amount.max);
+  if (over) {
+    return failed(
+      `No se puede recortar más de lo que se gasta en ${over.label.toLowerCase()}.`,
+      uses,
+    );
+  }
+  const change = chosen.reduce(
+    (sum, i) =>
+      plus(sum, {
+        min: Math.min(cuts[i.id]!, i.amount.min),
+        max: cuts[i.id]!,
+      }),
+    { min: 0, max: 0 },
+  );
+  return done(baseline, change, uses);
+}
+
 /* ---- Housing ---- */
 
 export interface CostChange {

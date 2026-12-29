@@ -1,5 +1,15 @@
 # Estado
 
+## P05.3 y P05.2A: plan de mejora y análisis del gasto (29 de diciembre de 2026)
+
+En local, **sin commit ni publicar**. El punto de recuperación anterior es el commit `af72da9`.
+
+- Pantalla «Tu plan de mejora financiera» desde el informe: situación, objetivo, hasta tres prioridades por etapa, más estrategias, simulaciones, aplazamientos, ayuda y límites. Al cambiar una respuesta se recalcula todo.
+- Gasto clasificado según el contexto, sin umbrales y sin preguntas nuevas ([METHODOLOGY.md](METHODOLOGY.md)).
+- La reducción propuesta ya no incluye necesidades no marcadas como esenciales (antes usaba todo lo no esencial).
+- Si faltan datos, el plan propone completarlos en lugar de quedar vacío.
+- Verificación: `check`, `lint`, `format:check` y `build` sin errores; 384 pruebas unitarias y 56 de navegador. Detalle en [TESTING.md](TESTING.md).
+
 **Fase:** informe de diagnóstico (P04.3), publicado en staging. No hay puntuación, clasificación global de riesgo ni recomendaciones.
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).

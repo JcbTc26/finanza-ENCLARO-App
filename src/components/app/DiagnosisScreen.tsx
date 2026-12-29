@@ -1,7 +1,8 @@
-import { useState, type Ref } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { detect } from '../../lib/detection/detect';
 import { diagnose } from '../../lib/diagnosis/diagnose';
 import type { View } from '../../lib/diagnosis/types';
+import { planImprovement } from '../../lib/plan/plan';
 import { calculate } from '../../lib/questionnaire/calculations';
 import {
   completeness,
@@ -13,6 +14,7 @@ import {
   type SectionId,
   type Step,
 } from '../../lib/questionnaire/types';
+import { PlanReport } from './PlanReport';
 import { Report } from './Report';
 import { shared } from './shared';
 import { Unresolved } from './Unresolved';
@@ -21,7 +23,10 @@ interface Props {
   questionnaire: Questionnaire;
   /** Optional first name, only for one's own views. */
   name: string;
-  heading: Ref<HTMLHeadingElement>;
+  heading: RefObject<HTMLHeadingElement | null>;
+  /** Held above, so editing an answer returns to the same screen. */
+  planOpen: boolean;
+  onPlan: (open: boolean) => void;
   onOpen: (stepId: string) => void;
   onOverview: () => void;
 }
@@ -46,13 +51,15 @@ const about = (step: Step) =>
 
 export function DiagnosisScreen(props: Props) {
   const { questionnaire, name, heading, onOpen, onOverview } = props;
+  const { planOpen, onPlan } = props;
   // Recalculated from the answers on every change; nothing is cached.
-  const { views } = diagnose({
+  const input = {
     questionnaire,
     calculation: calculate(questionnaire.facts),
     findings: detect(questionnaire),
-    asOf: month(),
-  });
+  };
+  const diagnosis = diagnose({ ...input, asOf: month() });
+  const { views } = diagnosis;
   const [chosen, setChosen] = useState(viewId(views[0]!));
   const view = views.find((v) => viewId(v) === chosen) ?? views[0]!;
   const { mode } = questionnaire.facts;
@@ -67,6 +74,25 @@ export function DiagnosisScreen(props: Props) {
       : safe
         ? 'Diagnóstico del hogar'
         : 'Diagnóstico de tu hogar';
+
+  const plan = planOpen
+    ? planImprovement({ ...input, diagnosis }).views.find(
+        (p) => `${p.audience}-${p.perspective}` === viewId(view),
+      )
+    : undefined;
+
+  // Moving between diagnosis and plan starts at the top, on the title.
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    moved.current = false;
+    window.scrollTo(0, 0);
+    heading.current?.focus();
+  }, [planOpen, heading]);
+  const open = (next: boolean) => {
+    moved.current = true;
+    onPlan(next);
+  };
 
   return (
     <>
@@ -96,25 +122,51 @@ export function DiagnosisScreen(props: Props) {
           <span className="report-kicker">
             {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
           </span>
-          {view.situation.headline}
+          {plan ? 'Tu plan de mejora financiera' : view.situation.headline}
         </h1>
-        {view.situation.statements
-          .filter((s) => s.role !== 'missing')
-          .map((s) => (
-            <p key={s.text}>{s.text}</p>
-          ))}
-        {!safe && <Unresolved questionnaire={questionnaire} onOpen={onOpen} />}
-
-        {/* A fresh tree per view: nothing opened carries over. */}
-        <Report key={viewId(view)} view={view} hide={several} />
-
-        <Limits view={view} />
-        {answering ? (
-          <Answers questionnaire={questionnaire} onOpen={onOpen} />
+        <button
+          type="button"
+          className={plan ? 'app-secondary' : 'app-primary'}
+          onClick={() => open(!plan)}
+        >
+          {plan ? 'Volver al diagnóstico' : 'Ver tu plan de mejora'}
+        </button>
+        {plan ? (
+          <>
+            {/* A fresh tree per view: simulations do not carry over. */}
+            <PlanReport
+              key={viewId(view)}
+              plan={plan}
+              view={view}
+              hide={several}
+            />
+            {answering && (
+              <Answers questionnaire={questionnaire} onOpen={onOpen} />
+            )}
+          </>
         ) : (
-          <p className="app-muted">
-            Para completar o cambiar respuestas, vuelve a «Tú».
-          </p>
+          <>
+            {view.situation.statements
+              .filter((s) => s.role !== 'missing')
+              .map((s) => (
+                <p key={s.text}>{s.text}</p>
+              ))}
+            {!safe && (
+              <Unresolved questionnaire={questionnaire} onOpen={onOpen} />
+            )}
+
+            {/* A fresh tree per view: nothing opened carries over. */}
+            <Report key={viewId(view)} view={view} hide={several} />
+
+            <Limits view={view} />
+            {answering ? (
+              <Answers questionnaire={questionnaire} onOpen={onOpen} />
+            ) : (
+              <p className="app-muted">
+                Para completar o cambiar respuestas, vuelve a «Tú».
+              </p>
+            )}
+          </>
         )}
         {/* At the end, not pinned: a long reading needs the whole screen. */}
         <div className="report-actions">

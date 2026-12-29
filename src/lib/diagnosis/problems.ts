@@ -67,6 +67,7 @@ const groups: {
       'liquidity.cannot_cover_shortfall': 'consequence',
       'debt.credit_for_essentials': 'coping',
       'debt.cash_advance': 'coping',
+      'spending.affordability': 'opportunity',
     },
   },
   {
@@ -134,8 +135,10 @@ const groups: {
       'budget.no_saving',
       'subscriptions.unused_or_duplicate',
       'spending.small_recurring',
+      'spending.affordability',
     ],
     related: {
+      'spending.affordability': 'opportunity',
       'subscriptions.unused_or_duplicate': 'opportunity',
       'spending.small_recurring': 'opportunity',
     },
