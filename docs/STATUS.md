@@ -1,6 +1,6 @@
 # Estado
 
-**Fase:** detección de problemas (P03) sobre el cuestionario en dos etapas (UX-03), en local y sin despliegue. No hay puntuación, clasificación global de riesgo ni recomendaciones.
+**Fase:** detección de problemas (P03) sobre el cuestionario en dos etapas (UX-03), publicado en staging. No hay puntuación, clasificación global de riesgo ni recomendaciones.
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
@@ -10,9 +10,15 @@ El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md
 
 **Verificación:** `check`, `lint`, `format:check`, `test` (254), `build` y `test:e2e` (50) PASS. Anchos de 188 a 1280 px sin desbordamiento. **NOT RUN:** Pixel 8 Pro (no estaba conectado), horizontal en dispositivo, TalkBack, Safari y Firefox.
 
+## DEPLOY-02: despliegue continuo (29 de diciembre de 2026)
+
+**PASS en la URL real** (commit `61b63e9`): cabeceras (`noindex`, política de contenido, HSTS), portada y `/evaluacion/`, prototipo ausente (404) y recorrido personal a 375 px sin errores, peticiones externas, cookies ni almacenamiento. El repositorio de GitHub es público.
+
+**NOT RUN:** modos hogar y combinado en la URL real, Pixel 8 Pro y vistas previas de pull requests.
+
 ## DEPLOY-01: tamaño y staging (29 de diciembre de 2026)
 
-**Staging:** sitio `enclaro-staging` creado, con dos borradores subidos por CLI y cabeceras comprobadas sobre el último. Sin despliegue publicado en la URL principal hasta conectar GitHub (rama `staging`). Pasos en [ARCHITECTURE.md](ARCHITECTURE.md).
+**Staging:** publicado en <https://enclaro-staging.netlify.app> desde la rama `staging` de GitHub (despliegue continuo). Pasos en [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Medida                             | Antes       | Después   |
 | ---------------------------------- | ----------- | --------- |
