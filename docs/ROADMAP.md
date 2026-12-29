@@ -17,7 +17,7 @@
 5. **P04 — Resultados y orientación:** presentar resultados comprensibles, con revisión de contenido financiero y privacidad.
    - **P04.1 — Metodología de diagnóstico:** [documento](P04-DIAGNOSTIC-METHODOLOGY.md). _Aprobada con condiciones (D1–D11)._
    - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Implementada en local; pendiente de revisión metodológica y textos._ Sin cambios en los cálculos de P02; sin interfaz, recomendaciones ni puntuación.
-   - **P04.3 — Informe de diagnóstico:** pantalla final con situación, cifras, problemas, fortalezas, simulaciones y límites, en los tres modos. _Implementado en local; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
+   - **P04.3 — Informe de diagnóstico:** pantalla final con situación, cifras, problemas, fortalezas, simulaciones y límites, en los tres modos. _Publicado en staging; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
 
    Antes de una estrategia de actuación (puntuación o recomendaciones) hace falta especificarla y aprobarla: hoy no existe.
 

@@ -1,12 +1,28 @@
 # Estado
 
-**Fase:** informe de diagnóstico (P04.3), en local. En staging sigue la versión anterior, con detección de problemas (P03). No hay puntuación, clasificación global de riesgo ni recomendaciones.
+**Fase:** informe de diagnóstico (P04.3), publicado en staging. No hay puntuación, clasificación global de riesgo ni recomendaciones.
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
+## RELEASE-01: staging actualizado (29 de diciembre de 2026)
+
+**Publicado:** <https://enclaro-staging.netlify.app>, commit `604b915` (UX-05C, P04.2 y P04.3). `main` no se ha tocado.
+
+| Comprobación en la URL real                                                              | Resultado |
+| ---------------------------------------------------------------------------------------- | --------- |
+| Los 26 archivos comparados, idénticos a la compilación del commit                        | PASS      |
+| `noindex, nofollow`, política de contenido, HSTS y resto de cabeceras; prototipo con 404 | PASS      |
+| Portada (17 pruebas de navegador)                                                        | PASS      |
+| Cuestionario y diagnóstico en los tres modos, con edición y nombre opcional              | PASS      |
+| Vista para compartir sin nombre, hábitos, uso de crédito ni respuestas                   | PASS      |
+| Sin peticiones externas, errores de consola, cookies ni almacenamiento                   | PASS      |
+| Móvil real sobre la URL, TalkBack, Safari y Firefox                                      | NOT RUN   |
+
+La identidad del commit se comprobó comparando archivos: GitHub no muestra el estado del despliegue de Netlify.
+
 ## P04.3: informe de diagnóstico (29 de diciembre de 2026)
 
-**Implementado en local, sin commit ni despliegue.** La pantalla final del cuestionario es ahora el informe (`DiagnosisScreen.tsx`, `Report.tsx`): situación, cifras al mes y al año, reparto del dinero, problemas por prioridad con su evidencia, ayuda, puntos a favor, simulaciones, áreas, más cifras, límites y respuestas editables. Sustituye a la revisión anterior.
+**Implementado y publicado en staging.** La pantalla final del cuestionario es ahora el informe (`DiagnosisScreen.tsx`, `Report.tsx`): situación, cifras al mes y al año, reparto del dinero, problemas por prioridad con su evidencia, ayuda, puntos a favor, simulaciones, áreas, más cifras, límites y respuestas editables. Sustituye a la revisión anterior.
 
 - La capa de diagnóstico añade el reparto, «por qué importa», la evidencia y el importe anual del descuadre. La interfaz solo da formato.
 - En combinado hay tres vistas: «Tú», «Tu hogar» y «Para compartir». Las dos del hogar no leen respuestas personales y por eso nunca dan por buenas las deudas ni el gasto recurrente.
@@ -18,7 +34,7 @@ El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md
 
 ## P04.2: motor de diagnóstico (29 de diciembre de 2026)
 
-**Implementado, sin desplegar:** `src/lib/diagnosis` (ver [P04.2](P04.2-IMPLEMENTATION-SPEC.md), apartado 17). Preguntas nuevas: impuestos o recibos vencidos (y su importe), proceso grave por deudas (opcional) y pagos próximos para todo el mundo. Ninguna pantalla muestra todavía el diagnóstico.
+**Implementado y publicado en staging:** `src/lib/diagnosis` (ver [P04.2](P04.2-IMPLEMENTATION-SPEC.md), apartado 17). Preguntas nuevas: impuestos o recibos vencidos (y su importe), proceso grave por deudas (opcional) y pagos próximos para todo el mundo. La pantalla que lo muestra es la de P04.3.
 
 **Cambia en la aplicación:** esas preguntas, el texto de «otras deudas», el hallazgo de recibos vencidos y el de imprescindible no cubierto con gasto incompleto.
 
