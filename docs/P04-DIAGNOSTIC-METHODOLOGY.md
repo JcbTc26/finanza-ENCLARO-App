@@ -1,6 +1,6 @@
 # P04.1 — Metodología de diagnóstico financiero
 
-**Estado: metodología aprobada con condiciones (D1–D11, 29 de diciembre de 2026). No hay nada implementado.** Las condiciones y su desarrollo están en [P04.2](P04.2-IMPLEMENTATION-SPEC.md), que prevalece si difiere de este documento. No cambia P02, P03, el cuestionario ni la aplicación, no fija umbrales nuevos, no define puntuación y no contiene recomendaciones.
+**Estado: metodología aprobada con condiciones (D1–D11, 29 de diciembre de 2026). La capa está implementada según P04.2, sin interfaz.** Las condiciones y su desarrollo están en [P04.2](P04.2-IMPLEMENTATION-SPEC.md), que prevalece si difiere de este documento. No cambia P02, P03, el cuestionario ni la aplicación, no fija umbrales nuevos, no define puntuación y no contiene recomendaciones.
 
 Fecha de redacción y consulta de fuentes: 29 de diciembre de 2026.
 

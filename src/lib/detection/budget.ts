@@ -124,6 +124,26 @@ export function budget(base: Base): void {
         missing: base.gaps(scope.view.income, scope.view.cashFlow),
         changes: ['Con los datos que faltan se podrá calcular el margen.'],
       });
+      // What is already known may not be covered: that much can be said.
+      if (income && floor && income.max < floor.min) {
+        base.emit({
+          ...common,
+          rule: 'budget.essentials_uncovered',
+          status: 'problem',
+          severity: 'critical',
+          refs: [...flowRefs, 'deficit_cover'],
+          calculations: [`${perspective}.income`],
+          context: [...common.context, PARTIAL_ESSENTIAL],
+          title: 'Los ingresos no cubren lo imprescindible y las cuotas',
+          what: `Solo con lo que se conoce, cada mes faltan al menos ${money(floor.min - income.max)} para lo imprescindible y las cuotas.`,
+          why: 'Pueden quedar sin pagar gastos básicos o pagos comprometidos.',
+          evidence: [
+            ...figures(scope),
+            { label: 'Imprescindible y cuotas conocidos', value: euros(floor) },
+          ],
+          changes: ['Ingresos que no se hayan indicado.'],
+        });
+      }
       continue;
     }
 

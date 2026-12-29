@@ -23,7 +23,7 @@ Se puede volver atrás con el botón de la cabecera o con el del navegador. Corr
 
 ### Seguimientos de detección (P03)
 
-Tras el detalle, «Para entenderlo mejor» pregunta por vivienda, vehículo, gastos pequeños, suscripciones, tarjeta, pagos próximos y temporada baja, solo si las respuestas esenciales abren esa línea. Cada pantalla dice por qué. Reglas en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento). El resumen y la revisión muestran los hallazgos.
+Tras el detalle, «Para entenderlo mejor» pregunta por vivienda, vehículo, gastos pequeños, suscripciones, tarjeta y temporada baja, solo si las respuestas esenciales abren esa línea; los pagos próximos se preguntan siempre. Cada pantalla dice por qué. Reglas en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento). El resumen y la revisión muestran los hallazgos.
 
 ## Medición (29 de diciembre de 2026)
 

@@ -1,5 +1,4 @@
 import type { Perspective } from '../assessment';
-import { calculate } from '../questionnaire/calculations';
 import {
   amount,
   income,
@@ -10,13 +9,7 @@ import { screening } from './sources';
 
 /** A line of investigation. Each one has its own follow-up questions. */
 export type Topic =
-  | 'housing'
-  | 'vehicle'
-  | 'small'
-  | 'subscriptions'
-  | 'card'
-  | 'buffer'
-  | 'season';
+  'housing' | 'vehicle' | 'small' | 'subscriptions' | 'card' | 'season';
 
 /** The household view when there is one: that is where costs are declared. */
 export const mainPerspective = (facts: Facts): Perspective =>
@@ -58,19 +51,6 @@ export function investigations(
 
   if ((amount(facts, 'exp_subscriptions')?.max ?? 0) > 0) {
     topics.add('subscriptions');
-  }
-
-  const view = calculate(facts)[perspective]!;
-  const { availableCash, essentialExpenses, debtService } = view;
-  if (
-    availableCash.status === 'complete' &&
-    essentialExpenses.status === 'complete' &&
-    debtService.status === 'complete' &&
-    availableCash.value.max <
-      screening.bufferMonths *
-        (essentialExpenses.value.min + debtService.value.min)
-  ) {
-    topics.add('buffer');
   }
 
   if (

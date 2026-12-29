@@ -35,7 +35,13 @@ const layout: [GroupId, string[]][] = [
   ],
   [
     'others',
-    ['other_liabilities', 'other_liabilities_own', 'credit_essentials'],
+    [
+      'other_liabilities',
+      'other_liabilities_own',
+      'other_overdue',
+      'other_overdue_amount',
+      'credit_essentials',
+    ],
   ],
   ['credit', ['credit_amount', 'credit_cause']],
   ['cash', ['cash', 'cash_own', 'cash_joint']],

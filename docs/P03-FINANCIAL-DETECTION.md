@@ -46,6 +46,7 @@ Con intervalos, un `problem` exige que la condición se cumpla en el caso más f
 | `budget.possible_deficit`                | Margen mínimo < 0 ≤ máximo                                              | Aviso, alta                                         |
 | `budget.no_saving`                       | Margen ≥ 0 y ahorro declarado 0                                         | Aviso, moderada                                     |
 | `debt.arrears`                           | Algún pago atrasado                                                     | Problema, crítica                                   |
+| `debt.overdue_bills`                     | Impuesto o recibo vencido y sin pagar (P04.2)                           | Problema, crítica                                   |
 | `debt.credit_for_essentials`             | Crédito para lo básico                                                  | Varias veces o más: problema; alguna vez: aviso     |
 | `debt.revolving`                         | Tarjeta pagada en parte o al mínimo                                     | Problema; mínimo: alta                              |
 | `debt.cash_advance`                      | Se saca efectivo a crédito                                              | Aviso, alta                                         |
@@ -70,6 +71,7 @@ Además hay hallazgos `insufficient` para presupuesto, deudas, liquidez, vehícu
 
 ### Salvaguardas
 
+- **Gasto incompleto:** si no se puede calcular el margen pero lo imprescindible y las cuotas ya conocidos superan los ingresos, `budget.essentials_uncovered` se afirma como mínimo (P04.2).
 - **Dato desconocido:** nunca es cero. Si falta parte del gasto imprescindible, las comparaciones de «no llega» usan la suma conocida (un suelo) y lo dicen. Ese suelo nunca sirve para afirmar que sí llega.
 - **Tarjeta pagada entera:** su cuota puede repetir compras ya contadas. No se suma a lo que hay que pagar; si el descuadre solo existe contándola, queda en aviso con confianza baja.
 - **Desgloses:** vivienda, vehículo, compras pequeñas y suscripciones son partes de cifras ya declaradas. Nunca se suman a ningún total.
@@ -124,10 +126,9 @@ Sección Q11, etapa de detalle, con su motivo a la vista. Los disparadores solo 
 | Vehículo        | Tensión y algún vehículo                              | `vehicle_need`, `_loan`, `_running`, `_fixed`    | Necesidad y coste total                                               |
 | Gastos pequeños | Tensión                                               | `small_count`, `_each`, `_value`                 | Total mensual y anual; si hay margen                                  |
 | Suscripciones   | Hay gasto en suscripciones                            | `subs_issues`, `_waste`, `_cancel`               | Lo que sobra y si es ahorro posible                                   |
-| Colchón         | Dinero < 3 meses de imprescindible y cuotas           | `upcoming`                                       | Contexto de pagos próximos                                            |
 | Temporada       | Ingreso irregular, temporal o por cuenta propia       | `season_low`, `season_income`                    | Mes bajo                                                              |
 
-El conjunto es cerrado: cada pregunta se hace una vez y ninguna abre una línea nueva. Cuanta más tensión, más preguntas: en el caso probado en el Pixel fueron 16.
+`upcoming` se pregunta siempre desde P04.2, sin línea de investigación. El conjunto es cerrado: cada pregunta se hace una vez y ninguna abre una línea nueva. Cuanta más tensión, más preguntas: en el caso probado en el Pixel fueron 16.
 
 ## En la interfaz
 

@@ -4,6 +4,16 @@
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
+## P04.2: motor de diagnóstico (29 de diciembre de 2026)
+
+**Implementado, sin desplegar:** `src/lib/diagnosis` (ver [P04.2](P04.2-IMPLEMENTATION-SPEC.md), apartado 17). Preguntas nuevas: impuestos o recibos vencidos (y su importe), proceso grave por deudas (opcional) y pagos próximos para todo el mundo. Ninguna pantalla muestra todavía el diagnóstico.
+
+**Cambia en la aplicación:** esas preguntas, el texto de «otras deudas», el hallazgo de recibos vencidos y el de imprescindible no cubierto con gasto incompleto.
+
+**Pendiente:** revisión metodológica y de textos por una persona (criterio 13), casos reales y P04.3.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (312), `build` y `test:e2e` (51) PASS. **NOT RUN:** Pixel 8 Pro, TalkBack, Safari, Firefox y prueba con personas.
+
 ## UX-05C: privacidad y pantallas más cortas (29 de diciembre de 2026)
 
 **Implementado y subido a staging:**
@@ -52,7 +62,7 @@ Con las mismas respuestas, las preguntas hechas, las respuestas de la revisión 
 
 **Metodología aprobada (D1–D11) y capa especificada, sin implementar:** [P04-DIAGNOSTIC-METHODOLOGY.md](P04-DIAGNOSTIC-METHODOLOGY.md) y [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md). No cambia código, cuestionario, interfaz ni configuración.
 
-**Pendiente:** decisiones E1 y E3–E8. E2 se corrigió en UX-05C.
+Las decisiones E1–E8 se resolvieron al implementar P04.2.
 
 ## UX-04: legibilidad y acabado móvil (29 de diciembre de 2026)
 

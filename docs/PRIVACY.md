@@ -17,6 +17,8 @@ El modo elegido se guarda solo en memoria: no va a la URL, cookies ni almacenami
 - Las respuestas financieras están **solo en memoria**. No hay guardado ni recuperación: recargar, cerrar o salir las borra. El navegador pide confirmación antes (en algunos móviles este aviso no aparece).
 - Guardar el progreso exigiría almacenar datos sensibles en el dispositivo; no está aprobado y queda como decisión pendiente.
 - El resumen provisional se calcula en el navegador con las respuestas en memoria; no se guarda ni se envía.
+- La pregunta sobre embargos, desahucios o concursos es opcional y avisa de que puede verse en los resultados del hogar.
+- El motor de diagnóstico es local, no guarda ni envía nada y construye la vista compartida solo con hallazgos del hogar. Los enlaces de ayuda son enlaces normales sin datos; hoy ninguna pantalla los muestra.
 - No se piden nombres ni identificadores. Las demás personas del hogar aparecen como «Adulto B» o «Dependiente 1».
 - Una prueba automatizada recorre el cuestionario y comprueba que no hay cookies, almacenamiento ni peticiones a terceros.
 - El navegador puede conservar la página en memoria al navegar atrás o adelante; en un dispositivo compartido conviene cerrar la pestaña.

@@ -16,14 +16,14 @@ La fuente de verdad es `src/lib/questionnaire/catalog.ts`. La sección «Pregunt
 
 El catálogo declara la etapa de cada pregunta (`detail` y `redundant`). Las ramas de abajo no cambian.
 
-| Etapa                           | Cuándo se pregunta                                       | Preguntas                                                                                                                                                                                                                                                                                     |
-| ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Esencial                        | Siempre que la rama aplique                              | Hogar y dependientes; situación laboral, ingresos, estabilidad y cambios; gastos; tipos de deuda, saldo, cuota, pagador y atrasos; otras deudas; crédito para lo básico; dinero, ahorro y no disponible                                                                                       |
-| Detalle, siempre                | Falta la información o la rama lo exige                  | Titularidad y partes; bienes; `debt_rate`, `card_payment`; `loss_months`, `drop30`, `drop30_first`; `dependant_duties`; `credit_amount`, `credit_cause`; `income_year`, `income_change_when`, `income_expected`; `earner_backup`; `organisation` (solo combinado con varias personas adultas) |
-| Detalle si hay tensión          | Déficit, crédito para lo básico, atrasos o ahorro 0      | `impulse`, `unneeded`, `avoidance`, `budget`, `hidden`, `credit_compare`; y también `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                     |
-| Detalle si el ingreso es frágil | Irregular, se espera que baje o una sola persona ingresa | `income_sources`, `one_payer`, `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                                                                          |
-| Opcional                        | No se da el motivo anterior; se ofrece en la revisión    | Las de esas dos filas, `shared_duties` y `organisation` en modo hogar                                                                                                                                                                                                                         |
-| Se omite                        | La respuesta ya es una cifra                             | `overspend`, salvo que falten datos de ingresos, gastos o cuotas                                                                                                                                                                                                                              |
+| Etapa                           | Cuándo se pregunta                                       | Preguntas                                                                                                                                                                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Esencial                        | Siempre que la rama aplique                              | Hogar y dependientes; situación laboral, ingresos, estabilidad y cambios; gastos; tipos de deuda, saldo, cuota, pagador y atrasos; otras deudas y vencidos; crédito para lo básico; dinero, ahorro y no disponible                                                                                        |
+| Detalle, siempre                | Falta la información o la rama lo exige                  | Titularidad y partes; bienes; `debt_rate`, `card_payment`; `loss_months`, `drop30`, `drop30_first`; `dependant_duties`; `credit_amount`, `credit_cause`; `income_year`, `income_change_when`, `income_expected`; `earner_backup`; `upcoming`; `organisation` (solo combinado con varias personas adultas) |
+| Detalle si hay tensión          | Déficit, crédito para lo básico, atrasos o ahorro 0      | `impulse`, `unneeded`, `avoidance`, `budget`, `hidden`, `credit_compare`, `distress`; y también `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                     |
+| Detalle si el ingreso es frágil | Irregular, se espera que baje o una sola persona ingresa | `income_sources`, `one_payer`, `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                                                                                      |
+| Opcional                        | No se da el motivo anterior; se ofrece en la revisión    | Las de esas dos filas, `shared_duties` y `organisation` en modo hogar                                                                                                                                                                                                                                     |
+| Se omite                        | La respuesta ya es una cifra                             | `overspend`, salvo que falten datos de ingresos, gastos o cuotas                                                                                                                                                                                                                                          |
 
 - Ningún motivo de las filas anteriores usa porcentajes ni umbrales: solo hechos declarados. Las preguntas de seguimiento de [Q11](#q11--para-entenderlo-mejor-p03) usan además las señales orientativas de P03.
 - Los motivos dependen únicamente de respuestas esenciales, así que contestar el detalle no añade preguntas por detrás de la actual.
@@ -697,8 +697,8 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `other_liabilities`
 
-- **Pregunta:** «¿Debes algo más, como impuestos o recibos atrasados?»
-- **Ayuda:** Lo que no hayas indicado antes. Si no debes nada más, pon 0.
+- **Pregunta:** «¿Debes algo más, como impuestos o recibos?»
+- **Ayuda:** Lo que falte por contar, haya vencido o no. Si no hay nada más, pon 0.
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
 - **Se muestra:** Siempre.
@@ -713,6 +713,26 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Se muestra:** Combinado con varias personas adultas y hay otras deudas.
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». Tu patrimonio neto queda incompleto.
 - **Relevancia:** Pasivo individual.
+
+#### `other_overdue`
+
+- **Pregunta:** «¿Tienes algún impuesto o recibo vencido y sin pagar?» / «¿Hay en casa algún impuesto o recibo vencido y sin pagar?»
+- **Ayuda:** Uno cuyo plazo ya ha pasado. Las deudas ya indicadas van aparte.
+- **Tipo:** Sí / No. Obligatoria, **crítica**.
+- **Validación:** Sí o No.
+- **Se muestra:** Siempre.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si hay pagos vencidos.
+- **Relevancia:** Distingue lo atrasado de lo pendiente.
+
+#### `other_overdue_amount`
+
+- **Pregunta:** «¿Cuánto suma lo vencido?»
+- **Ayuda:** Es parte de lo que debes además: no se suma otra vez.
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales; en intervalo, máximo ≥ mínimo. Si supera `other_liabilities`, se pide revisarlo.
+- **Se muestra:** Hay algún impuesto o recibo vencido.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se conocerá cuánto está vencido.
+- **Relevancia:** Importe atrasado.
 
 #### `credit_essentials`
 
@@ -1069,6 +1089,17 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se conocerá la frecuencia de imprevistos.
 - **Relevancia:** Frecuencia de imprevistos.
 
+#### `distress`
+
+- **Pregunta:** «¿Hay en marcha alguna de estas situaciones?»
+- **Ayuda:** Es opcional. Con hogar: lo que marques puede verse en los resultados del hogar.
+- **Tipo:** Selección múltiple. Opcional.
+- **Opciones:** Un embargo; Un desahucio, una ejecución o una demanda por impago; Un concurso o una exoneración de deudas; Ninguna (excluyente).
+- **Validación:** Las excluyentes no se combinan.
+- **Se muestra:** Siempre; en el detalle si hay tensión y, si no, como voluntaria.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se tendrán en cuenta.
+- **Relevancia:** Situaciones graves que requieren ayuda especializada.
+
 #### `one_payer`
 
 - **Pregunta:** «¿Todo ese dinero viene de una sola empresa, cliente o pagador?»
@@ -1089,7 +1120,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 ### Q11 — Para entenderlo mejor (P03)
 
-Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respuestas esenciales abren su línea de investigación ([P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento)). Los importes desglosan cifras ya declaradas y nunca se suman a ningún total.
+Preguntas de seguimiento del motor de detección. Salvo `upcoming`, que se hace siempre, solo aparecen cuando las respuestas esenciales abren su línea de investigación ([P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento)). Los importes desglosan cifras ya declaradas y nunca se suman a ningún total.
 
 #### `home_tenure`
 
@@ -1227,7 +1258,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 - **Pregunta:** «En los próximos tres meses, ¿cuánto suman los pagos grandes?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
-- **Se muestra:** con la línea de investigación «colchón» abierta.
+- **Se muestra:** Siempre, en el detalle (P04.2).
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si hay pagos grandes a la vista.
 - **Relevancia:** Obligaciones próximas.
 

@@ -270,9 +270,9 @@ function readSignals(facts: Facts, found: Contradiction[]): Signals {
     creditUse: ['sometimes', 'often', 'monthly'].includes(
       facts.known('credit_essentials') as string,
     ),
-    arrears: facts.debts.some(
-      (d) => facts.known('debt_arrears', d.key) === 'yes',
-    ),
+    arrears:
+      facts.known('other_overdue') === 'yes' ||
+      facts.debts.some((d) => facts.known('debt_arrears', d.key) === 'yes'),
     noSaving: zero('saving_monthly') || zero('saving_own'),
   };
   return {

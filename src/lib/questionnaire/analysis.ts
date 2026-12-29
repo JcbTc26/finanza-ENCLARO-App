@@ -217,6 +217,12 @@ export function findContradictions(facts: Facts): Contradiction[] {
     'Tu dinero no disponible supera tu propio dinero.',
   );
   exceeds(
+    'other_overdue_amount',
+    'other_liabilities',
+    'overdue_total',
+    'Lo vencido supera lo que indicas que debes además.',
+  );
+  exceeds(
     'other_liabilities_own',
     'other_liabilities',
     'liabilities_own',

@@ -62,6 +62,29 @@ export function debt(base: Base): void {
     });
   }
 
+  // Bills past their date are a different thing from what is merely owed.
+  if (base.known('other_overdue') === 'yes') {
+    const overdue = base.amount('other_overdue_amount');
+    base.emit({
+      rule: 'debt.overdue_bills',
+      category: 'debt',
+      perspective: main,
+      status: 'problem',
+      severity: 'critical',
+      refs: ['other_overdue', 'other_overdue_amount', 'other_liabilities'],
+      title: 'Hay impuestos o recibos vencidos sin pagar',
+      what: overdue
+        ? `Indicas ${euros(overdue)} vencidos y sin pagar.`
+        : 'Indicas que hay pagos vencidos, sin el importe.',
+      why: 'Pueden sumar recargos o provocar el corte de un servicio.',
+      evidence: overdue
+        ? [{ label: 'Vencido sin pagar', value: euros(overdue) }]
+        : [],
+      missing: overdue ? [] : ['Cuánto está vencido.'],
+      changes: ['Que ya estén pagados o aplazados con un acuerdo.'],
+    });
+  }
+
   const unknownArrears = facts.debts.filter(
     (d) => !['yes', 'no'].includes(base.known('debt_arrears', d.key) as string),
   );

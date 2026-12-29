@@ -15,10 +15,11 @@ const confidences: Confidence[] = ['high', 'medium', 'low'];
  * missed payments, negative margin, lack of cash, then size of the effect and
  * how soon it bites. Anything unlisted goes last.
  */
-const order = [
+export const order = [
   'budget.essentials_uncovered',
   'housing.compromises_essentials',
   'debt.arrears',
+  'debt.overdue_bills',
   'budget.deficit',
   'liquidity.cannot_cover_shortfall',
   'household.individual_vulnerability',

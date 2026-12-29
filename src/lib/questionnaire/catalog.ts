@@ -1033,8 +1033,8 @@ export const blocks: Block[] = [
         type: 'money',
         required: true,
         allow: [...all],
-        text: '¿Debes algo más, como impuestos o recibos atrasados?',
-        help: 'Solo lo que falte por contar. Si no hay nada más, pon 0.',
+        text: '¿Debes algo más, como impuestos o recibos?',
+        help: 'Lo que falte por contar, haya vencido o no. Si no hay nada más, pon 0.',
         relevance: 'Pasivo no financiero.',
         missing: 'Puede haber obligaciones sin contar.',
       },
@@ -1058,6 +1058,34 @@ export const blocks: Block[] = [
         text: 'De eso, ¿cuánto debes tú?',
         relevance: 'Pasivo individual.',
         missing: 'Tu patrimonio neto queda incompleto.',
+      },
+      {
+        id: 'other_overdue',
+        section: 'Q04',
+        type: 'yesno',
+        required: true,
+        critical: true,
+        allow: [...all],
+        text: (c) =>
+          household(c)
+            ? '¿Hay en casa algún impuesto o recibo vencido y sin pagar?'
+            : '¿Tienes algún impuesto o recibo vencido y sin pagar?',
+        help: 'Uno cuyo plazo ya ha pasado. Las deudas ya indicadas van aparte.',
+        relevance: 'Distingue lo atrasado de lo pendiente.',
+        missing: 'No se sabrá si hay pagos vencidos.',
+      },
+      {
+        id: 'other_overdue_amount',
+        section: 'Q04',
+        type: 'money',
+        required: true,
+        allow: [...all],
+        appliesText: 'Hay algún impuesto o recibo vencido',
+        applies: (c) => c.known('other_overdue') === 'yes',
+        text: '¿Cuánto suma lo vencido?',
+        help: 'Es parte de lo que debes además: no se suma otra vez.',
+        relevance: 'Importe atrasado.',
+        missing: 'No se conocerá cuánto está vencido.',
       },
       {
         id: 'credit_essentials',
@@ -1493,6 +1521,31 @@ export const blocks: Block[] = [
         missing: 'No se conocerá la frecuencia de imprevistos.',
       },
       {
+        id: 'distress',
+        detail: tension,
+        section: 'Q08',
+        type: 'multi',
+        allow: [...all],
+        text: '¿Hay en marcha alguna de estas situaciones?',
+        help: (c) =>
+          household(c)
+            ? 'Es opcional. Lo que marques puede verse en los resultados del hogar.'
+            : 'Es opcional.',
+        options: [
+          ...opts(
+            ['embargo', 'Un embargo'],
+            [
+              'eviction',
+              'Un desahucio, una ejecución o una demanda por impago',
+            ],
+            ['insolvency', 'Un concurso o una exoneración de deudas'],
+          ),
+          none('Ninguna'),
+        ],
+        relevance: 'Situaciones graves que requieren ayuda especializada.',
+        missing: 'No se tendrán en cuenta.',
+      },
+      {
         id: 'one_payer',
         detail: shaky,
         section: 'Q08',
@@ -1724,8 +1777,10 @@ export const blocks: Block[] = [
         missing: 'No se estimará ningún ahorro.',
       },
       {
-        ...follow('buffer', 'el dinero disponible cubre pocos meses'),
         id: 'upcoming',
+        section: 'Q11',
+        detail: because('un pago grande cercano puede cambiar la situación'),
+        required: true,
         type: 'money',
         allow: [...all],
         text: 'En los próximos tres meses, ¿cuánto suman los pagos grandes?',

@@ -16,7 +16,8 @@
 
 5. **P04 — Resultados y orientación:** presentar resultados comprensibles, con revisión de contenido financiero y privacidad.
    - **P04.1 — Metodología de diagnóstico:** [documento](P04-DIAGNOSTIC-METHODOLOGY.md). _Aprobada con condiciones (D1–D11)._
-   - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Especificada; implementación sin autorizar y decisiones E1–E8 abiertas._ Límites: sin cambios en P02 ni P03, interfaz, recomendaciones ni puntuación.
+   - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Implementada en local; pendiente de revisión metodológica y textos._ Sin cambios en los cálculos de P02; sin interfaz, recomendaciones ni puntuación.
+   - **P04.3 — Presentación del diagnóstico:** _sin especificar ni autorizar._
 
 6. **P05 — Preparación de despliegue:** auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 
