@@ -1,25 +1,65 @@
 # Estado
 
-**Fase:** motor de cálculo (P02) implementado en local, sin despliegue. Los resultados no se muestran en la interfaz. No hay puntuación, riesgo ni recomendaciones.
+**Fase:** detección de problemas (P03) sobre el cuestionario en dos etapas (UX-03), en local y sin despliegue. No hay puntuación, clasificación global de riesgo ni recomendaciones.
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
-## Verificación (28 de diciembre de 2026)
+## UX-04: legibilidad y acabado móvil (29 de diciembre de 2026)
 
-| Comprobación                               | Resultado            |
-| ------------------------------------------ | -------------------- |
-| `npm run check`                            | PASS                 |
-| `npm run lint`                             | PASS                 |
-| `npm run format:check`                     | PASS                 |
-| `npm test` (Git Bash, PowerShell)          | PASS: 176 pruebas    |
-| `npm run build`                            | PASS                 |
-| `npm run test:e2e`                         | PASS: 47 pruebas     |
-| SVG: XML válido, solo trazados, sin raster | PASS: 6 archivos     |
-| Manrope 400–700 cargada                    | PASS                 |
-| Anchos 320, 375, 390, 768, 861 y 1440 px   | PASS                 |
-| axe WCAG 2.2 AA                            | PASS: 0 infracciones |
-| Auditoría manual completa WCAG 2.2 AA      | NOT RUN              |
-| Instalación PWA y dispositivos reales      | NOT RUN              |
+**Implementado:** portada enlazada a `/evaluacion` (aprobado), sin la nota de ejemplo 72/100; explicación y motivo debajo de la pregunta; unidad € en los importes y frecuencia junto a la cifra; respuestas tipo «No lo sé» diferenciadas; cifras del resumen en un solo panel; listas sin tarjetas donde no hacían falta; columna enmarcada en tableta y escritorio. Corregido un texto que decía lo contrario («No significa que no todo vaya bien»). Sin cambios en cálculos, reglas ni ramas.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (254), `build` y `test:e2e` (50) PASS. Anchos de 188 a 1280 px sin desbordamiento. **NOT RUN:** Pixel 8 Pro (no estaba conectado), horizontal en dispositivo, TalkBack, Safari y Firefox.
+
+## DEPLOY-01: tamaño y staging (29 de diciembre de 2026)
+
+**Staging:** sitio `enclaro-staging` creado, con dos borradores subidos por CLI y cabeceras comprobadas sobre el último. Sin despliegue publicado en la URL principal hasta conectar GitHub (rama `staging`). Pasos en [ARCHITECTURE.md](ARCHITECTURE.md).
+
+| Medida                             | Antes       | Después   |
+| ---------------------------------- | ----------- | --------- |
+| `dist`                             | 850 kB      | 633 kB    |
+| Archivos en `dist`                 | 36          | 27        |
+| CSS (total / gzip)                 | 136 / 79 kB | 35 / 8 kB |
+| JavaScript (total)                 | 415 kB      | 345 kB    |
+| Carpeta de trabajo                 | 1,93 GB     | 1,93 GB   |
+| Archivos versionados (sin cambios) | 7,86 MB     | 7,86 MB   |
+| Historial de Git (sueltos)         | 6,33 MiB    | 6,33 MiB  |
+
+- **Carpeta de trabajo:** casi todo son herramientas locales ignoradas por Git: `.playwright-browsers` (1016 MiB), `.npm-cache` (528 MiB) y `node_modules` (315 MiB). No se ha borrado nada de ellas.
+- **Repositorio:** lo que más pesa son los originales de `docs/logos` (4,4 MB, se conservan) y las capturas de `docs/ux` (2,7 MB versionadas y 0,4 MB nuevas). No hay archivos duplicados exactos. Nada de `docs` entra en `dist`.
+- **Producción:** Vite incrustaba en el CSS fuentes de alfabetos que no se usan, y se publicaba el JavaScript del prototipo. Ambas cosas se corrigieron.
+- **Dependencias:** ninguna retirada. `zod` no llega al navegador; lo usa código conservado que ninguna página publicada importa. `npm audit --omit=dev` avisa de 6 vulnerabilidades (2 altas) en la cadena de `domutils`, dentro de las herramientas de compilación de Astro; la corrección que propone cambia Astro de versión mayor y no se ha aplicado.
+
+## Verificación (29 de diciembre de 2026, P03)
+
+| Comprobación                                              | Resultado |
+| --------------------------------------------------------- | --------- |
+| `npm run check`                                           | PASS      |
+| `npm run lint`                                            | PASS      |
+| `npm run format:check`                                    | PASS      |
+| `npm test`                                                | PASS: 254 |
+| `npm run build`                                           | PASS      |
+| `npm run test:e2e`                                        | PASS: 50  |
+| P03 en el Pixel 8 Pro por ADB, modo personal, vertical    | PASS      |
+| P03 en el Pixel: hogar, combinado, horizontal, zoom 200 % | NOT RUN   |
+| TalkBack, Safari, Firefox y pruebas con personas          | NOT RUN   |
+
+### P03: detección de problemas
+
+**Implementado:** reglas deterministas y explicables en `src/lib/detection`, preguntas de seguimiento solo cuando hay un indicio, y hallazgos en el resumen provisional y la revisión. Reglas, fuentes, umbrales y límites en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md).
+
+**Pendiente de decisión:** los seis puntos pendientes de ese documento.
+
+## Verificación anterior (UX-03)
+
+El recorrido de UX-03 en el Pixel 8 Pro, tres modos, fue PASS con dos límites.
+
+En horizontal y con zoom al 200 %, al abrir el teclado queda muy poca altura: el campo se ve y la tecla «siguiente» funciona, pero la etiqueta o «Continuar» pueden quedar fuera y hay que desplazarse. Detalle en [TESTING.md](TESTING.md).
+
+### UX-03: cuestionario en dos etapas
+
+**Implementado:** lo esencial, resumen provisional y detalle con motivo; importes agrupados; progreso por etapa y tema; eliminados tres duplicados (`earner_loss`, `living` con varias personas adultas y `overspend` cuando el margen es calculable) y la aclaración que dependía de `living`. Fórmulas de P02 sin cambios. Flujo y medidas en [QUESTIONNAIRE.md](QUESTIONNAIRE.md).
+
+**Pendiente de decisión:** los tres puntos de «Qué se pregunta y cuándo» en [METHODOLOGY.md](METHODOLOGY.md), y confirmar que se muestran cifras antes de existir la evaluación.
 
 ### QA-01: fallo intermitente de `npm test`
 
@@ -47,7 +87,7 @@ Verificado sin desbordamiento ni infracciones de axe a 320, 375, 390, 768, 861 y
 
 **No ejecutado:** dispositivos reales, teclado virtual, lector de pantalla, Safari y Firefox.
 
-**Pendiente de decisión:** enlazar `/evaluacion` desde la portada (hoy no lo está), guardar o no el progreso, y los criterios metodológicos de la especificación.
+**Pendiente de decisión:** guardar o no el progreso, y los criterios metodológicos de la especificación.
 
 ### QA-02: validación en dispositivo real
 
@@ -73,6 +113,6 @@ Límites conocidos del modelo de datos en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTI
 
 **Pendiente de aprobación:** cómo tratar la tarjeta que se paga entera cada mes.
 
-**Pendiente de decisión:** mostrar resultados, criterio de ingreso sostenible, liquidez de cada tipo de bien y cuántas preguntas sobre las partes de otras personas merecen la pena.
+**Pendiente de decisión:** qué más mostrar de los resultados, criterio de ingreso sostenible, liquidez de cada tipo de bien y cuántas preguntas sobre las partes de otras personas merecen la pena.
 
 Pendiente: auditoría manual de accesibilidad, revisión del alojamiento y confirmación del logotipo frente al styleboard (ver [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md)).

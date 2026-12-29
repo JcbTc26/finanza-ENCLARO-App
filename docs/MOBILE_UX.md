@@ -18,7 +18,7 @@ Puntos débiles que quedan: la portada es larga en móvil y repite cuatro veces 
 ```text
 src/lib/flow.ts                  reglas y validación de pasos (sin DOM ni React)
 src/components/app/
-  AssessmentPrototype.tsx        estado, historial y foco
+  AssessmentPrototype.tsx        estado, historial y foco (página en src/prototype)
   AppHeader.tsx                  volver, logo y salir
   ProgressIndicator.tsx          «Paso n de N» y barra nativa
   PrimaryAction.tsx              botón principal
@@ -70,3 +70,14 @@ No se ha añadido ninguna dependencia móvil.
 ## Sin verificar
 
 Safari y Firefox, teléfonos reales, teclado virtual real, lectores de pantalla, zoom al 200 % y orientación horizontal del prototipo en un dispositivo.
+
+## Cuestionario (UX-03)
+
+- Importes relacionados en una pantalla. Cada campo tiene su periodicidad y, plegado, «No tengo la cifra exacta» (intervalo, no lo sé, no responder).
+- La tecla del teclado pasa al campo siguiente; en el último, envía. Con errores, el foco va al primer campo que falla.
+- Con menos de 20 rem de alto (horizontal o zoom grande con teclado) la barra inferior deja de ser fija.
+- El aviso de pérdida de datos sigue en todas las pantallas del cuestionario, sin recuadro.
+
+- Si el navegador muestra iconos de autorrelleno sobre el teclado pese a `autocomplete="off"`, la aplicación no los controla (visto en Chrome para Android).
+
+Probado en un Pixel 8 Pro; resultados en [TESTING.md](TESTING.md). **Sin verificar:** TalkBack, Safari y Firefox.

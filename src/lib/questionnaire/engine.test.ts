@@ -176,10 +176,18 @@ describe('branches', () => {
   it('investigates a single earner only when it is confirmed', () => {
     const base: Answers = { adults: k('2'), 'income_has:a1': k('yes') };
     expect(
-      asked('household', { ...base, 'income_has:a2': k('no') }, 'earner_loss'),
+      asked(
+        'household',
+        { ...base, 'income_has:a2': k('no') },
+        'earner_backup',
+      ),
     ).toBe(true);
     expect(
-      asked('household', { ...base, 'income_has:a2': unknown }, 'earner_loss'),
+      asked(
+        'household',
+        { ...base, 'income_has:a2': unknown },
+        'earner_backup',
+      ),
     ).toBe(false);
   });
 

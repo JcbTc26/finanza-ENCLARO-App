@@ -101,6 +101,76 @@ Para repetirla: activar la depuración por USB, `adb devices -l`, `adb reverse t
 
 Capturas en [ux/P02](ux/P02/deuda-responsable.png).
 
+## Cuestionario en dos etapas (UX-03)
+
+`flow.test.ts` recorre seis escenarios como lo hace la interfaz: sin preguntas repetidas ni omitidas, motivo en cada pregunta de detalle, cifras iguales antes y después del detalle y ninguna cifra incompleta en el resumen. Los E2E cubren las pantallas agrupadas y el resumen.
+
+### En el Pixel 8 Pro (29 de diciembre de 2026)
+
+Pixel 8 Pro (`husky`), Android 17, Chrome 159.0.8154.112, texto del sistema al 130 %, 395 px CSS en vertical. Servidor de desarrollo por `adb reverse`, toques y teclas con `adb shell input`, estado leído con la depuración remota. Guiones temporales, fuera del repositorio.
+
+| Comprobación                                                             | Resultado |
+| ------------------------------------------------------------------------ | --------- |
+| Personal (48 pantallas), hogar (65) y combinado (63), completos          | PASS      |
+| Pantallas agrupadas: teclado numérico, tecla «siguiente», campo visible  | PASS      |
+| «Atrás» de Android con teclado (solo lo cierra), desde resumen y edición | PASS      |
+| Selector de periodicidad e intervalo                                     | PASS      |
+| Resumen: cifras iguales al cálculo a mano; «Completar» vuelve al resumen | PASS      |
+| Sin cookies, almacenamiento, peticiones externas ni errores de consola   | PASS      |
+| Aviso del navegador al recargar                                          | PASS      |
+| Horizontal con teclado                                                   | PASS (1)  |
+| Zoom de Chrome al 200 % (197 px CSS), combinado completo sin desbordar   | PASS (2)  |
+| TalkBack, Safari, Firefox y pruebas con personas                         | NOT RUN   |
+
+1. Quedan 96 px de alto: el campo se ve y «siguiente» funciona, pero la etiqueta sale de la vista.
+2. Quedan 191 px de alto: la barra inferior deja de ser fija y hay que desplazarse para ver «Continuar»; la tecla del teclado también avanza.
+
+El recorrido encontró y se corrigieron: «Faltan datos» sin nada que completar en el modo combinado, el total de temas que cambiaba al aparecer una aclaración y las opciones de estado pegadas al separador.
+
+Capturas: [grupo con teclado](ux/UX-03/grupo-teclado.png), [resumen](ux/UX-03/resumen-provisional.png), [horizontal](ux/UX-03/horizontal-teclado.png) y [zoom al 200 %](ux/UX-03/zoom-200-continuar.png).
+
+## Detección de problemas (P03)
+
+`detect.test.ts` recorre el cuestionario real y compara los hallazgos con cifras calculadas a mano: escenarios representativos, valores en el límite de cada umbral, falsos positivos (tarjeta pagada entera, dato desconocido, confianza baja) y falsos negativos (gasto parcial, persona vulnerable en un hogar estable). Un E2E cubre un descuadre a 320 px, con seguimiento y explicación.
+
+### En el Pixel 8 Pro (29 de diciembre de 2026)
+
+Mismo método que UX-03. Modo personal, vertical, 395 px CSS, con presupuesto ajustado, vehículo, suscripciones y pequeños gastos.
+
+| Comprobación                                                           | Resultado |
+| ---------------------------------------------------------------------- | --------- |
+| Recorrido completo: 56 pantallas, 16 seguimientos, todos con motivo    | PASS      |
+| Hallazgos en el resumen y la revisión, detalle abierto con toques      | PASS      |
+| Sin desbordamiento, objetivos de 44 px o más, campo visible al teclear | PASS      |
+| «Atrás» de Android con teclado y desde la revisión                     | PASS      |
+| Sin cookies, almacenamiento, peticiones externas ni errores de consola | PASS      |
+| Hogar, combinado, horizontal, zoom 200 %, TalkBack, Safari y Firefox   | NOT RUN   |
+
+El recorrido encontró viñetas anidadas que se pintaban como tarjetas; se corrigió y se comprobó con captura.
+
+## Compilación de producción (DEPLOY-01, 29 de diciembre de 2026)
+
+`dist` se sirvió en local con un servidor temporal que aplica las cabeceras de `netlify.toml`. No es Netlify: redirecciones, caché y cabeceras reales están sin comprobar.
+
+| Comprobación                                                                    | Resultado |
+| ------------------------------------------------------------------------------- | --------- |
+| E2E de portada, modos y cuestionario contra `dist` (45)                         | PASS      |
+| Portada, `/evaluacion/` y 404: fuentes cargadas, sin terceros ni bloqueos a 375 | PASS      |
+| `fetch` bloqueado por `connect-src 'none'`                                      | PASS      |
+| `/prototipo/evaluacion/` no existe en producción                                | PASS      |
+| `dist` sin correos, rutas locales ni claves (búsqueda por patrones)             | PASS      |
+| URL de staging, móvil real sobre `dist`                                         | NOT RUN   |
+
+Las pruebas del prototipo solo corren contra el servidor de desarrollo.
+
+## UX-04 (29 de diciembre de 2026)
+
+Capturas temporales en Chromium a 188, 320, 360, 375, 390, 430, 768 y 1280 px, con comprobación de desbordamiento y de objetivos de 44 px. Encontraron desbordamiento de la portada a 188 px (equivale a zoom del 200 % en móvil), corregido.
+
+En los E2E, axe analiza con la barra inferior sin fijar, porque contaba como objetivo pequeño lo que quedaba desplazado debajo. A cambio se comprueba que cada selector, al recibir el foco, queda por encima de la barra.
+
+**NOT RUN:** Pixel 8 Pro.
+
 ## Revisión manual pendiente antes de publicar
 
 Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contraste y comprobación de red en el alojamiento real. Los tests de ancho verifican desbordamiento, no validan por sí mismos cada detalle visual.

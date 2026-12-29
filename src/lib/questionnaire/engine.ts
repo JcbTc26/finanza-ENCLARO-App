@@ -3,6 +3,7 @@ import {
   type Answer,
   type AssessmentMode,
 } from '../assessment';
+import { investigations } from '../detection/triggers';
 import { findContradictions, type Contradiction, type Facts } from './analysis';
 import { parsePercent } from './attribution';
 import { calculate } from './calculations';
@@ -13,6 +14,8 @@ import {
   countable,
   debtTypes,
   deficitQuestion,
+  groupHelp,
+  groupTitles,
 } from './catalog';
 import {
   describeMoney,
@@ -28,10 +31,15 @@ import type {
   Question,
   RawValue,
   RepeatKind,
+  Signals,
   Step,
+  Tier,
 } from './types';
+import { amount, expenses, income, payments } from './totals';
 
 export const SUMMARY = 'summary';
+/** The preliminary figures, between the essential and the detail stages. */
+export const OVERVIEW = 'overview';
 const nobody: Instance = { key: '', label: '', self: true };
 
 const stepId = (id: string, key: string) => (key ? `${id}:${key}` : id);
@@ -151,6 +159,9 @@ export function buildQuestionnaire(
       text: text ?? resolve(question.text) ?? '',
       help: resolve(question.help),
       options,
+      short: resolve(question.short),
+      tier: 'essential',
+      reason: undefined,
     });
     const answer = answers[id];
     if (answer) active[id] = answer;
@@ -184,6 +195,20 @@ export function buildQuestionnaire(
     adults: facts.adults,
     known: (id, key) => read(id, key),
   };
+  // Decide the stage of each step before the clarifications are added.
+  const signals = readSignals(facts, contradictions);
+  for (let i = steps.length - 1; i >= 0; i--) {
+    const step = steps[i]!;
+    const { detail, redundant } = step.question;
+    if (redundant?.(signals)) {
+      delete active[step.id];
+      steps.splice(i, 1);
+    } else if (detail) {
+      const reason = detail(signals);
+      step.tier = reason ? 'detail' : 'extra';
+      step.reason = reason ?? undefined;
+    }
+  }
   if (contradictions.some((c) => c.id.startsWith('deficit_'))) {
     push(deficitQuestion, nobody, context);
   }
@@ -203,7 +228,16 @@ export function buildQuestionnaire(
       missing: 'El dato queda marcado como no fiable.',
     };
     push(question, nobody, context);
+    // It is asked in the stage of the figure it is about.
+    const about = steps.find((s) => s.id === found.fix)?.tier;
+    if (about && about !== 'essential') {
+      const added = steps.at(-1)!;
+      added.tier = 'detail';
+      added.reason = 'hay datos que no cuadran';
+    }
   }
+  const order: Tier[] = ['essential', 'detail', 'extra'];
+  steps.sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier));
 
   // A reply only settles the figures it was given about.
   const unresolved = contradictions.filter((found) => {
@@ -219,6 +253,47 @@ export function buildQuestionnaire(
   });
 
   return { steps, active, contradictions, unresolved, facts };
+}
+
+function readSignals(facts: Facts, found: Contradiction[]): Signals {
+  const zero = (id: string) => amount(facts, id)?.max === 0;
+  const perspectives =
+    facts.mode === 'personal'
+      ? (['individual'] as const)
+      : facts.mode === 'household'
+        ? (['household'] as const)
+        : (['individual', 'household'] as const);
+  const earners = facts.adults.map((a) => facts.known('income_has', a.key));
+  const strain = {
+    deficit: found.some((c) => c.id.startsWith('deficit_')),
+    creditUse: ['sometimes', 'often', 'monthly'].includes(
+      facts.known('credit_essentials') as string,
+    ),
+    arrears: facts.debts.some(
+      (d) => facts.known('debt_arrears', d.key) === 'yes',
+    ),
+    noSaving: zero('saving_monthly') || zero('saving_own'),
+  };
+  return {
+    ...strain,
+    investigate: investigations(facts, Object.values(strain).some(Boolean)),
+    irregular: facts.adults.some(
+      (a) => facts.known('income_regularity', a.key) === 'irregular',
+    ),
+    incomeDown: facts.adults.some(
+      (a) => facts.known('income_change', a.key) === 'down',
+    ),
+    singleEarner:
+      earners.length > 1 &&
+      earners.filter((a) => a === 'yes').length === 1 &&
+      earners.filter((a) => a === 'no').length === earners.length - 1,
+    marginUnknown: perspectives.some((p) =>
+      [income, expenses, payments].some(
+        (total) => total(facts, p).missing.length > 0,
+      ),
+    ),
+    combinedAdults: facts.mode === 'combined' && facts.adults.length > 1,
+  };
 }
 
 /** All financial results for a set of answers. */
@@ -315,6 +390,86 @@ export function nextStepId(
   return next?.id ?? SUMMARY;
 }
 
+export interface Screen {
+  /** Id of its first step. */
+  id: string;
+  title: string;
+  help: string | undefined;
+  steps: Step[];
+}
+
+/** Steps as the user sees them: related ones share a screen. */
+export function toScreens(mode: AssessmentMode, steps: Step[]): Screen[] {
+  const screens: Screen[] = [];
+  for (const step of steps) {
+    const last = screens.at(-1);
+    const first = last?.steps[0];
+    const { group } = step.question;
+    if (
+      group &&
+      first?.question.group === group &&
+      first.instance.key === step.instance.key &&
+      first.tier === step.tier
+    ) {
+      last!.steps.push(step);
+    } else {
+      screens.push({
+        id: step.id,
+        title: step.text,
+        help: step.help,
+        steps: [step],
+      });
+    }
+  }
+  for (const screen of screens) {
+    const [first] = screen.steps;
+    const group = first!.question.group;
+    if (!group || screen.steps.length === 1) continue;
+    const context: Context = {
+      mode,
+      instance: first!.instance,
+      // Group texts only look at the mode, the instance and the adults.
+      adults: [
+        ...new Map(
+          steps
+            .filter((s) => /^a\d$/.test(s.instance.key))
+            .map((s) => [s.instance.key, s.instance]),
+        ).values(),
+      ],
+      known: () => undefined,
+    };
+    screen.title = groupTitles[group](context);
+    screen.help = groupHelp[group]?.(context);
+  }
+  return screens;
+}
+
+/**
+ * The next screen. The essential stage ends at the overview; detail ends at the
+ * summary. From an edit, only screens with something not yet seen are visited.
+ */
+export function nextScreenId(
+  screens: Screen[],
+  current: string,
+  seen: ReadonlySet<string>,
+  editing: boolean,
+): string {
+  const at = screens.findIndex((s) => s.steps.some((x) => x.id === current));
+  const tier = screens[at]?.steps[0]!.tier;
+  const unseen = (s: Screen) => s.steps.some((x) => !seen.has(x.id));
+  const next = screens.slice(at + 1).find((s) => !editing || unseen(s));
+  const nextTier = next?.steps[0]!.tier;
+  if (tier === 'essential' && nextTier !== 'essential') {
+    const detailStarted = screens.some(
+      (s) =>
+        s.steps[0]!.tier === 'detail' && s.steps.some((x) => seen.has(x.id)),
+    );
+    if (!editing || !detailStarted) return OVERVIEW;
+  }
+  if (tier !== 'extra' && nextTier === 'extra') return SUMMARY;
+  return next?.id ?? SUMMARY;
+}
+
 export const statusLabels = {
   unknown: 'No lo sé',
   declined: 'Prefiero no responder',
@@ -356,6 +511,6 @@ export function completeness({ steps, active }: Questionnaire) {
   return {
     gaps,
     counts: summarizeCompleteness(given),
-    unanswered: asked.length - given.length,
+    unanswered: asked.filter((s) => s.tier !== 'extra' && !active[s.id]).length,
   };
 }

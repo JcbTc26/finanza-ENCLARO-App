@@ -20,9 +20,13 @@ No se escriben colores literales fuera de `tokens.css`. Las excepciones son los 
 
 - `BrandLogo`: variantes `horizontal`, `compact` y `stacked`; `inverse` para fondos oscuros; `href` lo convierte en enlace.
 - `BrandIcon`: símbolo oficial; decorativo salvo que reciba `label`.
-- `Button`, `FeatureCard`: componentes Astro. `StartAssessment`: React.
+- `Button`: componente Astro. `StartAssessment`: React.
 
 Botones con zona táctil de al menos 44 px.
+
+- Radios: `--radius-control` en botones y campos, `--radius-card` en paneles.
+- Tarjetas solo para elegir o para un hallazgo; las listas se separan con líneas.
+- En las preguntas: pregunta, explicación, motivo, respuesta y, aparte, «No lo sé» o «Prefiero no responder».
 
 ## Accesibilidad
 

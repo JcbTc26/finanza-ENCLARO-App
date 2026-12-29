@@ -1,22 +1,21 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('los botones principales llevan a la explicación', async ({ page }) => {
+test('los botones principales abren la evaluación', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Tus finanzas,',
   );
-  const links = page.getByRole('link', { name: 'Descubrir cómo funciona' });
-  await expect(links).toHaveCount(4);
+  const links = page.getByRole('link', { name: 'Empezar evaluación' });
+  await expect(links).toHaveCount(3);
   for (const link of await links.all()) {
-    await expect(link).toHaveAttribute('href', '#como-funciona');
+    await expect(link).toHaveAttribute('href', '/evaluacion');
   }
-  await page.getByRole('main').getByRole('link').first().click();
-  await expect(page).toHaveURL(/#como-funciona$/);
-  await expect(page.locator('#como-funciona')).toBeInViewport();
   await expect(page.locator('#como-funciona')).toContainText(
-    'aún no está disponible',
+    'no pone nota a tus finanzas',
   );
+  await page.getByRole('main').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/evaluacion\/?$/);
 });
 
 test('la portada no pide datos ni guarda nada', async ({ page, context }) => {
@@ -37,7 +36,7 @@ for (const width of [320, 375, 390, 768, 861, 1280, 1440]) {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(
       page.locator('.hero').getByRole('link', {
-        name: 'Descubrir cómo funciona',
+        name: 'Empezar evaluación',
       }),
     ).toBeVisible();
     const hasOverflow = await page.evaluate(
@@ -78,8 +77,8 @@ test('el diagnóstico de la portada se identifica como ejemplo', async ({
   page,
 }) => {
   await page.goto('/');
-  const preview = page.getByRole('figure', { name: 'Tu salud financiera' });
-  await expect(preview).toContainText('Ejemplo de diagnóstico');
+  const preview = page.getByRole('figure', { name: 'Ejemplo de resumen' });
+  await expect(preview).toContainText('Posible señal de alerta');
   await expect(
     preview.getByText(
       'Datos ilustrativos. No es una evaluación de tus finanzas.',

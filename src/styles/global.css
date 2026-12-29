@@ -57,14 +57,6 @@ a {
 .skip-link:focus {
   top: 1rem;
 }
-.eyebrow {
-  margin: 0;
-  color: var(--color-primary);
-  font-size: var(--text-label);
-  font-weight: var(--weight-bold);
-  letter-spacing: 0.15em;
-  line-height: 1.5;
-}
 h1,
 h2,
 h3,
@@ -109,7 +101,17 @@ p {
   gap: 0.7rem;
   padding: 0.67rem 1.15rem;
   border: 1px solid var(--color-primary);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
+}
+
+/* The logo gives way before the menu leaves the screen */
+.site-header .site-header__inner > .brand-logo {
+  flex: 0 1 auto;
+  min-width: 2.75rem;
+}
+.site-header__inner img {
+  max-width: 100%;
+  height: auto;
 }
 
 .site-menu {
@@ -117,8 +119,6 @@ p {
 }
 
 .hero {
-  position: relative;
-  overflow: hidden;
   background: var(--color-background);
 }
 .hero__grid {
@@ -128,30 +128,16 @@ p {
   gap: clamp(2rem, 5vw, 5rem);
   padding-block: clamp(3rem, 6vw, 5rem);
 }
-.hero .eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-weight: var(--weight-semibold);
-}
-.eyebrow__dot {
-  display: inline-block;
-  flex: none;
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--color-accent);
-}
 .hero h1 {
-  margin: 1.75rem 0;
+  margin: 0 0 1.25rem;
   color: var(--color-deep);
-  font-size: var(--text-display);
+  /* The viewport cap only bites below ~230px (phones zoomed to 200%) */
+  font-size: min(var(--text-display), 19vw);
   font-weight: var(--weight-bold);
   letter-spacing: -0.04em;
   line-height: 1.05;
 }
-.hero h1 em,
-.start-section h2 em {
+.hero h1 em {
   color: var(--color-secondary);
   font-style: normal;
 }
@@ -163,123 +149,78 @@ p {
   line-height: 1.7;
 }
 .hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1.25rem 1.5rem;
-  margin-top: 2.5rem;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.hero__actions p {
+  margin: 0;
+  color: var(--color-text-muted);
   font-size: var(--text-small);
-  font-weight: var(--weight-medium);
-}
-.hero__bank {
-  display: flex;
-  flex-basis: 100%;
-  align-items: center;
-  gap: 0.6rem;
-}
-.hero__bank svg {
-  width: 1.25rem;
-  height: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
 }
 .hero__visual {
-  position: relative;
   display: grid;
   justify-items: center;
-  isolation: isolate;
-}
-.hero__visual::before {
-  position: absolute;
-  z-index: -1;
-  inset: -2.5rem -2rem -2rem -3rem;
-  border-radius: 46% 54% 48% 52% / 58% 44% 56% 42%;
-  background: var(--color-support-soft);
-  content: '';
 }
 
-.benefits {
-  padding-block: clamp(4rem, 7vw, 6rem);
+.how {
+  padding-block: clamp(3rem, 6vw, 5rem);
   background: var(--color-white);
 }
-.section-heading {
-  max-width: 64rem;
-  margin-bottom: 3rem;
-}
-.section-heading h2,
-.start-section h2,
+.how h2,
 .closing-section h2 {
-  margin: 0.95rem 0 0;
-  font-size: var(--text-h2);
-  font-weight: var(--weight-bold);
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+  margin: 0;
+  font-size: var(--text-h2-card);
+  letter-spacing: -0.03em;
+  line-height: 1.25;
 }
-.section-heading h2 span {
-  color: var(--color-secondary);
-}
-.section-heading > p:last-child {
-  max-width: 44rem;
-  margin: 1rem 0 0;
-  color: var(--color-text-muted);
-  line-height: 1.7;
-}
-.benefits__grid {
+/* A real sequence, so it is numbered */
+.how__steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
 }
-.benefits__grid > * {
-  padding-inline: 2rem;
-  border-left: 1px solid var(--color-border);
-}
-.benefits__grid > :first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.benefits__grid > :last-child {
-  padding-right: 0;
-}
-
-.start-section {
-  padding-block: clamp(4rem, 7vw, 6rem);
-  background: var(--color-background);
-}
-.start-section__grid {
+.how__steps li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
-  align-items: center;
-  gap: clamp(2.5rem, 7vw, 7rem);
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  align-content: start;
+  column-gap: 0.85rem;
+  counter-increment: step;
 }
-.start-section__copy {
-  max-width: 30rem;
-}
-.start-section h2 {
-  margin-bottom: 1.2rem;
-}
-.start-section__copy > p:not(.eyebrow) {
-  color: var(--color-text-muted);
-  line-height: 1.8;
-}
-.start-section__line {
-  display: flex;
-  align-items: center;
-  gap: 0.8rem;
-  margin-top: 2rem;
-  color: var(--color-primary);
-  font-size: var(--text-small);
-  font-weight: var(--weight-bold);
-}
-.start-section__line span {
+.how__steps li::before {
+  grid-row: span 2;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
   background: var(--color-support-soft);
-  font-size: 1.1rem;
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+  content: counter(step);
 }
+.how__steps h3 {
+  margin: 0.3rem 0;
+  font-size: var(--text-h3);
+  line-height: 1.35;
+}
+.how__steps p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.how__note {
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+
 .start-card {
   scroll-margin-top: 2rem;
   min-height: 28rem;
@@ -430,7 +371,7 @@ p {
 }
 
 .privacy-section {
-  padding-block: 5rem;
+  padding-block: 4rem;
   background: var(--color-support-soft);
 }
 .privacy-section__inner {
@@ -454,9 +395,9 @@ p {
   height: 1.7rem;
 }
 .privacy-section h2 {
-  margin: 0.65rem 0 0.6rem;
+  margin: 0 0 0.5rem;
   color: var(--color-primary);
-  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  font-size: var(--text-h2-card);
   letter-spacing: -0.03em;
 }
 .privacy-section p:last-child {
@@ -466,35 +407,28 @@ p {
   line-height: 1.7;
 }
 .closing-section {
-  padding-block: 4.6rem;
+  padding-block: 3.5rem;
   background: var(--color-primary);
   color: var(--color-white);
 }
 .closing-section__inner {
   display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 2rem;
+  align-items: center;
+  gap: 1.25rem;
 }
-.closing-section .eyebrow {
-  color: var(--color-accent);
+.closing-section h2 {
+  margin-right: auto;
 }
 .closing-section__mark {
   display: inline-grid;
   place-items: center;
-  margin-bottom: 1.25rem;
-  padding: 0.6rem;
+  padding: 0.5rem;
   border-radius: var(--radius-control);
   background: var(--color-white);
 }
 .closing-section :focus-visible,
 .site-footer :focus-visible {
   outline-color: var(--color-accent);
-}
-.closing-section h2 {
-  max-width: 37rem;
-  margin-top: 0.5rem;
-  font-size: var(--text-h2-card);
 }
 .site-footer {
   padding-block: 3.2rem;
@@ -508,6 +442,14 @@ p {
   justify-content: space-between;
   gap: 2rem;
 }
+.site-footer__inner > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.site-footer img {
+  max-width: 100%;
+  height: auto;
+}
 .site-footer p,
 .site-footer span {
   font-size: var(--text-label);
@@ -519,24 +461,11 @@ p {
 @media (max-width: 860px) {
   .hero__grid {
     grid-template-columns: 1fr;
-    gap: 3.5rem;
+    gap: 2.5rem;
   }
-  .hero__visual::before {
-    inset: -1.5rem -1rem;
-  }
-  .benefits__grid > * {
-    padding: 1.5rem 0;
-    border-left: 0;
-    border-top: 1px solid var(--color-border);
-  }
-  .start-section__grid {
+  .how__steps {
     grid-template-columns: 1fr;
-  }
-  .start-section__copy {
-    max-width: 38rem;
-  }
-  .benefits__grid {
-    grid-template-columns: 1fr;
+    gap: 1.5rem;
   }
 }
 
@@ -591,25 +520,17 @@ p {
     text-decoration: none;
   }
   .hero__grid {
-    padding-block: 2.5rem 3.5rem;
+    padding-block: 2rem 3rem;
   }
   .hero__actions {
-    gap: 1rem;
-    margin-top: 1.75rem;
-    justify-content: center;
-    font-size: var(--text-label);
+    margin-top: 1.5rem;
+    justify-items: stretch;
+    text-align: center;
   }
-  .hero__actions .hero__cta {
-    width: 100%;
-  }
-  .hero__bank {
-    flex-basis: auto;
-  }
-  .benefits,
-  .start-section,
+  .how,
   .privacy-section,
   .closing-section {
-    padding-block: 3.25rem;
+    padding-block: 2.75rem;
   }
   .privacy-section__inner {
     grid-template-columns: 1fr;

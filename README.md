@@ -1,6 +1,6 @@
 # ENCLARO
 
-**Tus finanzas, sin filtros.** Una futura evaluación financiera personal y del hogar, clara y privada. Esta entrega P00 establece la base técnica y una portada adaptable. El cuestionario y la evaluación todavía no están disponibles.
+**Tus finanzas, sin filtros.** Evaluación financiera personal y del hogar, clara y privada. Incluye portada, cuestionario adaptativo, cálculos y detección de problemas, sin puntuación ni recomendaciones. Estado en [docs/STATUS.md](docs/STATUS.md).
 
 ## Requisitos
 

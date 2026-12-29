@@ -1,4 +1,5 @@
 import type { Answer, AnswerStatus, AssessmentMode } from '../assessment';
+import type { Topic } from '../detection/triggers';
 import type { MoneyInput, Period } from './money';
 
 export const sections = {
@@ -10,6 +11,7 @@ export const sections = {
   Q06: 'Patrimonio',
   Q07: 'Hábitos',
   Q08: 'Capacidad de resistencia',
+  Q11: 'Para entenderlo mejor',
   Q09: 'Aclaraciones',
   Q10: 'Revisión',
 } as const;
@@ -61,6 +63,38 @@ export interface Context {
 
 type Text = string | ((c: Context) => string);
 
+/**
+ * When a question is asked. `essential` feeds the figures; `detail` follows
+ * them and says why; `extra` is voluntary.
+ */
+export type Tier = 'essential' | 'detail' | 'extra';
+
+/**
+ * Facts, never thresholds. They only read essential answers, so a detail answer
+ * cannot move questions in front of the one on screen.
+ */
+export interface Signals {
+  deficit: boolean;
+  creditUse: boolean;
+  arrears: boolean;
+  noSaving: boolean;
+  irregular: boolean;
+  incomeDown: boolean;
+  singleEarner: boolean;
+  /** Income, expenses or instalments are not fully known. */
+  marginUnknown: boolean;
+  combinedAdults: boolean;
+  /** Lines of investigation the figures justify. */
+  investigate: ReadonlySet<Topic>;
+}
+
+/** Why a detail question is asked, or null to leave it as voluntary. */
+export type Reason = (s: Signals) => string | null;
+
+/** Questions that share a screen. Each keeps its own answer. */
+export type GroupId =
+  'basics' | 'daily' | 'other' | 'months' | 'debt' | 'counts';
+
 export interface Question {
   id: string;
   section: SectionId;
@@ -78,6 +112,13 @@ export interface Question {
   periods?: Period[];
   min?: number;
   max?: number;
+  /** Absent means essential. */
+  detail?: Reason;
+  /** True when the answer is not needed: already derivable or not relevant. */
+  redundant?: (s: Signals) => boolean;
+  group?: GroupId;
+  /** Field label when the question shares a screen. */
+  short?: Text;
   relevance: string;
   /** What the assessment cannot do without it. */
   missing: string;
@@ -96,4 +137,8 @@ export interface Step {
   text: string;
   help: string | undefined;
   options: Option[];
+  short: string | undefined;
+  tier: Tier;
+  /** Only for detail steps. */
+  reason: string | undefined;
 }

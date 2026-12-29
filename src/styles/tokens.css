@@ -40,7 +40,7 @@
   --color-on-dark: var(--color-background);
 
   --radius-control: 0.75rem;
-  --radius-card: 1.4rem;
+  --radius-card: 1rem;
   --radius-pill: 100rem;
   --shadow-card: 0 18px 50px
     color-mix(in srgb, var(--color-deep) 6%, transparent);

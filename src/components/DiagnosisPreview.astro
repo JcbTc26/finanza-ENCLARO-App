@@ -3,271 +3,92 @@
  * Illustrative preview only. Every value here is fixed sample content:
  * nothing is calculated and no user data is read.
  */
-const score = 72;
-
-const areas = [
-  {
-    name: 'Liquidez',
-    status: 'Estable',
-    tone: 'good',
-    fill: 79,
-    icon: 'check',
-  },
-  {
-    name: 'Endeudamiento',
-    status: 'Revisar',
-    tone: 'review',
-    fill: 58,
-    icon: 'alert',
-  },
-  {
-    name: 'Capacidad de ahorro',
-    status: 'Positiva',
-    tone: 'positive',
-    fill: 79,
-    icon: 'bars',
-  },
+const figures = [
+  { label: 'Ingresos al mes', value: '1.800,00 €' },
+  { label: 'Gastos al mes', value: '1.420,00 €' },
+  { label: 'Cuotas de deudas al mes', value: '260,00 €' },
+  { label: 'Margen al mes', value: '120,00 €' },
 ];
 ---
 
 <figure class="preview" aria-labelledby="preview-title">
+  <p class="preview__title" id="preview-title">
+    Ejemplo de resumen
+  </p>
   <figcaption>
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 8v5m0-8.5v.1"></path>
-    </svg>
     Datos ilustrativos. No es una evaluación de tus finanzas.
   </figcaption>
-  <p class="preview__tag">Ejemplo de diagnóstico</p>
-  <p class="preview__title" id="preview-title">
-    Tu salud financiera
-  </p>
-
-  <div class="preview__score">
-    <svg viewBox="0 0 120 120" aria-hidden="true">
-      <circle class="preview__track" cx="60" cy="60" r="52"></circle>
-      <circle
-        class="preview__value"
-        cx="60"
-        cy="60"
-        r="52"
-        pathLength="100"
-        stroke-dasharray={`${score} 100`}
-      ></circle>
-    </svg>
-    <p>
-      <span class="preview__number">{score}</span>
-      <span class="preview__max" aria-hidden="true">
-        /100
-      </span>
-      <span class="sr-only">sobre 100</span>
-    </p>
-  </div>
-  <p class="preview__verdict">Situación saludable</p>
-
-  <ul class="preview__areas">
-    {areas.map((area) => (
-      <li class={`preview__area preview__area--${area.tone}`}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {area.icon === 'check' && (
-            <>
-              <circle cx="12" cy="12" r="11" fill="currentColor" />
-              <path class="preview__tick" d="m7 12.5 3.2 3.2L17 9" />
-            </>
-          )}
-          {area.icon === 'alert' && (
-            <path
-              class="preview__stroke"
-              d="M12 3 2 20.5h20L12 3Zm0 7v5m0 2.8v.2"
-            />
-          )}
-          {area.icon === 'bars' && (
-            <path
-              fill="currentColor"
-              d="M3 14h4v7H3zm7-5h4v12h-4zm7-6h4v18h-4z"
-            />
-          )}
-        </svg>
-        <span class="preview__name">{area.name}</span>
-        <span class="preview__status">{area.status}</span>
-        <span class="preview__bar" aria-hidden="true">
-          <span style={`width: ${area.fill}%`} />
-        </span>
-      </li>
+  <dl>
+    {figures.map((figure) => (
+      <div>
+        <dt>{figure.label}</dt>
+        <dd>{figure.value}</dd>
+      </div>
     ))}
-  </ul>
+  </dl>
+  <div class="preview__finding">
+    <p class="preview__status">Posible señal de alerta</p>
+    <p class="preview__what">El dinero disponible cubre menos de un mes</p>
+    <p>Con 900,00 € no se llega a un mes de gastos y cuotas.</p>
+  </div>
 </figure>
 
 <style>
   .preview {
-    width: min(100%, 27rem);
+    width: min(100%, 26rem);
     margin: 0;
-    padding: clamp(1.25rem, 3vw, 2.25rem);
+    padding: clamp(1rem, 4vw, 1.75rem);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
     background: var(--color-white);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow-card);
   }
-  p {
+  p,
+  dd {
     margin: 0;
   }
-  .preview__tag {
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-  }
   .preview__title {
-    color: var(--color-deep);
-    font-size: var(--text-h2-card);
+    font-size: var(--text-h3);
     font-weight: var(--weight-bold);
-    letter-spacing: -0.03em;
-    line-height: 1.25;
-  }
-  .preview__score {
-    display: grid;
-    place-items: center;
-    width: min(60%, 11.5rem);
-    aspect-ratio: 1;
-    margin: 1.25rem auto 0;
-  }
-  .preview__score > * {
-    grid-area: 1 / 1;
-  }
-  .preview__score svg {
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-  }
-  .preview__score circle {
-    fill: none;
-    stroke-width: 11;
-  }
-  .preview__track {
-    stroke: var(--color-support);
-  }
-  .preview__value {
-    stroke: var(--color-secondary);
-    stroke-linecap: round;
-  }
-  .preview__score p {
-    display: grid;
-    justify-items: center;
-    color: var(--color-deep);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-  }
-  .preview__number {
-    font-size: var(--text-figure);
-    font-weight: var(--weight-bold);
-  }
-  .preview__max {
-    font-size: var(--text-body);
-    font-weight: var(--weight-medium);
-  }
-  .preview__verdict {
-    width: fit-content;
-    margin: 0.75rem auto 0;
-    padding: 0.4rem 1.1rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-support-soft);
-    color: var(--color-deep);
-    font-size: var(--text-small);
-    font-weight: var(--weight-bold);
-  }
-  .preview__areas {
-    display: grid;
-    gap: 1.1rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .preview__area {
-    display: grid;
-    grid-template-columns: 1.75rem minmax(0, 1fr) auto;
-    column-gap: 0.85rem;
-    row-gap: 0.35rem;
-    align-items: center;
-  }
-  .preview__area svg {
-    grid-row: span 2;
-    width: 1.75rem;
-    height: 1.75rem;
-  }
-  .preview__tick,
-  .preview__stroke {
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .preview__tick {
-    stroke: var(--color-white);
-  }
-  .preview__stroke {
-    stroke: currentColor;
-  }
-  .preview__name {
-    font-size: var(--text-small);
-    font-weight: var(--weight-bold);
-  }
-  .preview__status {
-    font-size: var(--text-small);
-    font-weight: var(--weight-semibold);
-  }
-  .preview__bar {
-    grid-column: 2;
-    height: 0.55rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-support-soft);
-    overflow: hidden;
-  }
-  .preview__bar span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-  }
-  .preview__area--good svg,
-  .preview__area--good .preview__status {
-    color: var(--color-success);
-  }
-  .preview__area--good .preview__bar span {
-    background: var(--color-secondary);
-  }
-  .preview__area--review svg {
-    color: var(--color-warning);
-  }
-  .preview__area--review .preview__status {
-    color: var(--color-warning-text);
-  }
-  .preview__area--review .preview__bar span {
-    background: var(--color-accent);
-  }
-  .preview__area--positive svg,
-  .preview__area--positive .preview__status {
-    color: var(--color-success);
-  }
-  .preview__area--positive .preview__bar span {
-    background: var(--color-success);
+    line-height: 1.3;
   }
   figcaption {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.6rem;
-    margin-bottom: 1.25rem;
-    padding: 0.75rem 0.9rem;
-    border: 1px solid var(--color-accent);
-    border-radius: var(--radius-control);
-    background: color-mix(in srgb, var(--color-accent) 18%, var(--color-white));
-    color: var(--color-deep);
+    margin-top: 0.25rem;
+    color: var(--color-text-muted);
     font-size: var(--text-small);
-    font-weight: var(--weight-bold);
     line-height: 1.45;
   }
-  figcaption svg {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
+  dl {
+    margin: 0.75rem 0 1rem;
+  }
+  dl div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--text-small);
+  }
+  dd {
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .preview__finding {
+    padding: 0.75rem 0.9rem;
+    border-left: 0.3rem solid var(--color-warning);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-accent) 14%, var(--color-white));
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+  .preview__status {
+    color: var(--color-warning-text);
+    font-size: var(--text-label);
+    font-weight: var(--weight-bold);
+  }
+  .preview__what {
+    font-weight: var(--weight-bold);
   }
 </style>

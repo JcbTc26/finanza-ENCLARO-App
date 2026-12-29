@@ -9,14 +9,25 @@ import {
 } from '../../lib/assessment';
 import {
   buildQuestionnaire,
-  nextStepId,
+  nextScreenId,
+  OVERVIEW,
   SUMMARY,
+  toScreens,
+  type Screen,
 } from '../../lib/questionnaire/engine';
-import type { Answers, RawValue } from '../../lib/questionnaire/types';
+import {
+  sections,
+  type Answers,
+  type RawValue,
+  type Tier,
+} from '../../lib/questionnaire/types';
 import type { Answer } from '../../lib/assessment';
 import { AppHeader } from './AppHeader';
 import { BottomActionArea } from './BottomActionArea';
+import { GroupScreen } from './GroupScreen';
+import { OverviewScreen } from './OverviewScreen';
 import { PrimaryAction } from './PrimaryAction';
+import { ProgressIndicator } from './ProgressIndicator';
 import { QuestionScreen } from './QuestionScreen';
 import { SummaryScreen } from './SummaryScreen';
 import { SelectionCard } from './SelectionCard';
@@ -33,6 +44,40 @@ interface Visit {
   editing: boolean;
 }
 const emptySession: Session = { answers: {}, seen: new Set() };
+
+const stages: Record<Tier, string> = {
+  essential: 'Lo esencial',
+  detail: 'Detalle',
+  extra: 'Opcionales',
+};
+
+/** Topics of the current stage. The number of questions is never promised. */
+function Progress({ screens, screen }: { screens: Screen[]; screen: Screen }) {
+  const { tier, question } = screen.steps[0]!;
+  const topics = [
+    ...new Set(
+      screens
+        .map((s) => s.steps[0]!)
+        // Clarifications come and go: counting them would move the total.
+        .filter((s) => s.tier === tier && s.question.section !== 'Q09')
+        .map((s) => s.question.section),
+    ),
+  ].sort();
+  const clarifying = question.section === 'Q09';
+  const current = clarifying
+    ? topics.length
+    : topics.indexOf(question.section) + 1;
+  const name = `${stages[tier]} · ${sections[question.section]}`;
+  return (
+    <ProgressIndicator
+      current={current}
+      total={topics.length}
+      label={
+        clarifying ? name : `${name} (tema ${current} de ${topics.length})`
+      }
+    />
+  );
+}
 
 const perspectiveTitles: Record<Perspective, string> = {
   individual: 'Sobre ti',
@@ -70,24 +115,40 @@ export function ModeSelection() {
 
   function start() {
     const steps = questionnaire?.steps ?? [];
-    const first = steps.find((s) => !session.seen.has(s.id));
-    go(first?.id ?? SUMMARY, started);
+    const unseen = (tier: Tier) =>
+      steps.find((s) => s.tier === tier && !session.seen.has(s.id));
+    const essential = unseen('essential');
+    const detailStarted = steps.some(
+      (s) => s.tier === 'detail' && session.seen.has(s.id),
+    );
+    go(
+      essential?.id ??
+        (detailStarted ? (unseen('detail')?.id ?? SUMMARY) : OVERVIEW),
+      started,
+    );
   }
 
-  function answer(id: string, given: Answer<RawValue> | undefined) {
+  function answer(given: [string, Answer<RawValue> | undefined][]) {
     if (!mode || !visit) return;
     const answers = { ...session.answers };
-    if (given) answers[id] = given;
-    else delete answers[id];
-    const seen = new Set(session.seen).add(id);
+    const seen = new Set(session.seen);
+    for (const [id, value] of given) {
+      if (value) answers[id] = value;
+      else delete answers[id];
+      seen.add(id);
+    }
     setSessions({ ...sessions, [mode]: { answers, seen } });
 
     const after = buildQuestionnaire(mode, answers);
-    const reply = given?.status === 'known' ? given.value : undefined;
+    const [id, value] = given[0]!;
+    const reply = value?.status === 'known' ? value.value : undefined;
     const found = after.contradictions.find((c) => id === `clarify_${c.id}`);
     if (found && Array.isArray(reply) && reply[0] === 'fix') {
       go(found.fix, true);
-    } else go(nextStepId(after.steps, id, seen, visit.editing), visit.editing);
+    } else {
+      const screens = toScreens(mode, after.steps);
+      go(nextScreenId(screens, id, seen, visit.editing), visit.editing);
+    }
   }
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -96,27 +157,54 @@ export function ModeSelection() {
   }
 
   if (mode && questionnaire && visit) {
-    const step = questionnaire.steps.find((s) => s.id === visit.id);
+    const screens = toScreens(mode, questionnaire.steps);
+    const screen = screens.find((s) => s.steps.some((x) => x.id === visit.id));
+    const step = screen?.steps[0];
     return (
       <div className="app-screen">
         <AppHeader exitHref="/" onBack={back} />
-        <p className="app-notice">
+        <p className="app-note">
           Si cierras o recargas la página, pierdes las respuestas.
         </p>
-        {step ? (
-          <QuestionScreen
-            key={`${index}:${step.id}`}
-            step={step}
-            answer={session.answers[step.id]}
-            contradictions={questionnaire.contradictions}
+        {screen && step ? (
+          <>
+            <div className="app-stage">
+              <Progress screens={screens} screen={screen} />
+            </div>
+            {screen.steps.length > 1 ? (
+              <GroupScreen
+                key={`${index}:${screen.id}`}
+                screen={screen}
+                answers={session.answers}
+                heading={heading}
+                onSubmit={answer}
+              />
+            ) : (
+              <QuestionScreen
+                key={`${index}:${step.id}`}
+                step={step}
+                answer={session.answers[step.id]}
+                contradictions={questionnaire.contradictions}
+                heading={heading}
+                onSubmit={(given) => answer([[step.id, given]])}
+              />
+            )}
+          </>
+        ) : visit.id === OVERVIEW ? (
+          <OverviewScreen
+            questionnaire={questionnaire}
+            seen={session.seen}
             heading={heading}
-            onSubmit={(given) => answer(step.id, given)}
+            onOpen={(id) => go(id, true)}
+            onContinue={(id) => go(id, false)}
+            onReview={() => go(SUMMARY, false)}
           />
         ) : (
           <SummaryScreen
             questionnaire={questionnaire}
             heading={heading}
             onOpen={(id) => go(id, true)}
+            onOverview={() => go(OVERVIEW, true)}
           />
         )}
       </div>
@@ -136,7 +224,8 @@ export function ModeSelection() {
               {chosen.title}
             </h1>
             <p>
-              El cuestionario trata estos temas y se adapta a tus respuestas.
+              Primero preguntamos lo esencial y verás un resumen provisional.
+              Después, solo el detalle que tenga sentido según tus respuestas.
               Podrás decir si no sabes un dato o prefieres no darlo.
             </p>
             <p>
@@ -183,7 +272,7 @@ export function ModeSelection() {
                 </h1>
               </legend>
               <p className="app-lead" id="mode-help">
-                Elige el diagnóstico que mejor se adapte a tu situación.
+                Elige la opción que mejor encaje contigo.
               </p>
               {assessmentModes.map((id) => (
                 <SelectionCard

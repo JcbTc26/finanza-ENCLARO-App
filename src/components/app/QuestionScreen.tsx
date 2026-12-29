@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useState,
   type Ref,
   type SyntheticEvent,
@@ -8,13 +7,9 @@ import {
 import type { Answer } from '../../lib/assessment';
 import type { Contradiction } from '../../lib/questionnaire/analysis';
 import { statusLabels, validate } from '../../lib/questionnaire/engine';
+import { answerOf, draftOf } from '../../lib/questionnaire/draft';
+import { periods, type Period } from '../../lib/questionnaire/money';
 import {
-  periods,
-  type MoneyInput,
-  type Period,
-} from '../../lib/questionnaire/money';
-import {
-  sections,
   type MissingStatus,
   type RawValue,
   type Step,
@@ -22,8 +17,8 @@ import {
 import { BottomActionArea } from './BottomActionArea';
 import { FormField } from './FormField';
 import { PrimaryAction } from './PrimaryAction';
-import { ProgressIndicator } from './ProgressIndicator';
 import { SelectionCard } from './SelectionCard';
+import { useRevealOnResize } from './useRevealOnResize';
 
 interface Props {
   step: Step;
@@ -54,21 +49,14 @@ export function QuestionScreen(props: Props) {
     (c) => question.id === `clarify_${c.id}`,
   );
   const stored = answer?.status === 'known' ? answer.value : undefined;
-  const money =
-    question.type === 'money' ? (stored as MoneyInput | undefined) : undefined;
+  const [initial] = useState(() => draftOf(question, answer));
 
-  const [status, setStatus] = useState<MissingStatus | null>(
-    answer && answer.status !== 'known' ? answer.status : null,
-  );
-  const [text, setText] = useState(
-    money?.min ?? (typeof stored === 'string' ? stored : ''),
-  );
-  const [max, setMax] = useState(money?.max ?? '');
-  const [range, setRange] = useState(money?.max !== undefined);
-  const [period, setPeriod] = useState<Period | undefined>(
-    money?.period ?? question.periods?.[0],
-  );
-  const [times, setTimes] = useState(money?.timesPerYear ?? '');
+  const [status, setStatus] = useState<MissingStatus | null>(initial.status);
+  const [text, setText] = useState(initial.text);
+  const [max, setMax] = useState(initial.max);
+  const [range, setRange] = useState(initial.range);
+  const [period, setPeriod] = useState<Period | undefined>(initial.period);
+  const [times, setTimes] = useState(initial.times);
   const [picked, setPicked] = useState<string[]>(() => {
     if (question.type === 'multi') return (stored as string[]) ?? [];
     // A clarification given about older figures is not preselected.
@@ -80,42 +68,24 @@ export function QuestionScreen(props: Props) {
   });
   const [error, setError] = useState('');
 
-  // Android does not scroll a field that the keyboard leaves inside the page
-  // but behind the bottom bar. `scroll-padding-bottom` marks the clear area.
-  useEffect(() => {
-    const reveal = () => {
-      const field = document.activeElement;
-      if (field instanceof HTMLInputElement) {
-        field.scrollIntoView({ block: 'nearest' });
-      }
-    };
-    window.addEventListener('resize', reveal);
-    return () => window.removeEventListener('resize', reveal);
-  }, []);
+  useRevealOnResize();
 
   const isChoice = ['single', 'multi', 'yesno'].includes(question.type);
   const options = question.type === 'yesno' ? yesNo : step.options;
   const hintId = 'question-help';
 
   function build(): Answer<RawValue> | undefined {
+    if (!isChoice) {
+      const draft = { status, text, max, range, period, times };
+      return answerOf(question, draft);
+    }
     if (status) return { status };
     let value: RawValue | undefined;
     if (question.type === 'multi') value = picked.length ? picked : undefined;
-    else if (isChoice) {
+    else {
       const [choice] = picked;
-      if (choice) {
-        value = clarifies ? [choice, clarifies.signature] : choice;
-      }
-    } else if (question.type === 'money') {
-      if (text.trim() || (range && max.trim())) {
-        value = {
-          min: text,
-          ...(range && { max }),
-          ...(period && { period }),
-          ...(period === 'custom' && { timesPerYear: times.trim() }),
-        };
-      }
-    } else if (text.trim()) value = text.trim();
+      if (choice) value = clarifies ? [choice, clarifies.signature] : choice;
+    }
     return value === undefined ? undefined : { status: 'known', value };
   }
 
@@ -149,7 +119,6 @@ export function QuestionScreen(props: Props) {
       set(event.target.value);
     };
 
-  const section = Number(question.section.slice(1));
   const kicker = step.instance.label
     ? step.instance.label === 'Tú'
       ? 'Sobre ti'
@@ -167,6 +136,9 @@ export function QuestionScreen(props: Props) {
           {step.help}
         </p>
       )}
+      {step.reason && (
+        <p className="app-reason">Te lo preguntamos porque {step.reason}.</p>
+      )}
       {!question.required && <p className="app-muted">Pregunta opcional.</p>}
     </>
   );
@@ -179,11 +151,6 @@ export function QuestionScreen(props: Props) {
   return (
     <form className="app-form" onSubmit={handleSubmit} noValidate>
       <main className="app-main">
-        <ProgressIndicator
-          current={section}
-          total={10}
-          label={`Sección ${section} de 10 · ${sections[question.section]}`}
-        />
         {kicker && <p className="app-kicker">{kicker}</p>}
         {isChoice ? (
           <fieldset
@@ -209,6 +176,7 @@ export function QuestionScreen(props: Props) {
             {question.allow?.map((id) => (
               <SelectionCard
                 key={id}
+                quiet
                 type={question.type === 'multi' ? 'checkbox' : 'radio'}
                 name={step.id}
                 value={id}
@@ -237,6 +205,7 @@ export function QuestionScreen(props: Props) {
                   inputMode="decimal"
                   autoComplete="off"
                   enterKeyHint="next"
+                  suffix="€"
                   value={text}
                   onChange={typed(setText)}
                 />
@@ -246,20 +215,13 @@ export function QuestionScreen(props: Props) {
                     label="Máximo en euros"
                     hint="La cantidad más alta probable."
                     error=""
+                    suffix="€"
                     inputMode="decimal"
                     autoComplete="off"
                     value={max}
                     onChange={typed(setMax)}
                   />
                 )}
-                <label className="app-toggle">
-                  <input
-                    type="checkbox"
-                    checked={range}
-                    onChange={() => setRange(!range)}
-                  />
-                  No sé la cifra exacta: dar un intervalo
-                </label>
                 {question.periods && question.periods.length > 1 && (
                   <div className="app-field">
                     <label htmlFor="period">Cada cuánto</label>
@@ -288,6 +250,14 @@ export function QuestionScreen(props: Props) {
                     onChange={typed(setTimes)}
                   />
                 )}
+                <label className="app-toggle">
+                  <input
+                    type="checkbox"
+                    checked={range}
+                    onChange={() => setRange(!range)}
+                  />
+                  No sé la cifra exacta: dar un intervalo
+                </label>
               </>
             ) : (
               <FormField

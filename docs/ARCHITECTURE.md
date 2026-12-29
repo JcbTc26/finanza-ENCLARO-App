@@ -26,9 +26,23 @@
 
 El dominio no importa React. La interfaz no decide qué se pregunta: pinta los pasos que devuelve el motor. Sin dependencias nuevas.
 
+## Detección (P03)
+
+`lib/detection` es un dominio aparte y puro: `detect(questionnaire)` lee respuestas y resultados de P02 y devuelve hallazgos. El cuestionario solo depende de `detection/triggers.ts` para decidir los seguimientos; las reglas no influyen en las preguntas. La interfaz pinta los hallazgos en `components/app/Findings.tsx`. Detalle en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md). Sin dependencias nuevas.
+
 ## Flujo de datos
 
 La portada es estática y no recoge datos. El único script cierra el menú móvil. Las respuestas del cuestionario viven en el estado de React: sin cookies, almacenamiento, URL ni peticiones. El historial del navegador guarda solo un número de paso.
+
+## Staging en Netlify
+
+`netlify.toml` compila con `npm run build` y Node 24, publica `dist` y añade cabeceras: `noindex`, política de contenido (con `connect-src 'none'`), protección frente a marcos y caché larga para `/_astro`. Es un sitio estático de varias páginas, sin reglas de SPA ni variables de entorno. `404.astro` genera la página de error. El prototipo se inyecta solo en `npm run dev` desde `astro.config.mjs`.
+
+La configuración es **solo para staging**: antes de publicar en producción hay que quitar `X-Robots-Tag`. La política admite scripts en línea porque Astro los usa para iniciar React.
+
+Despliegue continuo previsto: cada `git push` a la rama `staging` de GitHub publica en <https://enclaro-staging.netlify.app>. Las pull requests generan vistas previas. La conexión se hace en Netlify con su integración oficial de GitHub. En las demás ramas no se despliega nada salvo que se activen los despliegues de rama.
+
+Sigue siendo posible subir un borrador a mano con `npx netlify-cli deploy --dir=dist`, sin `--prod`.
 
 ## Organización
 

@@ -5,18 +5,19 @@ ENCLARO quiere ayudar a personas y hogares a comprender su situación financiera
 ## Implementado
 
 - Portada informativa estática en español, adaptada a móvil y escritorio.
-- Los botones principales («Descubrir cómo funciona») llevan a la sección explicativa.
-- Ejemplo de diagnóstico con contenido fijo (72/100 y tres estados), rotulado «Datos ilustrativos. No es una evaluación de tus finanzas.».
+- Los botones principales («Empezar evaluación») llevan a `/evaluacion`.
+- Ejemplo de diagnóstico con contenido fijo (cifras de ejemplo y una señal de alerta, sin nota), rotulado «Datos ilustrativos. No es una evaluación de tus finanzas.».
 - Identidad de marca y menú móvil.
-- Selección del modo de evaluación en `/evaluacion`: personal, hogar o combinado. Aún no está enlazada desde la portada y no conduce a ningún cuestionario.
+- Selección del modo de evaluación en `/evaluacion`: personal, hogar o combinado.
+- Cuestionario adaptativo en dos etapas con resumen provisional de cifras ([QUESTIONNAIRE.md](QUESTIONNAIRE.md)).
 - Modelo de dominio de los modos y de la información parcial ([METHODOLOGY.md](METHODOLOGY.md)).
 
 La portada no tiene formularios ni pide datos.
 
 ## Planificado, no implementado
 
-- Cuestionario y motor de evaluación.
-- Puntuación, detección de riesgos, priorización de mejoras y recomendaciones.
+- Motor de evaluación.
+- Puntuación, clasificación global de riesgo, priorización de mejoras y recomendaciones. La detección de problemas concretos (P03) ya está en local.
 - **Nombre opcional en la evaluación:** se podrá continuar sin él; solo personalizará textos de la interfaz y nunca influirá en evaluaciones o cálculos.
 - Minimización de datos: pedir únicamente lo que cada paso necesite.
 

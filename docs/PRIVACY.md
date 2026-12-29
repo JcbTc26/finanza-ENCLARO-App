@@ -16,11 +16,19 @@ El modo elegido se guarda solo en memoria: no va a la URL, cookies ni almacenami
 - Todas las pantallas de `/evaluacion` avisan: «Si cierras o recargas la página, pierdes las respuestas.»
 - Las respuestas financieras están **solo en memoria**. No hay guardado ni recuperación: recargar, cerrar o salir las borra. El navegador pide confirmación antes (en algunos móviles este aviso no aparece).
 - Guardar el progreso exigiría almacenar datos sensibles en el dispositivo; no está aprobado y queda como decisión pendiente.
+- El resumen provisional se calcula en el navegador con las respuestas en memoria; no se guarda ni se envía.
 - No se piden nombres ni identificadores. Las demás personas del hogar aparecen como «Adulto B» o «Dependiente 1».
 - Una prueba automatizada recorre el cuestionario y comprueba que no hay cookies, almacenamiento ni peticiones a terceros.
 - El navegador puede conservar la página en memoria al navegar atrás o adelante; en un dispositivo compartido conviene cerrar la pestaña.
 
 El nombre opcional no se usa en el cuestionario. Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá que verificarlo en el alojamiento real.
+
+## Staging en Netlify
+
+- Las respuestas no se envían: la aplicación no hace peticiones con ellas y la cabecera `connect-src 'none'` impide `fetch`, XHR y balizas. No impide una navegación normal, así que no es una garantía absoluta.
+- Netlify, como alojamiento, recibe las peticiones de las páginas y puede registrar IP, navegador y ruta. Sus plazos y condiciones no se han revisado.
+- No se activa analítica. `noindex` no es control de acceso: quien tenga la URL puede entrar.
+- Quien pruebe puede usar cifras inventadas.
 
 ## Antes de desplegar
 

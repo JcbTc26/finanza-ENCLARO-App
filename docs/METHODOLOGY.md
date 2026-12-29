@@ -1,6 +1,6 @@
 # Metodología
 
-Describe las reglas de recogida de datos y de la futura evaluación. **Hay cuestionario, comprobaciones de coherencia y cálculos; no hay puntuación, clasificación de riesgo ni recomendaciones. Los resultados aún no se muestran en la interfaz.** Detalle en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md), que incluye las decisiones pendientes de aprobación.
+Describe las reglas de recogida de datos y de la futura evaluación. **Hay cuestionario, comprobaciones de coherencia, cálculos y detección de problemas; no hay puntuación, clasificación de riesgo global ni recomendaciones. El resumen provisional muestra cifras solo cuando están completas.** Detalle en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md), que incluye las decisiones pendientes de aprobación.
 
 ## Modos de evaluación
 
@@ -126,6 +126,17 @@ Dos personas. A cobra 2.000 € al mes; B, 14 pagas de 1.400 €. Gastos comunes
 | Dinero disponible                | 2.500 €    | 9.000 €    |
 
 El hogar cubre 5,81 meses de gasto imprescindible (1.550 €) y 4,29 con cuotas. Comprobado en `src/lib/questionnaire/calculations.test.ts`.
+
+### Qué se pregunta y cuándo (UX-03)
+
+La selección de preguntas no cambia ninguna fórmula. Lo que alimenta las cifras se pregunta primero; el resto se pide por un hecho declarado o queda como opcional. Pendiente de decisión:
+
+- Qué significa «poco ahorro»: solo se señala el ahorro 0.
+- Si las preguntas que hoy quedan opcionales harán falta siempre.
+
+### Detección de problemas (P03)
+
+Separa problema, señal de alerta, falta de información y contexto, con gravedad y confianza independientes. Solo confirma un problema con aritmética sobre lo declarado; los porcentajes (40 % de cuotas, 30 % de vivienda, 3 meses de colchón) son orientativos, con fuente, y no pasan de aviso. Reglas, fórmulas, fuentes y límites en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md).
 
 ### Limitaciones
 

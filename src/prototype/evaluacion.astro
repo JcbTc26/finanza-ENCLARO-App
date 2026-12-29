@@ -1,0 +1,10 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+import { AssessmentPrototype } from '../components/app/AssessmentPrototype';
+
+// Design prototype: injected by astro.config.mjs in `npm run dev` only.
+---
+
+<AppLayout title="Prototipo de recorrido — ENCLARO">
+  <AssessmentPrototype client:load />
+</AppLayout>

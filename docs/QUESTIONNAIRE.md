@@ -2,15 +2,48 @@
 
 **Estado: primera versión funcional en `/evaluacion`, pendiente de revisión metodológica.** Todas las preguntas, ramas y validaciones están en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md).
 
-## Recorrido
+## Recorrido (UX-03)
 
-1. Elegir modo.
-2. Ver los temas y empezar.
-3. Una pregunta por pantalla, con la sección («Sección n de 10») y la persona o deuda a la que se refiere.
-4. Aclaraciones, si hay datos que no cuadran. Los errores (partes que superan el total, por ejemplo) no se pueden dar por buenos.
-5. Revisión: datos que faltan, contradicciones y respuestas editables.
+1. Elegir modo, ver los temas y empezar.
+2. **Lo esencial:** ingresos, gastos, deudas, ahorro y hogar. Los importes relacionados comparten pantalla.
+3. **Resumen provisional:** solo cifras completas de P02; lo demás aparece como «Faltan datos», con acceso a la pregunta. Indica qué falta por preguntar y por qué. Se puede terminar aquí.
+4. **Detalle:** titularidad, bienes y lo que las respuestas hagan relevante. Cada pantalla dice por qué se pregunta.
+5. Revisión: contradicciones, pendientes, datos que faltan, preguntas opcionales y respuestas editables.
 
-Se puede volver atrás con el botón de la cabecera o con el del navegador. Cada modo conserva sus respuestas mientras la pestaña siga abierta.
+El progreso muestra la etapa, la sección y «tema n de N»; nunca el número de preguntas. Reglas de selección en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md#etapas-ux-03).
+
+Se puede volver atrás con el botón de la cabecera o con el del navegador. Corregir desde el resumen vuelve al resumen. Cada modo conserva sus respuestas mientras la pestaña siga abierta.
+
+### Límites del resumen provisional
+
+- No valora, no puntúa y no recomienda.
+- No muestra patrimonio: se pregunta en el detalle.
+- Con contradicciones sin aclarar, las cifras se marcan como no confirmadas.
+- El doble recuento de la tarjeta que se paga entera sigue abierto ([METHODOLOGY.md](METHODOLOGY.md)) y se advierte cuando hay tarjeta.
+
+### Seguimientos de detección (P03)
+
+Tras el detalle, «Para entenderlo mejor» pregunta por vivienda, vehículo, gastos pequeños, suscripciones, tarjeta, pagos próximos y temporada baja, solo si las respuestas esenciales abren esa línea. Cada pantalla dice por qué. Reglas en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento). El resumen y la revisión muestran los hallazgos.
+
+## Medición (29 de diciembre de 2026)
+
+La tabla mide UX-03, **antes** de los seguimientos de P03. Con ellos, un caso sencillo suma hasta tres preguntas de vivienda y uno con tensión hasta unas dieciséis.
+
+Seis escenarios inventados (`src/lib/questionnaire/scenarios.fixtures.ts`), ejecutados contra el motor anterior (commit `e553ac8`) y el nuevo. «Pantallas» equivale a pulsaciones de «Continuar»; las nuevas incluyen el resumen.
+
+| Escenario                    | Preguntas antes → después | Pantallas antes → después | Hasta el resumen (preguntas / pantallas) | Pasan a opcionales | Críticos conocidos (igual antes y después) |
+| ---------------------------- | ------------------------- | ------------------------- | ---------------------------------------- | ------------------ | ------------------------------------------ |
+| Personal sencillo            | 40 → 29                   | 40 → 23                   | 26 / 19                                  | 9                  | 12/12                                      |
+| Personal, deudas e irregular | 59 → 53                   | 59 → 42                   | 37 / 25                                  | 5                  | 22/22                                      |
+| Hogar, gastos y deudas       | 79 → 62                   | 79 → 54                   | 46 / 37                                  | 14                 | 23/23                                      |
+| Combinado, bienes            | 92 → 77                   | 92 → 68                   | 53 / 43                                  | 13                 | 30/30                                      |
+| Falta información            | 40 → 30                   | 40 → 24                   | 26 / 19                                  | 9                  | 8/12                                       |
+| Varias vulnerabilidades      | 61 → 58                   | 61 → 50                   | 34 / 25                                  | 2                  | 17/17                                      |
+
+- Las cifras de P02 son idénticas antes y después en los seis escenarios.
+- La mayor parte de la reducción de preguntas es por pasarlas a opcionales: quien las conteste todas responde casi las mismas que antes.
+- Sin preguntas repetidas. Las respuestas del guion son válidas, así que no mide errores de validación de personas reales.
+- **No hay pruebas con personas:** no se puede afirmar que mejore la finalización.
 
 ## Lo compartido (P02)
 

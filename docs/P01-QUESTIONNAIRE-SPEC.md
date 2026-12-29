@@ -12,6 +12,24 @@ La fuente de verdad es `src/lib/questionnaire/catalog.ts`. La sección «Pregunt
 - Personas anónimas: «Tú», «Adulto A/B…», «Dependiente 1…». No se piden nombres.
 - Modo combinado: cada dato se pide una vez. Tu parte = tus gastos personales + tu aportación a lo común + tu parte de cada deuda compartida + lo tuyo del dinero y del ahorro. Nunca se reparte a partes iguales.
 
+## Etapas (UX-03)
+
+El catálogo declara la etapa de cada pregunta (`detail` y `redundant`). Las ramas de abajo no cambian.
+
+| Etapa                           | Cuándo se pregunta                                       | Preguntas                                                                                                                                                                                                                                                                                     |
+| ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Esencial                        | Siempre que la rama aplique                              | Hogar y dependientes; situación laboral, ingresos, estabilidad y cambios; gastos; tipos de deuda, saldo, cuota, pagador y atrasos; otras deudas; crédito para lo básico; dinero, ahorro y no disponible                                                                                       |
+| Detalle, siempre                | Falta la información o la rama lo exige                  | Titularidad y partes; bienes; `debt_rate`, `card_payment`; `loss_months`, `drop30`, `drop30_first`; `dependant_duties`; `credit_amount`, `credit_cause`; `income_year`, `income_change_when`, `income_expected`; `earner_backup`; `organisation` (solo combinado con varias personas adultas) |
+| Detalle si hay tensión          | Déficit, crédito para lo básico, atrasos o ahorro 0      | `impulse`, `unneeded`, `avoidance`, `budget`, `hidden`, `credit_compare`; y también `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                     |
+| Detalle si el ingreso es frágil | Irregular, se espera que baje o una sola persona ingresa | `income_sources`, `one_payer`, `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                                                                          |
+| Opcional                        | No se da el motivo anterior; se ofrece en la revisión    | Las de esas dos filas, `shared_duties` y `organisation` en modo hogar                                                                                                                                                                                                                         |
+| Se omite                        | La respuesta ya es una cifra                             | `overspend`, salvo que falten datos de ingresos, gastos o cuotas                                                                                                                                                                                                                              |
+
+- Ningún motivo de las filas anteriores usa porcentajes ni umbrales: solo hechos declarados. Las preguntas de seguimiento de [Q11](#q11--para-entenderlo-mejor-p03) usan además las señales orientativas de P03.
+- Los motivos dependen únicamente de respuestas esenciales, así que contestar el detalle no añade preguntas por detrás de la actual.
+- Una aclaración se pregunta en la etapa del dato al que se refiere.
+- Comparten pantalla: gastos (tres pantallas), los tres meses de ingreso irregular, saldo y cuota de cada deuda, y el número de deudas de cada tipo. Cada dato conserva su respuesta.
+
 ## Ramas principales
 
 | Situación                                                                          | Efecto                                                                     |
@@ -23,7 +41,7 @@ La fuente de verdad es `src/lib/questionnaire/catalog.ts`. La sección «Pregunt
 | Se esperan cambios en los ingresos                                                 | Mes e importe esperado (opcionales)                                        |
 | Los gastos superan a los ingresos                                                  | Cómo se cubre: ahorros, crédito, ayuda, impagos o cifra errónea            |
 | Hay dependientes                                                                   | Responsabilidades y gasto en cuidados                                      |
-| Una sola persona con ingresos (confirmado)                                         | Cuánto aguantaría el hogar sin ellos y si hay alternativa                  |
+| Una sola persona con ingresos (confirmado)                                         | Si otra persona podría empezar a ingresar                                  |
 | Puede haber otras personas implicadas, o es vivienda, hipoteca o préstamo personal | Titular o responsable y, en deudas, quién paga                             |
 | Bien o deuda compartidos                                                           | Parte de cada persona, en porcentaje o en euros                            |
 | Cuota pagada entre varias personas                                                 | Cuánto paga cada una                                                       |
@@ -52,7 +70,6 @@ Solo saltan cuando la contradicción es segura para todos los valores posibles; 
 | `saving_*`                                                                                                               | Posible | Ahorro mensual > ingreso máximo − gastos y cuotas conocidas                        |
 | `nopayment_*`                                                                                                            | Posible | Saldo pendiente, cuota 0 y sin atrasos                                             |
 | `overpayment_*`                                                                                                          | Posible | Cuota mayor que el saldo                                                           |
-| `alone_household`                                                                                                        | Posible | «Vivo sin nadie más» con varias personas adultas                                   |
 | `credit_without_debt`                                                                                                    | Posible | Crédito habitual para lo básico y ninguna deuda                                    |
 | `food_zero`                                                                                                              | Posible | Alimentación 0 sin gastos personales aparte                                        |
 | `contribution_shared`, `contribution_income`                                                                             | Posible | Aportación mayor que los gastos comunes o que los ingresos propios                 |
@@ -97,16 +114,6 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 ### Q01 — Tu hogar
 
-#### `living`
-
-- **Pregunta:** «¿Con quién vives?»
-- **Tipo:** Selección única. Obligatoria.
-- **Opciones:** Sin nadie más; Con mi pareja; Con mi familia; En un piso compartido.
-- **Validación:** Una opción de la lista.
-- **Se muestra:** Siempre.
-- **Sin dato:** admite «Prefiero no responder». No se preguntará por lo compartido en el modo personal.
-- **Relevancia:** Determina si puede haber gastos o deudas compartidos.
-
 #### `adults`
 
 - **Pregunta:** «¿Cuántas personas adultas forman el hogar?» / «Contando contigo, ¿cuántas personas adultas forman el hogar?»
@@ -116,6 +123,16 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Se muestra:** Modos hogar y combinado.
 - **Sin dato:** admite «Prefiero no responder». Solo se preguntará por una persona y el hogar quedará incompleto.
 - **Relevancia:** Define los miembros del hogar.
+
+#### `living`
+
+- **Pregunta:** «¿Con quién vives?»
+- **Tipo:** Selección única. Obligatoria.
+- **Opciones:** Sin nadie más; Con mi pareja; Con mi familia; En un piso compartido.
+- **Validación:** Una opción de la lista.
+- **Se muestra:** Modo personal, o una sola persona adulta.
+- **Sin dato:** admite «Prefiero no responder». No se preguntará por lo compartido en el modo personal.
+- **Relevancia:** Determina si puede haber gastos o deudas compartidos.
 
 #### `dependants`
 
@@ -678,6 +695,25 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». La cuota que asume el hogar queda incompleta.
 - **Relevancia:** Carga de cada persona.
 
+#### `other_liabilities`
+
+- **Pregunta:** «¿Debes algo más, como impuestos o recibos atrasados?»
+- **Ayuda:** Lo que no hayas indicado antes. Si no debes nada más, pon 0.
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
+- **Se muestra:** Siempre.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Puede haber obligaciones sin contar.
+- **Relevancia:** Pasivo no financiero.
+
+#### `other_liabilities_own`
+
+- **Pregunta:** «De eso, ¿cuánto debes tú?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
+- **Se muestra:** Combinado con varias personas adultas y hay otras deudas.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Tu patrimonio neto queda incompleto.
+- **Relevancia:** Pasivo individual.
+
 #### `credit_essentials`
 
 - **Pregunta:** «¿Usas crédito para pagar cosas básicas, como comida o recibos?»
@@ -762,7 +798,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `reserve`
 
-- **Pregunta:** «¿Cuánto de ese dinero está reservado para emergencias?»
+- **Pregunta:** «Del dinero en cuentas y efectivo, ¿cuánto está reservado para emergencias?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
 - **Se muestra:** Siempre.
@@ -781,7 +817,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `restricted`
 
-- **Pregunta:** «De ese dinero, ¿hay una parte que no puedas usar de inmediato?»
+- **Pregunta:** «Del dinero en cuentas y efectivo, ¿hay una parte que no se pueda usar de inmediato?»
 - **Ayuda:** Por ejemplo, dinero bloqueado o con penalización.
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
@@ -908,25 +944,6 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Se muestra:** Se conoce en euros.
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». Esa parte queda sin atribuir; no se reparte.
 - **Relevancia:** Parte económica de cada persona.
-
-#### `other_liabilities`
-
-- **Pregunta:** «¿Debes algo más que no haya salido?»
-- **Ayuda:** Impuestos o recibos atrasados. Si no, pon 0.
-- **Tipo:** Importe (exacto o intervalo). Obligatoria.
-- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
-- **Se muestra:** Siempre.
-- **Sin dato:** admite «No lo sé», «Prefiero no responder». Puede haber obligaciones sin contar.
-- **Relevancia:** Pasivo no financiero.
-
-#### `other_liabilities_own`
-
-- **Pregunta:** «De eso, ¿cuánto debes tú?»
-- **Tipo:** Importe (exacto o intervalo). Obligatoria.
-- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
-- **Se muestra:** Combinado con varias personas adultas y hay otras deudas.
-- **Sin dato:** admite «No lo sé», «Prefiero no responder». Tu patrimonio neto queda incompleto.
-- **Relevancia:** Pasivo individual.
 
 ### Q07 — Hábitos
 
@@ -1061,24 +1078,176 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se valorará la concentración.
 - **Relevancia:** Concentración de ingresos.
 
-#### `earner_loss`
-
-- **Pregunta:** «Solo una persona ingresa. Si perdiera ese ingreso, ¿cuánto aguantaría el hogar?»
-- **Tipo:** Selección única. Obligatoria, **crítica**.
-- **Opciones:** Menos de un mes; Entre uno y tres meses; Entre tres y seis meses; Más de seis meses.
-- **Validación:** Una opción de la lista.
-- **Se muestra:** Hogar con dos o más personas adultas y una sola con ingresos (las demás sin ellos, confirmado).
-- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se valorará la dependencia de una persona.
-- **Relevancia:** Concentración de ingresos del hogar.
-
 #### `earner_backup`
 
 - **Pregunta:** «¿Podría otra persona del hogar empezar a ingresar pronto?»
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
-- **Se muestra:** La misma condición que la pregunta anterior.
+- **Se muestra:** Hogar con dos o más personas adultas y una sola con ingresos (las demás sin ellos, confirmado).
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se tendrá en cuenta otra fuente.
 - **Relevancia:** Capacidad de reacción.
+
+### Q11 — Para entenderlo mejor (P03)
+
+Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respuestas esenciales abren su línea de investigación ([P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md#preguntas-de-seguimiento)). Los importes desglosan cifras ya declaradas y nunca se suman a ningún total.
+
+#### `home_tenure`
+
+- **Pregunta:** «¿En qué situación está la vivienda habitual?»
+- **Tipo:** Elección única. Obligatoria.
+- **Opciones:** De alquiler; En propiedad, con hipoteca; En propiedad, sin hipoteca; Cedida o sin coste.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «vivienda» abierta.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si el pago de vivienda es alquiler o propiedad.
+- **Relevancia:** Distingue alquiler y propiedad.
+
+#### `home_annual`
+
+- **Pregunta:** «De los gastos anuales que has indicado, ¿cuánto es de la vivienda?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «vivienda» abierta. La vivienda no es cedida.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder», «No me corresponde». El coste completo de la vivienda queda incompleto.
+- **Relevancia:** Coste completo de la vivienda.
+
+#### `home_alternative`
+
+- **Pregunta:** «¿Hay una opción de vivienda más barata que sea realista?»
+- **Tipo:** Sí o no. Obligatoria.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «vivienda» abierta.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si hay margen para cambiar.
+- **Relevancia:** Contexto: no todo coste alto se puede cambiar.
+
+#### `card_advance`
+
+- **Pregunta:** «¿Sacas dinero en efectivo a crédito con esta tarjeta?»
+- **Tipo:** Sí o no. Obligatoria.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «tarjeta» abierta. La deuda es una tarjeta de crédito.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si se saca efectivo a crédito.
+- **Relevancia:** Disposiciones de efectivo a crédito.
+
+#### `vehicle_need`
+
+- **Pregunta:** «¿Para qué hace falta el vehículo?»
+- **Tipo:** Elección única. Obligatoria.
+- **Opciones:** Para trabajar, sin otra alternativa; Para cuidar o llevar a otras personas, sin alternativa; Por movilidad o discapacidad; Hay alternativas razonables.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si el vehículo es imprescindible.
+- **Relevancia:** Contexto antes de valorar su coste.
+
+#### `vehicle_loan`
+
+- **Pregunta:** «De las cuotas, ¿cuánto se paga al mes por financiar vehículos?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». El coste del vehículo queda incompleto.
+- **Relevancia:** Separa la financiación del coste de uso.
+
+#### `vehicle_running`
+
+- **Pregunta:** «¿Cuánto cuesta usarlo: combustible o electricidad, aparcamiento y peajes?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». El coste del vehículo queda incompleto.
+- **Relevancia:** Coste de uso del vehículo.
+
+#### `vehicle_fixed`
+
+- **Pregunta:** «¿Cuánto suman el seguro, los impuestos, el mantenimiento y las reparaciones?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». El coste del vehículo queda incompleto.
+- **Relevancia:** Coste fijo del vehículo.
+
+#### `small_count`
+
+- **Pregunta:** «En una semana normal, ¿cuántas compras pequeñas haces?»
+- **Tipo:** Número entero. Obligatoria.
+- **Validación:** Entero entre 0 y 100.
+- **Se muestra:** con la línea de investigación «gastos pequeños» abierta.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se revisarán las compras pequeñas.
+- **Relevancia:** Gasto pequeño que se repite.
+
+#### `small_each`
+
+- **Pregunta:** «¿Cuánto suele costar cada una?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «gastos pequeños» abierta. Hay compras pequeñas.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se puede calcular cuánto suman.
+- **Relevancia:** Importe del gasto pequeño.
+
+#### `small_value`
+
+- **Pregunta:** «¿Te merecen la pena esas compras?»
+- **Tipo:** Elección única. Obligatoria.
+- **Opciones:** Sí; Solo en parte; No.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «gastos pequeños» abierta. Hay compras pequeñas.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si hay margen ahí.
+- **Relevancia:** No todo gasto pequeño sobra.
+
+#### `subs_issues`
+
+- **Pregunta:** «¿Pasa algo de esto con las suscripciones?»
+- **Tipo:** Elección múltiple. Obligatoria.
+- **Opciones:** Hay servicios repetidos; Alguna casi no se usa; Se paga un plan superior al necesario; Nada de esto.
+- **Validación:** Al menos una; «Nada de esto» no se combina.
+- **Se muestra:** con la línea de investigación «suscripciones» abierta.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se revisarán las suscripciones.
+- **Relevancia:** Suscripciones que sobran.
+
+#### `subs_waste`
+
+- **Pregunta:** «¿Cuánto suman al mes las que sobran o lo que se paga de más?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «suscripciones» abierta. Hay suscripciones repetidas, sin uso o por encima.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se puede calcular cuánto es.
+- **Relevancia:** Importe que podría sobrar.
+
+#### `subs_cancel`
+
+- **Pregunta:** «¿Se pueden dar de baja o cambiar?»
+- **Tipo:** Elección única. Obligatoria.
+- **Opciones:** Sí, sin coste; Más adelante: hay permanencia; No.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «suscripciones» abierta. Hay suscripciones repetidas, sin uso o por encima.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se estimará ningún ahorro.
+- **Relevancia:** Solo cuenta como ahorro lo que se puede cambiar.
+
+#### `upcoming`
+
+- **Pregunta:** «En los próximos tres meses, ¿cuánto suman los pagos grandes que no son mensuales?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «colchón» abierta.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se sabrá si hay pagos grandes a la vista.
+- **Relevancia:** Obligaciones próximas.
+
+#### `season_low`
+
+- **Pregunta:** «¿Hay épocas del año en las que ingresas bastante menos?»
+- **Tipo:** Sí o no. Obligatoria.
+- **Validación:** Una de las opciones.
+- **Se muestra:** con la línea de investigación «temporada» abierta. Con ingresos irregulares, temporales o por cuenta propia.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se tendrá en cuenta la temporada baja.
+- **Relevancia:** Estacionalidad que tres meses no recogen.
+
+#### `season_income`
+
+- **Pregunta:** «En esos meses, ¿cuánto ingresas al mes?»
+- **Tipo:** Importe (exacto o intervalo). Obligatoria.
+- **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
+- **Se muestra:** con la línea de investigación «temporada» abierta. Hay temporada baja.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se podrá comparar la temporada baja con los gastos.
+- **Relevancia:** Ingreso en temporada baja.
 
 ### Q09 — Aclaraciones
 

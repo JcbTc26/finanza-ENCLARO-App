@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, Ref } from 'react';
+import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   id: string;
@@ -6,6 +6,10 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
   hint: string;
   error: string;
   inputRef?: Ref<HTMLInputElement>;
+  /** Unit shown inside the field. The label already says it aloud. */
+  suffix?: string | undefined;
+  /** A control that shares the row with the input, such as its frequency. */
+  after?: ReactNode;
 }
 
 export function FormField({
@@ -14,18 +18,30 @@ export function FormField({
   hint,
   error,
   inputRef,
+  suffix,
+  after,
   ...input
 }: Props) {
   return (
     <div className="app-field">
       <label htmlFor={id}>{label}</label>
-      <input
-        {...input}
-        id={id}
-        ref={inputRef}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
-      />
+      <div className="app-field__control">
+        <span className="app-field__box">
+          <input
+            {...input}
+            id={id}
+            ref={inputRef}
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? `${id}-hint ${id}-error` : `${id}-hint`}
+          />
+          {suffix && (
+            <span className="app-field__suffix" aria-hidden="true">
+              {suffix}
+            </span>
+          )}
+        </span>
+        {after}
+      </div>
       <p className="app-field__hint" id={`${id}-hint`}>
         {hint}
       </p>

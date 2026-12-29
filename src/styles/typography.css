@@ -1,8 +1,13 @@
-/* Manrope is self-hosted from @fontsource (OFL); no third-party font requests. */
-@import '@fontsource/manrope/400.css';
-@import '@fontsource/manrope/500.css';
-@import '@fontsource/manrope/600.css';
-@import '@fontsource/manrope/700.css';
+/* Manrope is self-hosted from @fontsource (OFL); no third-party font requests.
+   Only the Latin subsets: Vite inlined the small unused ones into the CSS. */
+@import '@fontsource/manrope/latin-ext-400.css';
+@import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-ext-500.css';
+@import '@fontsource/manrope/latin-500.css';
+@import '@fontsource/manrope/latin-ext-600.css';
+@import '@fontsource/manrope/latin-600.css';
+@import '@fontsource/manrope/latin-ext-700.css';
+@import '@fontsource/manrope/latin-700.css';
 
 :root {
   --font-sans: Manrope, system-ui, Arial, sans-serif;

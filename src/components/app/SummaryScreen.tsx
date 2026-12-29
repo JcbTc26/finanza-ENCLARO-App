@@ -1,4 +1,5 @@
 import type { Ref } from 'react';
+import { detect } from '../../lib/detection/detect';
 import {
   completeness,
   describeAnswer,
@@ -10,12 +11,14 @@ import {
   type Step,
 } from '../../lib/questionnaire/types';
 import { BottomActionArea } from './BottomActionArea';
-import { ProgressIndicator } from './ProgressIndicator';
+import { Findings } from './Findings';
+import { Unresolved } from './Unresolved';
 
 interface Props {
   questionnaire: Questionnaire;
   heading: Ref<HTMLHeadingElement>;
   onOpen: (stepId: string) => void;
+  onOverview: () => void;
 }
 
 const about = (step: Step) =>
@@ -23,11 +26,14 @@ const about = (step: Step) =>
     ? `${step.instance.label}: ${step.text}`
     : step.text;
 
-export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
-  const { steps, active, unresolved } = questionnaire;
+export function SummaryScreen(props: Props) {
+  const { questionnaire, heading, onOpen, onOverview } = props;
+  const { steps, active } = questionnaire;
   const { gaps, counts } = completeness(questionnaire);
-  const pending = steps.filter((s) => s.question.required && !active[s.id]);
-  const exists = (id: string) => steps.some((s) => s.id === id);
+  const pending = steps.filter(
+    (s) => s.tier !== 'extra' && s.question.required && !active[s.id],
+  );
+  const extra = steps.filter((s) => s.tier === 'extra' && !active[s.id]);
 
   const button = (id: string, label: string, context: string) => (
     <button
@@ -43,11 +49,6 @@ export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
   return (
     <>
       <main className="app-main">
-        <ProgressIndicator
-          current={10}
-          total={10}
-          label={`Sección 10 de 10 · ${sections.Q10}`}
-        />
         <h1 ref={heading} tabIndex={-1}>
           {pending.length ? 'Faltan respuestas' : 'Cuestionario completado'}
         </h1>
@@ -61,35 +62,21 @@ export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
           {counts.not_applicable}.
         </p>
 
-        {unresolved.length > 0 && (
-          <section>
-            <h2>Datos que no cuadran</h2>
-            <p className="app-muted">
-              Mientras no se aclaren, no se consideran fiables.
-            </p>
-            <ul className="app-list">
-              {unresolved.map((found) => {
-                const clarify = exists(`clarify_${found.id}`)
-                  ? `clarify_${found.id}`
-                  : 'deficit_cover';
-                return (
-                  <li key={found.id}>
-                    <p>{found.message}</p>
-                    {exists(found.fix) &&
-                      button(found.fix, 'Corregir cifras', found.message)}
-                    {exists(clarify) &&
-                      button(clarify, 'Aclarar', found.message)}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        )}
+        <button type="button" className="app-link" onClick={onOverview}>
+          Ver resumen provisional
+        </button>
+        <Unresolved questionnaire={questionnaire} onOpen={onOpen} />
+
+        <Findings
+          findings={detect(questionnaire)}
+          title="Lo que hemos detectado"
+          showWhose={questionnaire.facts.mode === 'combined'}
+        />
 
         {pending.length > 0 && (
           <section>
             <h2>Preguntas pendientes</h2>
-            <ul className="app-list">
+            <ul className="app-list app-plain">
               {pending.map((step) => (
                 <li key={step.id}>
                   <p>{about(step)}</p>
@@ -105,7 +92,7 @@ export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
           {gaps.length === 0 ? (
             <p>No falta ningún dato importante.</p>
           ) : (
-            <ul className="app-list">
+            <ul className="app-list app-plain">
               {gaps.map((gap) => (
                 <li key={gap.stepId}>
                   <p>{gap.text}</p>
@@ -122,6 +109,16 @@ export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
           )}
         </section>
 
+        {extra.length > 0 && (
+          <section>
+            <h2>Preguntas opcionales</h2>
+            <p className="app-muted">
+              No cambian las cifras. Añaden contexto sobre hábitos y apoyos.
+            </p>
+            {button(extra[0]!.id, 'Responder', 'preguntas opcionales')}
+          </section>
+        )}
+
         <section>
           <h2>Tus respuestas</h2>
           {(Object.keys(sections) as SectionId[]).map((id) => {
@@ -132,7 +129,7 @@ export function SummaryScreen({ questionnaire, heading, onOpen }: Props) {
                 <summary>
                   {sections[id]} ({list.length})
                 </summary>
-                <ul className="app-list">
+                <ul className="app-list app-plain">
                   {list.map((step) => (
                     <li key={step.id}>
                       <p className="app-muted">{about(step)}</p>

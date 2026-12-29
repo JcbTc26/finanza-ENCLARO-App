@@ -141,16 +141,6 @@ export function findContradictions(facts: Facts): Contradiction[] {
     }
   }
 
-  if (facts.known('living') === 'alone' && facts.adults.length > 1) {
-    flag(
-      'alone_household',
-      'data',
-      'Indicas que vives sin nadie más, pero el hogar tiene varias personas adultas.',
-      'adults',
-      facts.adults.length,
-    );
-  }
-
   const credit = facts.known('credit_essentials');
   const types = facts.known('debt_types');
   if (

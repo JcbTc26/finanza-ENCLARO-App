@@ -1,40 +1,43 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FeatureCard from '../components/FeatureCard.astro';
 import Button from '../components/Button.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import DiagnosisPreview from '../components/DiagnosisPreview.astro';
+
+const steps = [
+  {
+    title: 'Elige qué quieres mirar',
+    text: 'Tus finanzas, las de tu hogar o las dos a la vez.',
+  },
+  {
+    title: 'Contesta lo esencial',
+    text: 'Verás un resumen provisional con tus cifras y lo que llama la atención.',
+  },
+  {
+    title: 'Completa el detalle, si quieres',
+    text: 'Solo te preguntamos lo que tiene sentido según tus respuestas.',
+  },
+];
 ---
 
 <BaseLayout>
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__content">
-        <p class="eyebrow">
-          <span class="eyebrow__dot"></span> TU ESPACIO PARA ENTENDER TUS
-          FINANZAS
-        </p>
         <h1 id="hero-title">
           Tus finanzas,
           <br />
           <em>sin filtros.</em>
         </h1>
         <p class="hero__lead">
-          Estamos preparando una forma de conocer tu realidad económica,
-          detectar riesgos y descubrir qué puedes mejorar. Sin registros ni
-          juicios.
+          Responde unas preguntas y mira con tus propias cifras cuánto entra,
+          cuánto sale y dónde puede haber un problema.
         </p>
         <div class="hero__actions">
-          <Button href="#como-funciona" class="hero__cta">
-            Descubrir cómo funciona
+          <Button href="/evaluacion" class="hero__cta">
+            Empezar evaluación
           </Button>
-          <span class="hero__free">Gratis y sin registro</span>
-          <span class="hero__bank">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4m-4 4v2"></path>
-            </svg>
-            Sin conectar tu banco
-          </span>
+          <p>Gratis, sin registro y sin conectar tu banco.</p>
         </div>
       </div>
       <div class="hero__visual">
@@ -43,63 +46,21 @@ import DiagnosisPreview from '../components/DiagnosisPreview.astro';
     </div>
   </section>
 
-  <section class="benefits" id="como-funciona" aria-labelledby="benefits-title">
-    <div class="container">
-      <div class="section-heading">
-        <p class="eyebrow">UNA FORMA DIFERENTE DE ENTENDER TUS FINANZAS</p>
-        <h2 id="benefits-title">
-          Más claridad. <span>Menos autoengaño.</span>
-        </h2>
-        <p>
-          Así queremos que funcione EnClaro: ver tu situación con objetividad,
-          identificar riesgos y enfocarte en lo que puedes mejorar. La
-          evaluación está en preparación y aún no está disponible.
-        </p>
-      </div>
-      <div class="benefits__grid">
-        <FeatureCard
-          icon="target"
-          title="Diagnóstico realista"
-          description="Ofrecerá una visión clara de tu situación actual."
-        />
-        <FeatureCard
-          icon="bars"
-          title="Detecta riesgos"
-          description="Señalará desequilibrios para verlos a tiempo."
-        />
-        <FeatureCard
-          icon="sprout"
-          title="Prioriza mejoras"
-          description="Te ayudará a enfocarte en lo que más impacto tenga."
-        />
-      </div>
-    </div>
-  </section>
-
-  <section class="start-section" aria-labelledby="start-title">
-    <div class="container start-section__grid">
-      <div class="start-section__copy">
-        <p class="eyebrow">EL PRIMER PASO</p>
-        <h2 id="start-title">
-          Tu punto de partida, <em>más claro.</em>
-        </h2>
-        <p>
-          Estamos preparando un recorrido sencillo para explorar tu situación
-          financiera personal o del hogar.
-        </p>
-        <div class="start-section__line">
-          <span aria-hidden="true">↗</span> Sin tecnicismos ni letra pequeña.
-        </div>
-      </div>
-      <div class="start-card start-card--info" id="empezar">
-        <p class="start-card__eyebrow">EN PREPARACIÓN</p>
-        <h2>La evaluación aún no está disponible.</h2>
-        <p class="start-card__intro">
-          Mientras tanto, puedes ver cómo funcionará. No tienes que escribir
-          ningún dato.
-        </p>
-        <Button href="#como-funciona">Descubrir cómo funciona</Button>
-      </div>
+  <section class="how" id="como-funciona" aria-labelledby="how-title">
+    <div class="container how__inner">
+      <h2 id="how-title">Cómo funciona</h2>
+      <ol class="how__steps">
+        {steps.map((step) => (
+          <li>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="how__note">
+        Puedes contestar «No lo sé» o «Prefiero no responder». ENCLARO no pone
+        nota a tus finanzas ni recomienda productos o inversiones.
+      </p>
     </div>
   </section>
 
@@ -119,23 +80,20 @@ import DiagnosisPreview from '../components/DiagnosisPreview.astro';
             rx="3"
             stroke="currentColor"
             stroke-width="2"
-          />
+          ></rect>
           <path
             d="M11 14V9a5 5 0 0 1 10 0v5"
             stroke="currentColor"
             stroke-width="2"
             stroke-linecap="round"
-          />
+          ></path>
         </svg>
       </div>
       <div>
-        <p class="eyebrow">TRANQUILIDAD DESDE EL PRINCIPIO</p>
         <h2 id="privacy-title">Tu información es tuya.</h2>
         <p>
-          Esta página no te pide nombre, correo ni datos financieros, y no hay
-          registro obligatorio ni conexión con tu banco. Cuando exista la
-          evaluación, el nombre será opcional y la intención es pedir solo los
-          datos necesarios.
+          No pedimos nombre, correo ni teléfono. Tus respuestas no se guardan:
+          si cierras o recargas la página, se borran.
         </p>
       </div>
     </div>
@@ -143,15 +101,12 @@ import DiagnosisPreview from '../components/DiagnosisPreview.astro';
 
   <section class="closing-section" aria-labelledby="closing-title">
     <div class="container closing-section__inner">
-      <div>
-        <span class="closing-section__mark">
-          <BrandIcon size={56} />
-        </span>
-        <p class="eyebrow">ENCLARO</p>
-        <h2 id="closing-title">El primer paso hacia una mirada más clara.</h2>
-      </div>
-      <Button href="#como-funciona" variant="light">
-        Descubrir cómo funciona
+      <span class="closing-section__mark">
+        <BrandIcon size={48} />
+      </span>
+      <h2 id="closing-title">Empieza por saber dónde estás.</h2>
+      <Button href="/evaluacion" variant="light">
+        Empezar evaluación
       </Button>
     </div>
   </section>

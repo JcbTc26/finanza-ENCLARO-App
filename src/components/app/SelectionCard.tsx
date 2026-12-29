@@ -5,15 +5,17 @@ interface Props {
   description?: string | undefined;
   type?: 'radio' | 'checkbox';
   detail?: string;
+  /** A way out, such as «No lo sé», rather than an answer. */
+  quiet?: boolean;
   checked: boolean;
   onSelect: (value: string) => void;
 }
 
 export function SelectionCard(props: Props) {
   const { name, value, title, description, detail, checked, onSelect } = props;
-  const { type = 'radio' } = props;
+  const { type = 'radio', quiet = false } = props;
   return (
-    <label className="app-choice">
+    <label className={quiet ? 'app-choice app-choice--quiet' : 'app-choice'}>
       <input
         type={type}
         name={name}
