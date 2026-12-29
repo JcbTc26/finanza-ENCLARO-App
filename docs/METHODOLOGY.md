@@ -138,6 +138,10 @@ La selección de preguntas no cambia ninguna fórmula. Lo que alimenta las cifra
 
 Separa problema, señal de alerta, falta de información y contexto, con gravedad y confianza independientes. Solo confirma un problema con aritmética sobre lo declarado; los porcentajes (40 % de cuotas, 30 % de vivienda, 3 meses de colchón) son orientativos, con fuente, y no pasan de aviso. Reglas, fórmulas, fuentes y límites en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md).
 
+### Diagnóstico (P04, aprobado y sin implementar)
+
+Agrupa los hallazgos de P03 y los cálculos de P02 en diez dimensiones, causas y prioridades. Aprobado con condiciones: estados sin nota ni promedio; lo desconocido no es cero ni salud; severidad, confianza, urgencia e impacto separados; nada contado dos veces; nada sensible en vistas compartidas; sin clasificar deuda cara; sin puntuación ni consejo legal, fiscal o de inversión. Metodología en [P04-DIAGNOSTIC-METHODOLOGY.md](P04-DIAGNOSTIC-METHODOLOGY.md) y contrato en [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md).
+
 ### Limitaciones
 
 - Concentración por persona, no por fuente: no se piden importes por fuente.

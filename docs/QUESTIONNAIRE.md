@@ -5,12 +5,12 @@
 ## Recorrido (UX-03)
 
 1. Elegir modo, ver los temas y empezar.
-2. **Lo esencial:** ingresos, gastos, deudas, ahorro y hogar. Los importes relacionados comparten pantalla.
+2. **Lo esencial:** ingresos, gastos, deudas, ahorro y hogar. Comparten pantalla dos o tres preguntas relacionadas ([grupos](../src/lib/questionnaire/layout.ts)); las que dependen de una respuesta aparecen ahí mismo.
 3. **Resumen provisional:** solo cifras completas de P02; lo demás aparece como «Faltan datos», con acceso a la pregunta. Indica qué falta por preguntar y por qué. Se puede terminar aquí.
 4. **Detalle:** titularidad, bienes y lo que las respuestas hagan relevante. Cada pantalla dice por qué se pregunta.
 5. Revisión: contradicciones, pendientes, datos que faltan, preguntas opcionales y respuestas editables.
 
-El progreso muestra la etapa, la sección y «tema n de N»; nunca el número de preguntas. Reglas de selección en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md#etapas-ux-03).
+El progreso muestra la etapa, la sección y «tema n de N»; nunca el número de preguntas. Al empezar el ahorro se adelanta lo que queda al mes, solo si está completo y sin contradicciones. Reglas de selección en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md#etapas-ux-03).
 
 Se puede volver atrás con el botón de la cabecera o con el del navegador. Corregir desde el resumen vuelve al resumen. Cada modo conserva sus respuestas mientras la pestaña siga abierta.
 

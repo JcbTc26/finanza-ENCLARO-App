@@ -28,7 +28,7 @@ El catálogo declara la etapa de cada pregunta (`detail` y `redundant`). Las ram
 - Ningún motivo de las filas anteriores usa porcentajes ni umbrales: solo hechos declarados. Las preguntas de seguimiento de [Q11](#q11--para-entenderlo-mejor-p03) usan además las señales orientativas de P03.
 - Los motivos dependen únicamente de respuestas esenciales, así que contestar el detalle no añade preguntas por detrás de la actual.
 - Una aclaración se pregunta en la etapa del dato al que se refiere.
-- Comparten pantalla: gastos (tres pantallas), los tres meses de ingreso irregular, saldo y cuota de cada deuda, y el número de deudas de cada tipo. Cada dato conserva su respuesta.
+- Comparten pantalla las preguntas vecinas del mismo tema, persona y etapa (grupos en `src/lib/questionnaire/layout.ts`), sin cambiar su orden. Las que dependen de una respuesta aparecen en la misma pantalla, y ninguna pregunta visible desaparece al responder. Cada dato conserva su respuesta.
 
 ## Ramas principales
 
@@ -116,7 +116,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `adults`
 
-- **Pregunta:** «¿Cuántas personas adultas forman el hogar?» / «Contando contigo, ¿cuántas personas adultas forman el hogar?»
+- **Pregunta:** «¿Cuántas personas adultas hay en casa?» / «Contando contigo, ¿cuántas personas adultas sois en casa?»
 - **Ayuda:** No hacen falta nombres.
 - **Tipo:** Número entero. Obligatoria, **crítica**.
 - **Validación:** Entero entre 1 y 8.
@@ -136,7 +136,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `dependants`
 
-- **Pregunta:** «¿Cuántas personas dependen económicamente de ti?» / «¿Cuántas personas dependen económicamente del hogar?»
+- **Pregunta:** «¿Cuántas personas dependen de tu dinero?» / «¿Cuántas personas dependen del dinero de casa?»
 - **Ayuda:** Hijas, hijos o personas mayores a cargo. Pon 0 si no hay ninguna.
 - **Tipo:** Número entero. Obligatoria, **crítica**.
 - **Validación:** Entero entre 0 y 12.
@@ -146,7 +146,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `dependant_duties`
 
-- **Pregunta:** «¿Qué responsabilidades económicas hay con esas personas?»
+- **Pregunta:** «¿Qué gastos hay por esas personas?»
 - **Tipo:** Selección múltiple. Obligatoria.
 - **Opciones:** Cuidado infantil; Estudios; Atención a mayores o personas con discapacidad; Pensión o manutención que se paga; Ninguna de estas (excluyente).
 - **Validación:** Al menos una opción; las excluyentes no se combinan.
@@ -166,7 +166,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `shared_duties`
 
-- **Pregunta:** «¿Hay gastos o deudas de los que respondáis conjuntamente?»
+- **Pregunta:** «¿Hay gastos o deudas a nombre de varias personas?»
 - **Ayuda:** Por ejemplo, un alquiler o un préstamo a nombre de varias personas.
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
@@ -200,7 +200,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 - **Pregunta:** «¿De dónde vienen tus ingresos?» / «¿De dónde vienen los ingresos de Tú?»
 - **Tipo:** Selección múltiple. Obligatoria, por cada persona adulta.
-- **Opciones:** Nómina; Actividad propia; Pensión; Prestaciones o ayudas; Alquileres; Otra fuente.
+- **Opciones:** Nómina; Negocio o actividad propia; Pensión; Prestaciones o ayudas; Alquileres; Otra fuente.
 - **Validación:** Al menos una opción; las excluyentes no se combinan.
 - **Se muestra:** La persona tiene ingresos.
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se podrá valorar la dependencia de una sola fuente.
@@ -269,7 +269,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `income_extra`
 
-- **Pregunta:** «¿Tienes otros ingresos que no hayas contado?» / «¿Tiene Tú otros ingresos sin contar?»
+- **Pregunta:** «¿Tienes algún otro ingreso?» / «¿Tiene Tú algún otro ingreso?»
 - **Ayuda:** Opcional. Pagas extra no incluidas, alquileres o ayudas.
 - **Tipo:** Importe (exacto o intervalo). Opcional, por cada persona adulta.
 - **Periodicidad:** al mes, a la semana, cada dos semanas, al trimestre, cada seis meses, al año.
@@ -300,7 +300,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `income_change_when`
 
-- **Pregunta:** «¿A partir de qué mes?»
+- **Pregunta:** «¿Desde qué mes?»
 - **Ayuda:** Opcional.
 - **Tipo:** Mes (AAAA-MM). Opcional, por cada persona adulta.
 - **Validación:** Formato AAAA-MM.
@@ -321,7 +321,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `dependant_income`
 
-- **Pregunta:** «¿Aporta Dependiente 1 algún ingreso al hogar?»
+- **Pregunta:** «¿Aporta Dependiente 1 algún dinero en casa?»
 - **Ayuda:** Opcional. Por ejemplo, una pensión.
 - **Tipo:** Importe (exacto o intervalo). Opcional, por cada dependiente.
 - **Periodicidad:** al mes.
@@ -455,7 +455,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `exp_essential`
 
-- **Pregunta:** «¿Cuáles de estos gastos consideras imprescindibles?»
+- **Pregunta:** «¿Cuáles de estos gastos son imprescindibles?»
 - **Ayuda:** Lo decides tú. Sin marcarlos no se separan.
 - **Tipo:** Selección múltiple. Opcional.
 - **Opciones:** Vivienda; Suministros; Alimentación; Transporte; Salud; Educación; Suscripciones; Ocio; Otros gastos que no hayan salido; Ninguno (excluyente).
@@ -504,7 +504,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Pregunta:** «¿Qué deudas tienes?» / «¿Qué deudas hay en el hogar?»
 - **Ayuda:** Incluye lo que debas a familiares y las compras a plazos.
 - **Tipo:** Selección múltiple. Obligatoria, **crítica**.
-- **Opciones:** Hipoteca; Préstamo personal; Tarjeta de crédito; Compra aplazada; Préstamo de familiares o conocidos; Otra deuda; Ninguna (excluyente).
+- **Opciones:** Hipoteca; Préstamo personal; Tarjeta de crédito; Compra a plazos; Préstamo de familiares o conocidos; Otra deuda; Ninguna (excluyente).
 - **Validación:** Al menos una opción; las excluyentes no se combinan.
 - **Se muestra:** Siempre.
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». Las deudas quedan sin conocer; no se supone que no haya.
@@ -539,10 +539,10 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `debt_count_deferred`
 
-- **Pregunta:** «¿Cuántas deudas de este tipo hay: compra aplazada?»
+- **Pregunta:** «¿Cuántas deudas de este tipo hay: compra a plazos?»
 - **Tipo:** Número entero. Obligatoria.
 - **Validación:** Entero entre 1 y 6.
-- **Se muestra:** Se ha marcado «Compra aplazada».
+- **Se muestra:** Se ha marcado «Compra a plazos».
 - **Sin dato:** admite «Prefiero no responder». Se preguntará por una sola.
 - **Relevancia:** Distingue deudas individuales y compartidas.
 
@@ -726,7 +726,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `credit_amount`
 
-- **Pregunta:** «¿Qué cantidad sueles cubrir así en un mes en que lo usas?»
+- **Pregunta:** «El mes que pasa, ¿cuánto pagas así?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Periodicidad:** al mes.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
@@ -744,11 +744,11 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se conocerá la causa.
 - **Relevancia:** Origen del descuadre.
 
-### Q05 — Ahorro y liquidez
+### Q05 — Ahorro
 
 #### `cash`
 
-- **Pregunta:** «¿Cuánto dinero tienes en cuentas y efectivo?» / «Sumando a todo el hogar, ¿cuánto dinero hay en cuentas y efectivo?»
+- **Pregunta:** «¿Cuánto dinero tienes en cuentas y efectivo?» / «Entre todos, ¿cuánto dinero hay en cuentas y efectivo?»
 - **Ayuda:** Sin contar depósitos a plazo ni inversiones.
 - **Tipo:** Importe (exacto o intervalo). Obligatoria, **crítica**.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
@@ -798,7 +798,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `reserve`
 
-- **Pregunta:** «Del dinero en cuentas y efectivo, ¿cuánto está reservado para emergencias?»
+- **Pregunta:** «De ese dinero, ¿cuánto está guardado para emergencias?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
 - **Se muestra:** Siempre.
@@ -807,7 +807,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `unexpected_cover`
 
-- **Pregunta:** «¿Qué imprevisto podrías pagar hoy sin pedir prestado?»
+- **Pregunta:** «Ante un imprevisto hoy, ¿hasta cuánto podrías pagar sin pedir prestado?»
 - **Ayuda:** La cantidad máxima. Si ninguno, pon 0.
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido. En «otro número al año», de 1 a 366 pagas.
@@ -817,7 +817,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `restricted`
 
-- **Pregunta:** «Del dinero en cuentas y efectivo, ¿hay una parte que no se pueda usar de inmediato?»
+- **Pregunta:** «¿Hay parte de ese dinero que no se pueda usar ya?»
 - **Ayuda:** Por ejemplo, dinero bloqueado o con penalización.
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
@@ -843,7 +843,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se conocerá tu dinero disponible.
 - **Relevancia:** Liquidez individual.
 
-### Q06 — Patrimonio
+### Q06 — Bienes
 
 #### `asset_types`
 
@@ -979,7 +979,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `avoidance`
 
-- **Pregunta:** «¿Aplazas mirar tus cuentas o cartas del banco?»
+- **Pregunta:** «¿Dejas para luego mirar tus cuentas o las cartas del banco?»
 - **Tipo:** Selección única. Obligatoria.
 - **Opciones:** Nunca; A veces; A menudo; Casi siempre.
 - **Validación:** Una opción de la lista.
@@ -1010,7 +1010,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `credit_compare`
 
-- **Pregunta:** «Antes de pedir crédito, ¿comparas su coste total?»
+- **Pregunta:** «Antes de pedir crédito, ¿comparas lo que cuesta en total?»
 - **Tipo:** Selección única. Obligatoria.
 - **Opciones:** Siempre; A veces; No.
 - **Validación:** Una opción de la lista.
@@ -1018,11 +1018,11 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 - **Sin dato:** admite «No lo sé», «Prefiero no responder», «No me corresponde». No se valorará este hábito.
 - **Relevancia:** Forma de decidir sobre el crédito.
 
-### Q08 — Capacidad de resistencia
+### Q08 — Imprevistos
 
 #### `loss_months`
 
-- **Pregunta:** «Si dejaras de ingresar, ¿cuánto tiempo podrías cubrir tus gastos?» / «Si el hogar dejara de ingresar, ¿cuánto tiempo podría cubrir sus gastos?»
+- **Pregunta:** «Si dejaras de cobrar, ¿cuánto tiempo podrías pagar tus gastos?» / «Si en casa dejara de entrar dinero, ¿cuánto aguantaríais?»
 - **Tipo:** Selección única. Obligatoria, **crítica**.
 - **Opciones:** Menos de un mes; Entre uno y tres meses; Entre tres y seis meses; Más de seis meses.
 - **Validación:** Una opción de la lista.
@@ -1052,7 +1052,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `support`
 
-- **Pregunta:** «En una emergencia, ¿hay alguien que pueda ayudarte económicamente?»
+- **Pregunta:** «En una emergencia, ¿alguien podría ayudarte con dinero?»
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
 - **Se muestra:** Siempre.
@@ -1071,7 +1071,7 @@ Además de estas, cada contradicción genera una pregunta `clarify_<identificado
 
 #### `one_payer`
 
-- **Pregunta:** «¿Todo ese ingreso depende de un solo pagador o cliente?»
+- **Pregunta:** «¿Todo ese dinero viene de una sola empresa, cliente o pagador?»
 - **Tipo:** Sí / No. Obligatoria.
 - **Validación:** Sí o No.
 - **Se muestra:** Modo personal con ingresos de una sola fuente.
@@ -1140,7 +1140,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 
 #### `vehicle_loan`
 
-- **Pregunta:** «De las cuotas, ¿cuánto se paga al mes por financiar vehículos?»
+- **Pregunta:** «De las cuotas, ¿cuánto al mes es por vehículos?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
 - **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
@@ -1149,7 +1149,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 
 #### `vehicle_running`
 
-- **Pregunta:** «¿Cuánto cuesta usarlo: combustible o electricidad, aparcamiento y peajes?»
+- **Pregunta:** «¿Cuánto cuesta usar el vehículo?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
 - **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
@@ -1158,7 +1158,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 
 #### `vehicle_fixed`
 
-- **Pregunta:** «¿Cuánto suman el seguro, los impuestos, el mantenimiento y las reparaciones?»
+- **Pregunta:** «¿Cuánto suman el seguro, los impuestos y el taller?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
 - **Se muestra:** con la línea de investigación «vehículo» abierta. Hay algún vehículo.
@@ -1224,7 +1224,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 
 #### `upcoming`
 
-- **Pregunta:** «En los próximos tres meses, ¿cuánto suman los pagos grandes que no son mensuales?»
+- **Pregunta:** «En los próximos tres meses, ¿cuánto suman los pagos grandes?»
 - **Tipo:** Importe (exacto o intervalo). Obligatoria.
 - **Validación:** Cifra no negativa con hasta dos decimales, máximo 1.000.000.000 €; en intervalo, máximo ≥ mínimo. 0 es válido.
 - **Se muestra:** con la línea de investigación «colchón» abierta.
@@ -1253,7 +1253,7 @@ Preguntas de seguimiento del motor de detección. Solo aparecen cuando las respu
 
 #### `deficit_cover`
 
-- **Pregunta:** «Los gastos y cuotas que has indicado superan a los ingresos. ¿Cómo se cubre la diferencia?»
+- **Pregunta:** «Los gastos y cuotas superan a los ingresos. ¿Cómo se cubre la diferencia?»
 - **Ayuda:** No es un juicio: sirve para entender la situación.
 - **Tipo:** Selección múltiple. Obligatoria.
 - **Opciones:** Con ahorros; Con crédito; Con ayuda de otras personas; Quedan pagos pendientes; No se cubre: alguna cifra está mal (excluyente).

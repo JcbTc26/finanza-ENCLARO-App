@@ -11,24 +11,29 @@
 
 ## Cuestionario (P01)
 
-| Pieza                                                    | Responsabilidad                                            |
-| -------------------------------------------------------- | ---------------------------------------------------------- |
-| `lib/assessment.ts`                                      | Modos, estados de respuesta y recuento                     |
-| `lib/questionnaire/catalog.ts`                           | Preguntas, textos, condiciones y validación declarada      |
-| `lib/questionnaire/engine.ts`                            | Pasos aplicables, validación, siguiente paso y completitud |
-| `lib/questionnaire/totals.ts`                            | Sumas compartidas por cálculos y comprobaciones            |
-| `lib/questionnaire/attribution.ts`                       | Reparto por porcentaje o importe                           |
-| `lib/questionnaire/calculations.ts`                      | Resultados por perspectiva (P02)                           |
-| `lib/questionnaire/analysis.ts`                          | Contradicciones                                            |
-| `lib/questionnaire/money.ts`                             | Lectura de importes, normalización mensual y formato       |
-| `components/app/ModeSelection.tsx`                       | Estado en memoria y navegación                             |
-| `components/app/QuestionScreen.tsx`, `SummaryScreen.tsx` | Una pregunta por pantalla y revisión                       |
+| Pieza                                                                       | Responsabilidad                                            |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `lib/assessment.ts`                                                         | Modos, estados de respuesta y recuento                     |
+| `lib/questionnaire/catalog.ts`                                              | Preguntas, textos, condiciones y validación declarada      |
+| `lib/questionnaire/engine.ts`                                               | Pasos aplicables, validación, siguiente paso y completitud |
+| `lib/questionnaire/totals.ts`                                               | Sumas compartidas por cálculos y comprobaciones            |
+| `lib/questionnaire/attribution.ts`                                          | Reparto por porcentaje o importe                           |
+| `lib/questionnaire/calculations.ts`                                         | Resultados por perspectiva (P02)                           |
+| `lib/questionnaire/analysis.ts`                                             | Contradicciones                                            |
+| `lib/questionnaire/money.ts`                                                | Lectura de importes, normalización mensual y formato       |
+| `components/app/ModeSelection.tsx`                                          | Estado en memoria y navegación                             |
+| `components/app/QuestionScreen.tsx`, `GroupScreen.tsx`, `SummaryScreen.tsx` | Pregunta suelta, preguntas relacionadas y revisión         |
+| `lib/questionnaire/layout.ts`                                               | Qué preguntas comparten pantalla (solo presentación)       |
 
 El dominio no importa React. La interfaz no decide qué se pregunta: pinta los pasos que devuelve el motor. Sin dependencias nuevas.
 
 ## Detección (P03)
 
 `lib/detection` es un dominio aparte y puro: `detect(questionnaire)` lee respuestas y resultados de P02 y devuelve hallazgos. El cuestionario solo depende de `detection/triggers.ts` para decidir los seguimientos; las reglas no influyen en las preguntas. La interfaz pinta los hallazgos en `components/app/Findings.tsx`. Detalle en [P03-FINANCIAL-DETECTION.md](P03-FINANCIAL-DETECTION.md). Sin dependencias nuevas.
+
+## Diagnóstico (P04, solo diseñado)
+
+No existe código. La propuesta es una capa pura sobre la salida de `detect()` y de P02, sin cambiar ninguno de los dos, sin almacenamiento ni red: `calculate` → `detect` → diagnóstico → interfaz. Contrato y límites en [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md).
 
 ## Flujo de datos
 

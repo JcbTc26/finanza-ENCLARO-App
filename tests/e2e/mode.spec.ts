@@ -117,7 +117,7 @@ for (const width of [320, 375, 390, 430]) {
       expect(box!.height).toBeGreaterThanOrEqual(44);
     }
     // The whole card is the target, not just the radio
-    await page.getByText('Miembros, ingresos, gastos').click();
+    await page.getByText('El dinero de toda la casa').click();
     await expect(radio(page, 'Las finanzas de mi familia')).toBeChecked();
   });
 }

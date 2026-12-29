@@ -14,9 +14,8 @@ import {
   countable,
   debtTypes,
   deficitQuestion,
-  groupHelp,
-  groupTitles,
 } from './catalog';
+import { groupOf, helpOf, titleOf } from './layout';
 import {
   describeMoney,
   normalizeMoney,
@@ -220,7 +219,9 @@ export function buildQuestionnaire(
       type: 'single',
       required: true,
       text: `${found.message} ¿Lo revisamos?`,
-      help: 'Puede haber una buena explicación.',
+      help: found.id.startsWith('saving_')
+        ? 'No significa que esté mal. En un mes normal no se pagan seguros, impuestos o vacaciones; aquí los repartimos entre los doce meses.'
+        : 'Puede haber una buena explicación.',
       options: clarifyOptions.filter(
         (o) => found.severity === 'possible' || o.id !== 'explained',
       ),
@@ -404,10 +405,11 @@ export function toScreens(mode: AssessmentMode, steps: Step[]): Screen[] {
   for (const step of steps) {
     const last = screens.at(-1);
     const first = last?.steps[0];
-    const { group } = step.question;
+    const group = groupOf(step.question, mode);
     if (
       group &&
-      first?.question.group === group &&
+      first &&
+      groupOf(first.question, mode) === group &&
       first.instance.key === step.instance.key &&
       first.tier === step.tier
     ) {
@@ -423,8 +425,8 @@ export function toScreens(mode: AssessmentMode, steps: Step[]): Screen[] {
   }
   for (const screen of screens) {
     const [first] = screen.steps;
-    const group = first!.question.group;
-    if (!group || screen.steps.length === 1) continue;
+    const group = groupOf(first!.question, mode);
+    if (!group) continue;
     const context: Context = {
       mode,
       instance: first!.instance,
@@ -438,8 +440,8 @@ export function toScreens(mode: AssessmentMode, steps: Step[]): Screen[] {
       ],
       known: () => undefined,
     };
-    screen.title = groupTitles[group](context);
-    screen.help = groupHelp[group]?.(context);
+    screen.title = titleOf(group, context);
+    screen.help = helpOf(group, context);
   }
   return screens;
 }

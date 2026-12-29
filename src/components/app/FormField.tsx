@@ -22,9 +22,13 @@ export function FormField({
   after,
   ...input
 }: Props) {
+  const [, name, detail] = /^(.+?) \((.+)\)$/.exec(label) ?? [];
   return (
     <div className="app-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id}>
+        {name ?? label}
+        {detail && <span className="app-field__detail"> {detail}</span>}
+      </label>
       <div className="app-field__control">
         <span className="app-field__box">
           <input

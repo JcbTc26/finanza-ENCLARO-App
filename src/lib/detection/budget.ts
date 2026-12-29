@@ -55,6 +55,8 @@ const figures = (scope: Scope) => [
 const doubled =
   'Hay una tarjeta que se paga entera: si sus compras ya están en los gastos, se cuentan dos veces y el descuadre podría no existir.';
 
+const habitRefs = ['impulse', 'unneeded', 'budget'];
+
 function habits(base: Base): string[] {
   const often = (id: string) =>
     ['often', 'always'].includes(base.known(id) as string);
@@ -216,22 +218,24 @@ export function budget(base: Base): void {
         perspective === 'individual' &&
         base.questionnaire.facts.adults.length > 1;
       const id = split ? 'saving_own' : 'saving_monthly';
+      const own = perspective === 'individual';
       if (base.amount(id)?.max === 0) {
         base.emit({
           ...common,
           rule: 'budget.no_saving',
           status: 'warning',
           severity: 'moderate',
-          refs: [...flowRefs, id, 'impulse', 'unneeded', 'budget'],
-          ask: ['impulse', 'unneeded', 'budget'],
+          // Habits are personal: the household view neither reads nor asks them.
+          refs: [...flowRefs, id, ...(own ? habitRefs : [])],
+          ask: own ? habitRefs : [],
           title: 'No queda ahorro a final de mes',
-          what: `Indicas que no ahorras, aunque las cifras dejan un margen de ${euros(flow)}.`,
+          what: `En un mes normal no queda ahorro, y las cifras dejan un margen de ${euros(flow)}.`,
           why: 'Sin ahorro, cualquier imprevisto se paga con deuda o ayuda.',
           evidence: [
             ...figures(scope),
             { label: 'Ahorro declarado', value: money(0) },
           ],
-          context: [...common.context, ...habits(base)],
+          ...(own && { personal: habits(base) }),
           missing: ['En qué se va el margen: puede haber gastos sin contar.'],
           changes: ['Gastos que no se hayan indicado.'],
         });

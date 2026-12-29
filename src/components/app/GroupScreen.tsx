@@ -12,43 +12,92 @@ import {
   type Screen,
 } from '../../lib/questionnaire/engine';
 import { periods, type Period } from '../../lib/questionnaire/money';
-import type { Answers, RawValue, Step } from '../../lib/questionnaire/types';
+import type {
+  Answers,
+  MissingStatus,
+  RawValue,
+  Step,
+} from '../../lib/questionnaire/types';
 import { BottomActionArea } from './BottomActionArea';
 import { FormField } from './FormField';
 import { PrimaryAction } from './PrimaryAction';
 import { useRevealOnResize } from './useRevealOnResize';
 
+type Given = [string, Answer<RawValue> | undefined][];
+
 interface Props {
   screen: Screen;
   answers: Answers;
   heading: Ref<HTMLHeadingElement>;
-  onSubmit: (given: [string, Answer<RawValue> | undefined][]) => void;
+  showReason: boolean;
+  /** The questions of this screen, given what is typed on it. */
+  preview: (typed: Given) => Step[];
+  onSubmit: (given: Given) => void;
 }
 
-/** Several related amounts on one screen. Each keeps its own answer. */
-export function GroupScreen({ screen, answers, heading, onSubmit }: Props) {
-  const { steps } = screen;
-  const [drafts, setDrafts] = useState<Record<string, Draft>>(() =>
-    Object.fromEntries(
-      steps.map((s) => [s.id, draftOf(s.question, answers[s.id])]),
-    ),
-  );
+const yesNo = [
+  { id: 'yes', label: 'Sí' },
+  { id: 'no', label: 'No' },
+];
+const isChoice = (step: Step) =>
+  ['single', 'multi', 'yesno'].includes(step.question.type);
+const chosen = (draft: Draft) => (draft.text ? draft.text.split(',') : []);
+
+/** A draft starts from the stored answer; several choices travel as a list. */
+function start(step: Step, answers: Answers): Draft {
+  const answer = answers[step.id];
+  const draft = draftOf(step.question, answer);
+  return answer?.status === 'known' && Array.isArray(answer.value)
+    ? { ...draft, text: answer.value.join(',') }
+    : draft;
+}
+
+function answerFrom(step: Step, draft: Draft): Answer<RawValue> | undefined {
+  if (step.question.type !== 'multi' || draft.status) {
+    return answerOf(step.question, draft);
+  }
+  const value = chosen(draft);
+  return value.length ? { status: 'known', value } : undefined;
+}
+
+/** Several related questions on one screen. Each keeps its own answer. */
+export function GroupScreen(props: Props) {
+  const { screen, answers, heading, showReason, preview, onSubmit } = props;
+  const [typed, setTyped] = useState<
+    Record<string, { step: Step; draft: Draft }>
+  >({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   useRevealOnResize();
 
-  // A step can join the screen while it is open (never remove typed values).
-  const read = (step: Step) =>
-    drafts[step.id] ?? draftOf(step.question, answers[step.id]);
+  // A half-typed value must not decide which other questions appear.
+  const steps = preview(
+    Object.values(typed).map(({ step, draft }) => {
+      const answer = answerFrom(step, draft);
+      return [step.id, validate(step, answer) ? undefined : answer];
+    }),
+  );
+  // Say what can be skipped: once for the screen, or question by question.
+  const skippable = steps.filter((s) => !s.question.required).length;
+  const allOptional = skippable === steps.length;
+  const note = (step: Step) =>
+    [
+      step.help !== screen.help && step.help,
+      !allOptional && !step.question.required && 'Opcional.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  const read = (step: Step) => typed[step.id]?.draft ?? start(step, answers);
   const change = (step: Step, part: Partial<Draft>) => {
-    setDrafts({ ...drafts, [step.id]: { ...read(step), ...part } });
+    setTyped({
+      ...typed,
+      [step.id]: { step, draft: { ...read(step), ...part } },
+    });
     setErrors({ ...errors, [step.id]: '' });
   };
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
-    const given = steps.map(
-      (s) => [s.id, answerOf(s.question, read(s))] as const,
-    );
+    const given: Given = steps.map((s) => [s.id, answerFrom(s, read(s))]);
     const problems: Record<string, string> = {};
     steps.forEach((step, i) => {
       const problem = validate(step, given[i]![1]);
@@ -57,7 +106,7 @@ export function GroupScreen({ screen, answers, heading, onSubmit }: Props) {
     setErrors(problems);
     const first = steps.find((s) => problems[s.id]);
     if (first) document.getElementById(`field-${first.id}`)?.focus();
-    else onSubmit(given.map(([id, answer]) => [id, answer]));
+    else onSubmit(given);
   }
 
   // The keyboard's action key moves down the screen before sending it.
@@ -74,126 +123,291 @@ export function GroupScreen({ screen, answers, heading, onSubmit }: Props) {
     following.focus();
   }
 
+  function choice(step: Step) {
+    const { type } = step.question;
+    const draft = read(step);
+    const id = `field-${step.id}`;
+    const error = errors[step.id];
+    const options = type === 'yesno' ? yesNo : step.options;
+    const statuses = step.question.allow ?? [];
+    const picked = draft.status ? [] : chosen(draft);
+    const help = note(step);
+
+    const toggle = (value: string) => {
+      if (type !== 'multi') return change(step, { status: null, text: value });
+      const alone = (v: string) =>
+        step.options.some((o) => o.exclusive && o.id === v);
+      const next = picked.includes(value)
+        ? picked.filter((p) => p !== value)
+        : alone(value)
+          ? [value]
+          : [...picked.filter((p) => !alone(p)), value];
+      change(step, { status: null, text: next.join(',') });
+    };
+    const option = (
+      value: string,
+      label: string,
+      checked: boolean,
+      onChange: () => void,
+      first: boolean,
+      quiet = false,
+    ) => (
+      <label
+        className={quiet ? 'app-option app-option--quiet' : 'app-option'}
+        key={value}
+      >
+        <input
+          type={type === 'multi' ? 'checkbox' : 'radio'}
+          id={first ? id : undefined}
+          name={step.id}
+          value={value}
+          checked={checked}
+          onChange={onChange}
+        />
+        <span>{label}</span>
+      </label>
+    );
+    const skip = (status: MissingStatus) =>
+      change(step, {
+        status: draft.status === status ? null : status,
+        text: '',
+      });
+
+    return (
+      <fieldset
+        className="app-item"
+        key={step.id}
+        data-step={step.id}
+        data-label={step.text}
+        aria-describedby={error ? `${id}-error` : undefined}
+      >
+        <legend>{step.short ?? step.text}</legend>
+        {help && <p className="app-item__help">{help}</p>}
+        {type === 'single' && options.length > 5 ? (
+          <div className="app-field">
+            <select
+              id={id}
+              data-choice
+              aria-label={step.short ?? step.text}
+              value={draft.status ?? draft.text}
+              onChange={(e) => {
+                const value = e.target.value as MissingStatus;
+                change(
+                  step,
+                  statuses.includes(value)
+                    ? { status: value, text: '' }
+                    : { status: null, text: value },
+                );
+              }}
+            >
+              <option value="">Elige una opción</option>
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.label}
+                </option>
+              ))}
+              {statuses.map((s) => (
+                <option key={s} value={s}>
+                  {statusLabels[s]}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div
+            className="app-options"
+            data-stacked={
+              type === 'multi' ||
+              options.some((o) => o.label.length > 22) ||
+              undefined
+            }
+          >
+            {options.map((o, i) =>
+              option(
+                o.id,
+                o.label,
+                picked.includes(o.id),
+                () => toggle(o.id),
+                i === 0,
+              ),
+            )}
+            {statuses.map((s) =>
+              option(
+                s,
+                statusLabels[s],
+                draft.status === s,
+                () => skip(s),
+                false,
+                true,
+              ),
+            )}
+          </div>
+        )}
+        {error && (
+          <p className="app-error" id={`${id}-error`} role="alert">
+            <span aria-hidden="true">!</span> {error}
+          </p>
+        )}
+      </fieldset>
+    );
+  }
+
+  function field(step: Step, last: boolean) {
+    const draft = read(step);
+    const id = `field-${step.id}`;
+    const { type, max } = step.question;
+    const money = type === 'money';
+    const offered = step.question.periods ?? [];
+    const label = step.short ?? step.text;
+    const help = note(step);
+    const inputProps = {
+      'data-field': true,
+      autoComplete: 'off',
+      enterKeyHint: last ? ('done' as const) : ('next' as const),
+      onKeyDown: nextField,
+    };
+    return (
+      <fieldset
+        className="app-item"
+        key={step.id}
+        data-step={step.id}
+        data-label={step.text}
+      >
+        <legend className="app-sr-only">{label}</legend>
+        <div className="app-item__row">
+          <FormField
+            {...inputProps}
+            id={id}
+            label={
+              type === 'percent' && max !== 100 ? `${label} (en %)` : label
+            }
+            hint={draft.status ? statusLabels[draft.status] : help}
+            error={errors[step.id] ?? ''}
+            type={type === 'month' ? 'month' : 'text'}
+            inputMode={
+              money || type === 'percent'
+                ? 'decimal'
+                : type === 'count'
+                  ? 'numeric'
+                  : 'text'
+            }
+            value={draft.text}
+            onChange={(e) =>
+              change(step, { status: null, text: e.target.value })
+            }
+            suffix={money ? '€' : type === 'percent' ? '%' : undefined}
+            after={
+              offered.length > 1 && (
+                <select
+                  aria-label={`Cada cuánto: ${label}`}
+                  value={draft.period}
+                  onChange={(e) =>
+                    change(step, { period: e.target.value as Period })
+                  }
+                >
+                  {offered.map((p) => (
+                    <option key={p} value={p}>
+                      {periods[p].label}
+                    </option>
+                  ))}
+                </select>
+              )
+            }
+          />
+          {draft.period === 'custom' && (
+            <FormField
+              {...inputProps}
+              id={`${id}-times`}
+              label="Pagas al año"
+              hint="Por ejemplo: 15"
+              error=""
+              inputMode="numeric"
+              value={draft.times}
+              onChange={(e) => change(step, { times: e.target.value })}
+            />
+          )}
+        </div>
+        {(money || step.question.allow) && (
+          <details
+            className="app-item__more"
+            open={draft.range || Boolean(draft.status) || undefined}
+          >
+            <summary>
+              {money ? '¿No tienes la cifra?' : '¿No lo tienes claro?'}
+              <span className="app-sr-only">: {label}</span>
+            </summary>
+            {money && (
+              <label className="app-toggle">
+                <input
+                  type="checkbox"
+                  checked={draft.range}
+                  onChange={() => change(step, { range: !draft.range })}
+                />
+                Dar un intervalo
+              </label>
+            )}
+            {draft.range && (
+              <FormField
+                {...inputProps}
+                id={`${id}-max`}
+                label="Máximo en euros"
+                hint="Arriba, la cantidad más baja probable."
+                error=""
+                suffix="€"
+                inputMode="decimal"
+                value={draft.max}
+                onChange={(e) =>
+                  change(step, { status: null, max: e.target.value })
+                }
+              />
+            )}
+            <div
+              className="app-statuses"
+              role="group"
+              aria-label={`Si no puedes dar el dato: ${label}`}
+            >
+              {step.question.allow?.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  className="app-chip"
+                  aria-pressed={draft.status === status}
+                  onClick={() =>
+                    change(step, {
+                      status: draft.status === status ? null : status,
+                      text: '',
+                      max: '',
+                    })
+                  }
+                >
+                  {statusLabels[status]}
+                </button>
+              ))}
+            </div>
+          </details>
+        )}
+      </fieldset>
+    );
+  }
+
   return (
     <form className="app-form" onSubmit={handleSubmit} noValidate>
       <main className="app-main">
-        <h1 ref={heading} tabIndex={-1}>
+        <h1 ref={heading} tabIndex={-1} aria-describedby="topic-intro">
           {screen.title}
         </h1>
         {screen.help && <p className="app-lead">{screen.help}</p>}
-        {steps[0]?.reason && (
+        {allOptional && (
+          <p className="app-muted">Todo en esta pantalla es opcional.</p>
+        )}
+        {steps[0]?.reason && showReason && (
           <p className="app-reason">
             Te lo preguntamos porque {steps[0].reason}.
           </p>
         )}
-        {steps.map((step, i) => {
-          const draft = read(step);
-          const id = `field-${step.id}`;
-          const money = step.question.type === 'money';
-          const offered = step.question.periods ?? [];
-          const label = step.short ?? step.text;
-          const last = i === steps.length - 1;
-          const inputProps = {
-            'data-field': true,
-            autoComplete: 'off',
-            enterKeyHint: last ? ('done' as const) : ('next' as const),
-            onKeyDown: nextField,
-          };
-          return (
-            <fieldset className="app-item" key={step.id}>
-              <legend className="app-sr-only">{label}</legend>
-              <div className="app-item__row">
-                <FormField
-                  {...inputProps}
-                  id={id}
-                  label={label}
-                  hint={draft.status ? statusLabels[draft.status] : ''}
-                  error={errors[step.id] ?? ''}
-                  inputMode={money ? 'decimal' : 'numeric'}
-                  value={draft.text}
-                  onChange={(e) =>
-                    change(step, { status: null, text: e.target.value })
-                  }
-                  suffix={money ? '€' : undefined}
-                  after={
-                    offered.length > 1 && (
-                      <select
-                        aria-label={`Cada cuánto: ${label}`}
-                        value={draft.period}
-                        onChange={(e) =>
-                          change(step, { period: e.target.value as Period })
-                        }
-                      >
-                        {offered.map((p) => (
-                          <option key={p} value={p}>
-                            {periods[p].label}
-                          </option>
-                        ))}
-                      </select>
-                    )
-                  }
-                />
-              </div>
-              <details
-                className="app-item__more"
-                open={draft.range || Boolean(draft.status) || undefined}
-              >
-                <summary>
-                  No tengo la cifra exacta
-                  <span className="app-sr-only">: {label}</span>
-                </summary>
-                {money && (
-                  <label className="app-toggle">
-                    <input
-                      type="checkbox"
-                      checked={draft.range}
-                      onChange={() => change(step, { range: !draft.range })}
-                    />
-                    Dar un intervalo
-                  </label>
-                )}
-                {draft.range && (
-                  <FormField
-                    {...inputProps}
-                    id={`${id}-max`}
-                    label="Máximo en euros"
-                    hint="Arriba, la cantidad más baja probable."
-                    error=""
-                    suffix="€"
-                    inputMode="decimal"
-                    value={draft.max}
-                    onChange={(e) =>
-                      change(step, { status: null, max: e.target.value })
-                    }
-                  />
-                )}
-                <div
-                  className="app-statuses"
-                  role="group"
-                  aria-label={`Si no puedes dar el dato: ${label}`}
-                >
-                  {step.question.allow?.map((status) => (
-                    <button
-                      key={status}
-                      type="button"
-                      className="app-chip"
-                      aria-pressed={draft.status === status}
-                      onClick={() =>
-                        change(step, {
-                          status: draft.status === status ? null : status,
-                          text: '',
-                          max: '',
-                        })
-                      }
-                    >
-                      {statusLabels[status]}
-                    </button>
-                  ))}
-                </div>
-              </details>
-            </fieldset>
-          );
-        })}
+        {steps.map((step, i) =>
+          isChoice(step) ? choice(step) : field(step, i === steps.length - 1),
+        )}
       </main>
       <BottomActionArea>
         <PrimaryAction>Continuar</PrimaryAction>

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -24,68 +24,90 @@ async function start(page: Page, mode: string) {
 const overview = 'Resumen provisional';
 const unavailable = ['No lo sé', 'Prefiero no responder'];
 
-/** Fills a screen with several amounts, matching replies against each label. */
-async function answerGroup(page: Page, replies: Reply[]) {
-  const labels: string[] = [];
-  for (const item of await page.locator('fieldset.app-item').all()) {
-    const label = await item.locator('legend').innerText();
-    labels.push(label);
-    const reply = replies.find(([pattern]) => pattern.test(label))?.[1];
-    if (typeof reply === 'object' && 'fill' in reply) {
-      await item.locator('input[data-field]').first().fill(reply.fill);
-      continue;
+/** Optional questions are left blank, except in the lists of amounts. */
+async function leftBlank(unit: Locator) {
+  const id = (await unit.getAttribute('data-step'))!;
+  if (/^(exp_|income_month|debt_balance|debt_payment|.*_count_)/.test(id)) {
+    return false;
+  }
+  const note = unit
+    .page()
+    .getByText(/^(Pregunta opcional|Todo en esta pantalla es opcional)\.$/);
+  return (
+    (await unit.getByText(/Opcional\./).count()) > 0 || (await note.count()) > 0
+  );
+}
+
+/** Gives one question its reply, or declines to give the datum. */
+async function answerUnit(unit: Locator, labels: string[], replies: Reply[]) {
+  const reply = replies.find(([pattern]) =>
+    labels.some((label) => pattern.test(label)),
+  )?.[1];
+  if (typeof reply === 'string') {
+    const list = unit.locator('select[data-choice]');
+    if (await list.count()) await list.selectOption({ label: reply });
+    else await unit.getByRole('radio', { name: reply, exact: true }).check();
+  } else if (reply && 'fill' in reply) {
+    await unit.locator('.app-field input').first().fill(reply.fill);
+  } else if (reply) {
+    for (const name of reply.check) {
+      await unit.getByRole('checkbox', { name, exact: true }).check();
     }
-    const details = item.locator('details');
-    if (!((await details.getAttribute('open')) !== null)) {
-      await item.locator('summary').click();
+  } else if (!(await leftBlank(unit))) {
+    const list = unit.locator('select[data-choice]');
+    const more = unit.locator('details');
+    if (await list.count()) {
+      await list.selectOption({ label: unavailable[0]! });
+      return;
+    }
+    if ((await more.count()) && (await more.getAttribute('open')) === null) {
+      await more.locator('summary').click();
     }
     for (const name of unavailable) {
-      const chip = item.getByRole('button', { name, exact: true });
-      if (await chip.count()) {
-        if ((await chip.getAttribute('aria-pressed')) !== 'true') {
-          await chip.click();
-        }
+      const option = unit
+        .getByRole('radio', { name, exact: true })
+        .or(unit.getByRole('checkbox', { name, exact: true }))
+        .or(unit.getByRole('button', { name, exact: true }));
+      if (await option.count()) {
+        const on =
+          (await option.getAttribute('aria-pressed')) === 'true' ||
+          (await option.evaluate((el) => (el as HTMLInputElement).checked));
+        if (!on) await option.click();
         break;
       }
     }
   }
-  return labels;
 }
 
-/** Answers the screen from `replies`, or declines to give the datum. */
+/** Answers every question on the screen, including the ones it reveals. */
 async function answer(page: Page, replies: Reply[]) {
-  const text = await title(page).innerText();
-  if (text === overview) {
+  if ((await title(page).innerText()) === overview) {
     await page.getByRole('button', { name: 'Seguir con el detalle' }).click();
     return [];
   }
-  let labels: string[] = [];
-  const reply = replies.find(([pattern]) => pattern.test(text))?.[1];
-  if (await page.locator('fieldset.app-item').count()) {
-    labels = await answerGroup(page, replies);
-  } else if (typeof reply === 'string') {
-    await page.getByRole('radio', { name: reply, exact: true }).check();
-  } else if (reply && 'fill' in reply) {
-    await page.locator('.app-field input').first().fill(reply.fill);
-  } else if (reply) {
-    for (const name of reply.check) {
-      await page.getByRole('checkbox', { name, exact: true }).check();
-    }
-  } else if (!(await page.getByText('Pregunta opcional.').count())) {
-    // Optional questions are left blank; the rest are declined.
-    for (const name of unavailable) {
-      const option = page
-        .getByRole('radio', { name, exact: true })
-        .or(page.getByRole('checkbox', { name, exact: true }))
-        .or(page.getByRole('button', { name, exact: true }));
-      if (await option.count()) {
-        await option.click();
+  const asked = new Map<string, string[]>();
+  for (;;) {
+    let pending: string | undefined;
+    for (const unit of await page.locator('[data-step]').all()) {
+      const id = (await unit.getAttribute('data-step'))!;
+      if (!asked.has(id)) {
+        pending = id;
         break;
       }
     }
+    if (!pending) break;
+    const unit = page.locator(`[data-step="${pending}"]`);
+    // The full question and, on a shared screen, its short name.
+    const legend = unit.locator(':scope > legend');
+    const labels = [(await unit.getAttribute('data-label'))!];
+    if (await legend.count()) labels.unshift(await legend.innerText());
+    asked.set(pending, [...new Set(labels)]);
+    await answerUnit(unit, labels, replies);
   }
   await next(page).click();
-  return labels;
+  const alert = page.getByRole('alert');
+  if (await alert.count()) throw new Error(await alert.first().innerText());
+  return [...asked.values()].flat();
 }
 
 /** Both stages, up to the review. Returns screen titles and field labels. */
@@ -148,7 +170,7 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
   await start(page, 'Mis finanzas personales');
   const seen = await finish(page, [
     [/Con quién vives/, 'Sin nadie más'],
-    [/dependen económicamente/, { fill: '0' }],
+    [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
     [/Cuánto cobras/, { fill: '1.800' }],
@@ -187,7 +209,7 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
   await page.getByRole('checkbox', { name: 'Tarjeta de crédito' }).check();
   await next(page).click();
   const added = await finish(page);
-  expect(added[0]).toMatch(/de este tipo/);
+  expect(added.join('\n')).toMatch(/de este tipo/);
   expect(added.join('\n')).toMatch(/Cómo pagas normalmente esta tarjeta/);
   expect(added.join('\n')).not.toMatch(/Con quién vives|alimentación/);
 });
@@ -196,8 +218,8 @@ test('hogar: un solo ingreso, déficit y aclaración', async ({ page }) => {
   await start(page, 'Las finanzas de mi familia');
   let earners = 0;
   const base: Reply[] = [
-    [/forman el hogar/, { fill: '2' }],
-    [/dependen económicamente/, { fill: '0' }],
+    [/personas adultas/, { fill: '2' }],
+    [/dependen/, { fill: '0' }],
     [/cantidad parecida/, 'Sí, es parecida'],
     [/Cuánto cobra Adulto/, { fill: '600' }],
     [/^Vivienda/, { fill: '900' }],
@@ -208,7 +230,7 @@ test('hogar: un solo ingreso, déficit y aclaración', async ({ page }) => {
     const text = await title(page).innerText();
     if (done.test(text) || /superan a los ingresos/.test(text)) break;
     const replies = [...base];
-    if (/Tiene ingresos/.test(text)) {
+    if (await page.locator('[data-step^="income_has"]').count()) {
       replies.push([/Tiene ingresos/, earners++ === 0 ? 'Sí' : 'No']);
     }
     seen.push(text, ...(await answer(page, replies)));
@@ -236,8 +258,8 @@ test('combinado: termina sin importes, sin guardar ni enviar nada', async ({
   });
   await start(page, 'Mi economía y la de mi hogar');
   const seen = await finish(page, [
-    [/forman el hogar/, { fill: '2' }],
-    [/dependen económicamente/, { fill: '1' }],
+    [/personas adultas/, { fill: '2' }],
+    [/dependen/, { fill: '1' }],
   ]);
   expect(seen.filter((t) => /^Alimentación/.test(t))).toHaveLength(1);
   expect(seen.join('\n')).toMatch(/Cuánto aportas tú/);
@@ -275,6 +297,7 @@ test('con texto al 200 % nada se sale y avisa de la pérdida de datos', async ({
   ).toBe(false);
   // Leaving with answers asks the browser to confirm.
   await page.getByRole('radio', { name: 'Sin nadie más' }).check();
+  await page.getByRole('textbox').fill('0');
   await next(page).click();
   const dialog = page.waitForEvent('dialog');
   void page.reload().catch(() => undefined);
@@ -287,26 +310,30 @@ test('teclado, foco, validación y vuelta atrás', async ({ page }) => {
   await start(page, 'Mis finanzas personales');
   await expect(title(page)).toBeFocused();
   await next(page).click();
-  await expect(page.getByRole('alert')).toContainText('Responde');
+  await expect(page.getByRole('alert').first()).toContainText('Responde');
 
   await page.getByRole('radio', { name: 'Con mi pareja' }).focus();
   await page.keyboard.press('Space');
   await page.keyboard.press('Enter');
-  await expect(title(page)).toContainText('dependen');
-  await expect(title(page)).toBeFocused();
-
-  const input = page.getByRole('textbox', { name: 'Número' });
+  const input = page.getByRole('textbox', {
+    name: '¿Cuántas personas dependen de tu dinero?',
+  });
+  await expect(input).toBeFocused();
   await expect(input).toHaveAttribute('inputmode', 'numeric');
   await input.fill('uno');
   await input.press('Enter');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await input.fill('0');
+  await input.press('Enter');
+  await expect(title(page)).not.toHaveText('Quién hay en casa');
+  await expect(title(page)).toBeFocused();
 
   await back(page).click();
   await expect(
     page.getByRole('radio', { name: 'Con mi pareja' }),
   ).toBeChecked();
   await page.goForward();
-  await expect(title(page)).toContainText('dependen');
+  await expect(title(page)).not.toHaveText('Quién hay en casa');
 });
 
 for (const width of [320, 375, 390, 430, 768, 1280]) {
@@ -323,28 +350,29 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
         await checkLayout(page);
         await audit(page);
       }
-      if (!group && (await page.locator('fieldset.app-item').count())) {
+      if (!group && (await page.locator('fieldset.app-item').count()) > 1) {
         group = true;
-        await page.locator('fieldset.app-item summary').first().click();
         await checkLayout(page);
         await checkFocusClearance(page);
         await audit(page);
       }
-      if (!money && (await page.locator('#amount').count())) {
-        money = true;
-        await expect(page.locator('#amount')).toHaveAttribute(
-          'inputmode',
-          'decimal',
-        );
-        await page.getByText('dar un intervalo').click();
-        await checkLayout(page);
-        await audit(page);
-        await page.getByText('dar un intervalo').click();
+      const range = page.getByText('Dar un intervalo').first();
+      const summary = page.locator('main details summary').first();
+      if (!money && (await page.getByRole('textbox').count())) {
+        const amount = page.locator('input[inputmode="decimal"]').first();
+        if ((await amount.count()) && (await summary.count())) {
+          money = true;
+          await summary.click();
+          await range.click();
+          await checkLayout(page);
+          await audit(page);
+          await range.click();
+        }
       }
       if (text !== overview) {
         await expect(next(page)).toBeInViewport({ ratio: 1 });
       }
-      await answer(page, [[/forman el hogar/, { fill: '2' }]]);
+      await answer(page, [[/personas adultas/, { fill: '2' }]]);
     }
     expect(money && group).toBe(true);
     await page.getByText(/^Ingresos \(/).click();
@@ -359,7 +387,6 @@ test('el campo enfocado queda por encima de la barra al reducirse la altura', as
 }) => {
   await page.setViewportSize({ width: 395, height: 675 });
   await start(page, 'Mis finanzas personales');
-  await answer(page, [[/Con quién vives/, 'Sin nadie más']]);
   const field = page.locator('.app-field input');
   await field.focus();
   await page.setViewportSize({ width: 395, height: 383 });
@@ -378,27 +405,27 @@ test('combinado: atribuye un bien compartido y distingue quién paga', async ({
   await start(page, 'Mi economía y la de mi hogar');
   const seen = await finish(page, [
     [/Con quién vives/, 'Con mi pareja'],
-    [/forman el hogar/, { fill: '2' }],
-    [/dependen económicamente/, { fill: '0' }],
+    [/personas adultas/, { fill: '2' }],
+    [/dependen/, { fill: '0' }],
     [/Qué deudas/, { check: ['Hipoteca'] }],
     [/de este tipo: hipoteca/, { fill: '1' }],
-    [/responde legalmente/, 'Compartida en el hogar'],
+    [/A nombre de quién está esta deuda/, 'Compartida en el hogar'],
     [/paga en realidad/, 'Entre varias personas del hogar'],
     [/qué parte te corresponde de: hipoteca/i, 'En porcentaje'],
     [/porcentaje te corresponde de: hipoteca/, { fill: '140' }],
     [/qué bienes|Qué bienes/, { check: ['Vivienda habitual'] }],
-    [/A nombre de quién/, 'Compartido en el hogar'],
+    [/A nombre de quién está: /, 'Compartido en el hogar'],
     [/qué parte te corresponde de: vivienda/i, 'En euros'],
   ]).catch((error: Error) => error);
   // An impossible percentage stops the flow with a message.
   expect(seen).toBeInstanceOf(Error);
   await expect(page.getByRole('alert')).toContainText('entre 0 y 100');
-  await page.locator('.app-field input').fill('40');
+  await page.locator('[data-step^="debt_part_pct"] input').fill('40');
   await next(page).click();
 
   const rest = await finish(page, [
     [/qué parte te corresponde de: vivienda/i, 'En euros'],
-    [/A nombre de quién/, 'Compartido en el hogar'],
+    [/A nombre de quién está: /, 'Compartido en el hogar'],
     [/Qué bienes/, { check: ['Vivienda habitual'] }],
   ]);
   const all = rest.join('\n');
@@ -409,15 +436,18 @@ test('combinado: atribuye un bien compartido y distingue quién paga', async ({
 
 test('una nómina con otro número de pagas pide cuántas', async ({ page }) => {
   await start(page, 'Mis finanzas personales');
-  const replies: Reply[] = [
-    [/Tienes ingresos/, 'Sí'],
-    [/cantidad parecida/, 'Sí, es parecida'],
+  const pay = page.locator('[data-step="income_net:a1"]');
+  const fillHouse: Reply[] = [
+    [/Con quién vives/, 'Sin nadie más'],
+    [/dependen/, { fill: '0' }],
   ];
-  while (!/Cuánto cobras, ya sin/.test(await title(page).innerText())) {
-    await answer(page, replies);
-  }
-  await page.locator('#amount').fill('1000');
-  await page.locator('#period').selectOption('custom');
+  await answer(page, fillHouse);
+  await page.getByRole('radio', { name: 'Sí', exact: true }).check();
+  await page.locator('[data-choice]').selectOption({ index: 1 });
+  await next(page).click();
+  await page.getByRole('radio', { name: 'Sí, es parecida' }).check();
+  await pay.getByRole('textbox').fill('1000');
+  await pay.getByRole('combobox').selectOption('custom');
   await next(page).click();
   await expect(page.getByRole('alert')).toContainText('pagas');
   await page.getByRole('textbox', { name: 'Pagas al año' }).fill('15');
@@ -435,7 +465,7 @@ test('el resumen provisional no inventa cifras y permite parar', async ({
   await start(page, 'Mis finanzas personales');
   const replies: Reply[] = [
     [/Con quién vives/, 'Sin nadie más'],
-    [/dependen económicamente/, { fill: '0' }],
+    [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
     [/Cuánto cobras/, { fill: '1.800' }],
@@ -454,18 +484,17 @@ test('el resumen provisional no inventa cifras y permite parar', async ({
     page.getByRole('listitem').filter({ hasText: label });
   await expect(figure('Ingresos al mes')).toContainText('1.800,00');
   await expect(figure('Gastos al mes')).toContainText('800,00');
-  await expect(figure('Margen al mes')).toContainText('1.000,00');
+  await expect(figure('Lo que queda al mes')).toContainText('1.000,00');
   // Cash was declined: no figure and no zero.
   await expect(figure('Dinero disponible')).toContainText('Faltan datos');
-  await expect(page.locator('main')).toContainText('Patrimonio');
+  await expect(page.locator('main')).toContainText('Bienes');
   await expect(page.locator('main')).not.toContainText(
     /puntuación|riesgo|deberías/i,
   );
 
   // Correcting from here comes back here.
   await figure('Dinero disponible').getByRole('button').click();
-  await expect(title(page)).toContainText('cuentas y efectivo');
-  await page.locator('#amount').fill('3000');
+  await page.locator('[data-step="cash"]').getByRole('textbox').fill('3000');
   await next(page).click();
   await expect(title(page)).toHaveText(overview);
   await expect(figure('Dinero disponible')).toContainText('3.000,00');
@@ -480,7 +509,7 @@ test('un grupo valida cada campo y el teclado pasa al siguiente', async ({
   page,
 }) => {
   await start(page, 'Mis finanzas personales');
-  while (!(await page.locator('fieldset.app-item').count())) {
+  while (!(await page.locator('[data-step="exp_housing"]').count())) {
     await answer(page, [
       [/Tienes ingresos/, 'Sí'],
       [/cantidad parecida/, 'Sí, es parecida'],
@@ -513,7 +542,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   await start(page, 'Mis finanzas personales');
   const replies: Reply[] = [
     [/Con quién vives/, 'Sin nadie más'],
-    [/dependen económicamente/, { fill: '0' }],
+    [/dependen/, { fill: '0' }],
     [/Tienes ingresos/, 'Sí'],
     [/cantidad parecida/, 'Sí, es parecida'],
     [/Cuánto cobras/, { fill: '1.000' }],
@@ -545,9 +574,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   await page.getByRole('button', { name: 'Seguir con el detalle' }).click();
   const reasons: string[] = [];
   while (!done.test(await title(page).innerText())) {
-    if (
-      (await title(page).innerText()).includes('situación está la vivienda')
-    ) {
+    if (await page.locator('[data-step="home_tenure"]').count()) {
       reasons.push(await page.locator('.app-reason').innerText());
     }
     await answer(page, replies);
@@ -568,4 +595,48 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
+});
+
+test('hogar compartido: adelanta el margen y no muestra hábitos propios', async ({
+  page,
+}) => {
+  await start(page, 'Mi economía y la de mi hogar');
+  const replies: Reply[] = [
+    [/personas adultas/, { fill: '2' }],
+    [/dependen/, { fill: '0' }],
+    [/Tienes ingresos|Tiene ingresos/, 'Sí'],
+    [/cantidad parecida/, 'Sí, es parecida'],
+    [/Cuánto cobra/, { fill: '2000' }],
+    [/otro ingreso/, { fill: '0' }],
+    [/^Vivienda|^Suministros|^Alimentación|^Transporte/, { fill: '50' }],
+    [/^Salud|^Educación|^Suscripciones|^Ocio|^Otros|^Anuales/, { fill: '50' }],
+    [/aportas tú/, { fill: '200' }],
+    [
+      /cosas solo tuyas|cosas solo suyas|cuánto es imprescindible/,
+      { fill: '100' },
+    ],
+    [/Qué deudas/, { check: ['Ninguna'] }],
+    [/ahorra|ahorras|ahorro mensual/i, { fill: '0' }],
+    [/impulso/, 'A menudo'],
+  ];
+  const figure = page.getByText('Adelanto:');
+  let early = false;
+  while ((await title(page).innerText()) !== overview) {
+    early ||= (await figure.count()) > 0;
+    await answer(page, replies);
+  }
+  expect(early).toBe(true);
+  await finish(page, replies);
+  const own = page.getByText('Ver algo que es solo sobre ti');
+  const note = page.getByText('Indicas compras por impulso frecuentes.');
+  const household = page
+    .locator('.app-finding')
+    .filter({ hasText: 'El hogar' });
+  await expect(household.first()).toBeVisible();
+  await expect(household.getByText(/impulso/)).toHaveCount(0);
+  await expect(note).toBeHidden();
+  const card = page.locator('.app-finding').filter({ has: own });
+  await card.locator('summary').first().click();
+  await own.click();
+  await expect(note).toBeVisible();
 });

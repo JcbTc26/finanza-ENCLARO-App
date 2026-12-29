@@ -41,21 +41,21 @@ export interface ModeDefinition {
 export const modeDefinitions: Record<AssessmentMode, ModeDefinition> = {
   personal: {
     title: 'Mis finanzas personales',
-    description: 'La situación financiera de una persona.',
+    description: 'Solo tu dinero: lo que entra, sale, debes y tienes.',
     summary: 'Tus ingresos, gastos, deudas, ahorro y patrimonio.',
     perspectives: ['individual'],
     crossAnalyses: [],
   },
   household: {
     title: 'Las finanzas de mi familia',
-    description: 'El hogar completo, con todas las personas que lo forman.',
+    description: 'El dinero de toda la casa y de quienes viven en ella.',
     summary: 'Miembros, ingresos, gastos, deudas, ahorro y dependientes.',
     perspectives: ['household'],
     crossAnalyses: [],
   },
   combined: {
     title: 'Mi economía y la de mi hogar',
-    description: 'Las dos miradas, por separado y comparadas.',
+    description: 'Lo tuyo y lo de casa, por separado y comparado.',
     summary: 'Tu diagnóstico, el del hogar y cómo se relacionan.',
     perspectives: ['individual', 'household'],
     crossAnalyses: [

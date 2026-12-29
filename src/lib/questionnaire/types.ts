@@ -7,10 +7,10 @@ export const sections = {
   Q02: 'Ingresos',
   Q03: 'Gastos',
   Q04: 'Deudas',
-  Q05: 'Ahorro y liquidez',
-  Q06: 'Patrimonio',
+  Q05: 'Ahorro',
+  Q06: 'Bienes',
   Q07: 'Hábitos',
-  Q08: 'Capacidad de resistencia',
+  Q08: 'Imprevistos',
   Q11: 'Para entenderlo mejor',
   Q09: 'Aclaraciones',
   Q10: 'Revisión',
@@ -93,7 +93,44 @@ export type Reason = (s: Signals) => string | null;
 
 /** Questions that share a screen. Each keeps its own answer. */
 export type GroupId =
-  'basics' | 'daily' | 'other' | 'months' | 'debt' | 'counts';
+  | 'basics'
+  | 'daily'
+  | 'other'
+  | 'months'
+  | 'debt'
+  | 'counts'
+  | 'home'
+  | 'family'
+  | 'work'
+  | 'incomeDetail'
+  | 'outlook'
+  | 'personal'
+  | 'debtTerms'
+  | 'share'
+  | 'others'
+  | 'credit'
+  | 'cash'
+  | 'restricted'
+  | 'cushion'
+  | 'assetCounts'
+  | 'asset'
+  | 'habits'
+  | 'habits2'
+  | 'resilience'
+  | 'support'
+  | 'housingCost'
+  | 'vehicle'
+  | 'small'
+  | 'subscriptions'
+  | 'season'
+  | 'pay'
+  | 'incomeChange'
+  | 'annual'
+  | 'debtOwner'
+  | 'saving'
+  | 'habits3'
+  | 'backup'
+  | 'vehicleCost';
 
 export interface Question {
   id: string;

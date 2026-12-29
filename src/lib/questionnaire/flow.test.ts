@@ -31,16 +31,29 @@ function walk(scenario: Scenario) {
       current = next?.id ?? SUMMARY;
       continue;
     }
-    const screen = toScreens(mode, build().steps).find((s) =>
-      s.steps.some((x) => x.id === current),
-    )!;
-    visited.push(screen);
-    for (const step of screen.steps) {
+    const shown = () =>
+      toScreens(mode, build().steps).find((s) =>
+        s.steps.some((x) => x.id === current),
+      )!;
+    // Follow-ups appear on the same screen as their trigger is answered.
+    const asked = new Set<string>();
+    let screen = shown();
+    const visible = new Set<string>();
+    for (;;) {
+      // A question already on screen never vanishes while answering it.
+      const now = screen.steps.map((x) => x.id);
+      expect(now).toEqual(expect.arrayContaining([...visible]));
+      for (const id of now) visible.add(id);
+      const step = screen.steps.find((x) => !asked.has(x.id));
+      if (!step) break;
       const reply = replyTo(scenario, step);
       expect(validate(step, reply), step.id).toBeNull();
       if (reply) answers[step.id] = reply;
+      asked.add(step.id);
       seen.add(step.id);
+      screen = shown();
     }
+    visited.push(screen);
     const screens = toScreens(mode, build().steps);
     current = nextScreenId(screens, screen.id, seen, false);
   }

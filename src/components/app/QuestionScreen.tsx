@@ -25,6 +25,7 @@ interface Props {
   answer: Answer<RawValue> | undefined;
   contradictions: Contradiction[];
   heading: Ref<HTMLHeadingElement>;
+  showReason: boolean;
   onSubmit: (answer: Answer<RawValue> | undefined) => void;
 }
 
@@ -35,7 +36,7 @@ const yesNo = [
 const inputs = {
   count: { label: 'Número', inputMode: 'numeric', type: 'text' },
   percent: {
-    label: 'Porcentaje (TAE)',
+    label: 'TAE (en %)',
     inputMode: 'decimal',
     type: 'text',
   },
@@ -43,7 +44,7 @@ const inputs = {
 } as const;
 
 export function QuestionScreen(props: Props) {
-  const { step, answer, contradictions, heading, onSubmit } = props;
+  const { step, answer, contradictions, heading, showReason, onSubmit } = props;
   const { question } = step;
   const clarifies = contradictions.find(
     (c) => question.id === `clarify_${c.id}`,
@@ -125,7 +126,7 @@ export function QuestionScreen(props: Props) {
       : step.instance.label
     : '';
   const title = (
-    <h1 ref={heading} tabIndex={-1}>
+    <h1 ref={heading} tabIndex={-1} aria-describedby="topic-intro">
       {step.text}
     </h1>
   );
@@ -136,7 +137,7 @@ export function QuestionScreen(props: Props) {
           {step.help}
         </p>
       )}
-      {step.reason && (
+      {step.reason && showReason && (
         <p className="app-reason">Te lo preguntamos porque {step.reason}.</p>
       )}
       {!question.required && <p className="app-muted">Pregunta opcional.</p>}
@@ -150,7 +151,7 @@ export function QuestionScreen(props: Props) {
 
   return (
     <form className="app-form" onSubmit={handleSubmit} noValidate>
-      <main className="app-main">
+      <main className="app-main" data-step={step.id} data-label={step.text}>
         {kicker && <p className="app-kicker">{kicker}</p>}
         {isChoice ? (
           <fieldset
@@ -256,7 +257,7 @@ export function QuestionScreen(props: Props) {
                     checked={range}
                     onChange={() => setRange(!range)}
                   />
-                  No sé la cifra exacta: dar un intervalo
+                  No lo sé exacto: dar un intervalo
                 </label>
               </>
             ) : (
@@ -264,11 +265,7 @@ export function QuestionScreen(props: Props) {
                 id="value"
                 {...inputs[question.type as keyof typeof inputs]}
                 {...(question.max === 100 && { label: 'Porcentaje' })}
-                hint={
-                  question.type === 'month'
-                    ? 'Por ejemplo: 2027-03'
-                    : 'Solo números.'
-                }
+                hint={question.type === 'month' ? 'Por ejemplo: 2027-03' : ''}
                 error={error}
                 autoComplete="off"
                 value={text}

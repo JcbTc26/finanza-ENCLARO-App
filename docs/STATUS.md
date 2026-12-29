@@ -4,6 +4,56 @@
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
 
+## UX-05C: privacidad y pantallas más cortas (29 de diciembre de 2026)
+
+**Implementado y subido a staging:**
+
+- **E2/D6 corregido:** los hábitos propios solo están en la perspectiva individual (`Finding.personal`); la del hogar no los lee, no los pregunta ni los muestra. Con varias personas adultas, se abren aparte y con aviso, y la revisión avisa en hábitos y apoyos. Cubierto por `src/lib/detection/privacy.test.ts` y una prueba de navegador.
+- **Pantallas más cortas:** dos o tres preguntas relacionadas; las de elección, de dos en dos.
+- **Ahorro:** «un mes corriente» se distingue de la media con gastos anuales, y el descuadre lo explica sin culpar.
+- **Adelanto:** al empezar el ahorro se muestra lo que queda al mes, solo si la cifra está completa y sin contradicciones.
+- Ingresos de dependientes y suscripciones que sobran admiten otras frecuencias.
+
+Cambian dos textos de P03 (`budget.no_saving`); ninguna regla ni cálculo.
+
+| Modo      | Antes de agrupar | UX-05B | UX-05C | Alto máximo a 390 px (05B → 05C) |
+| --------- | ---------------- | ------ | ------ | -------------------------------- |
+| Personal  | 78               | 40     | 53     | 1726 → 1265 px                   |
+| Hogar     | 94               | 48     | 63     | 1726 → 1265 px                   |
+| Combinado | 101              | 49     | 64     | 1726 → 1265 px                   |
+
+Mismas preguntas, respuestas y hallazgos que en UX-05B.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (271), `build` y `test:e2e` (51) PASS. Recorridos a 320 y 390 px sin desbordamiento (tampoco al 200 %), objetivos de 44 px y sin avisos de axe. **NOT RUN:** Pixel 8 Pro (no conectado), teclado virtual real, TalkBack, Safari, Firefox y prueba con personas.
+
+## UX-05B: menos pantallas (29 de diciembre de 2026)
+
+**Implementado en local, sin commit ni despliegue:** las preguntas relacionadas comparten pantalla (`src/lib/questionnaire/layout.ts`); las preguntas que dependen de una respuesta aparecen en la misma pantalla; las opciones cortas son compactas y las preguntas opcionales se marcan. No cambian las preguntas, su orden, las condiciones, los cálculos ni la detección.
+
+| Modo      | Pantallas antes | Pantallas después | Preguntas | Alto máximo a 390 px |
+| --------- | --------------- | ----------------- | --------- | -------------------- |
+| Personal  | 78              | 40 (−49 %)        | 91        | 1216 → 1726 px       |
+| Hogar     | 94              | 48 (−49 %)        | 109       | 1216 → 1726 px       |
+| Combinado | 101             | 49 (−51 %)        | 116       | 1216 → 1726 px       |
+
+Con las mismas respuestas, las preguntas hechas, las respuestas de la revisión y los hallazgos son idénticos antes y después.
+
+**Contrapartida:** hay más desplazamiento (personal a 390 px: de 14 pantallas y 2.499 px de más a 27 y 6.452 px). La más alta es la de caídas de ingresos.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (266), `build` y `test:e2e` (50) PASS. Los tres recorridos a 320, 375, 390 y 430 px sin desbordamiento (tampoco al 200 %), objetivos de 44 px y sin avisos de axe. **NOT RUN:** Pixel 8 Pro (no conectado), teclado virtual real, TalkBack, Safari, Firefox y prueba con personas.
+
+## UX-05A: cuestionario más claro (29 de diciembre de 2026)
+
+**Implementado en local, sin commit ni despliegue:** textos en lenguaje llano; letra mayor (pregunta 26 px, cuerpo y opciones 17 px); entrada de cada tema con su motivo; progreso por bloques; avisos repetidos eliminados; «Salir y borrar» deja de ser el botón principal. Sin cambios en cálculos, detección, ramas ni respuestas.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (254), `build` y `test:e2e` (50) PASS. Las 236 pantallas de los tres modos a 320, 375, 390 y 430 px sin desbordamiento (tampoco al 200 %), objetivos de 44 px y sin avisos de axe. **NOT RUN:** Pixel 8 Pro (no conectado), teclado virtual real, TalkBack, Safari, Firefox y prueba con personas.
+
+## P04: diagnóstico financiero (29 de diciembre de 2026)
+
+**Metodología aprobada (D1–D11) y capa especificada, sin implementar:** [P04-DIAGNOSTIC-METHODOLOGY.md](P04-DIAGNOSTIC-METHODOLOGY.md) y [P04.2-IMPLEMENTATION-SPEC.md](P04.2-IMPLEMENTATION-SPEC.md). No cambia código, cuestionario, interfaz ni configuración. Sin commit ni despliegue.
+
+**Pendiente:** decisiones E1 y E3–E8. E2 se corrigió en UX-05C.
+
 ## UX-04: legibilidad y acabado móvil (29 de diciembre de 2026)
 
 **Implementado:** portada enlazada a `/evaluacion` (aprobado), sin la nota de ejemplo 72/100; explicación y motivo debajo de la pregunta; unidad € en los importes y frecuencia junto a la cifra; respuestas tipo «No lo sé» diferenciadas; cifras del resumen en un solo panel; listas sin tarjetas donde no hacían falta; columna enmarcada en tableta y escritorio. Corregido un texto que decía lo contrario («No significa que no todo vaya bien»). Sin cambios en cálculos, reglas ni ramas.

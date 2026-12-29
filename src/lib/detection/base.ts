@@ -80,6 +80,7 @@ export interface Draft extends Omit<
   evidence?: Finding['evidence'];
   missing?: string[];
   context?: string[];
+  personal?: string[];
   changes?: string[];
   impact?: Finding['impact'];
   sources?: Finding['sources'];

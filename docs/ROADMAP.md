@@ -10,8 +10,13 @@
    **UX-03 — Cuestionario en dos etapas:** esencial, resumen provisional y detalle; importes agrupados. _Implementado y probado en un Pixel 8 Pro; pendiente de TalkBack, Safari, Firefox y prueba con personas._
 
 4. **P03 — Detección de problemas:** hallazgos deterministas con evidencia, gravedad y confianza. _Implementado; pendiente de revisión metodológica y prueba con personas._ Sin puntuación ni clasificación global.
+   **DEPLOY-01 y DEPLOY-02 — Staging:** tamaño de producción reducido y despliegue continuo en Netlify desde la rama `staging`. _Hecho._
+
+   - **UX-05 — Menos esfuerzo en el cuestionario** (A: textos y lectura; B: pantallas compartidas; C: privacidad de hábitos y pantallas más cortas). _Implementado en local; pendiente de Pixel 8 Pro y prueba con personas._
+
 5. **P04 — Resultados y orientación:** presentar resultados comprensibles, con revisión de contenido financiero y privacidad.
-   **DEPLOY-01 — Staging:** tamaño de producción reducido y configuración de Netlify. _Preparado en local; sin desplegar._
+   - **P04.1 — Metodología de diagnóstico:** [documento](P04-DIAGNOSTIC-METHODOLOGY.md). _Aprobada con condiciones (D1–D11)._
+   - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Especificada; implementación sin autorizar y decisiones E1–E8 abiertas._ Límites: sin cambios en P02 ni P03, interfaz, recomendaciones ni puntuación.
 
 6. **P05 — Preparación de despliegue:** auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 

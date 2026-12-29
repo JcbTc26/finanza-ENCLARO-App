@@ -42,11 +42,11 @@ const rows: [keyof View, string, (r: Range) => string][] = [
   ['income', 'Ingresos al mes', euros],
   ['expenses', 'Gastos al mes', euros],
   ['debtService', 'Cuotas de deudas al mes', euros],
-  ['cashFlow', 'Margen al mes (ingresos menos gastos y cuotas)', euros],
+  ['cashFlow', 'Lo que queda al mes (ingresos menos gastos y cuotas)', euros],
   ['availableCash', 'Dinero disponible', euros],
   [
     'essentialAndDebtCoverage',
-    'Gasto imprescindible y cuotas que cubre ese dinero',
+    'Tiempo que cubre lo imprescindible y las cuotas',
     months,
   ],
 ];
@@ -101,7 +101,7 @@ export function buildOverview(
   }
 
   const notes = [
-    'Son cifras provisionales calculadas solo con lo que has indicado. No ponen nota ni recomiendan nada.',
+    'Son cifras provisionales, solo con lo que has contado. Sin notas ni consejos.',
   ];
   if (facts.debts.some((d) => d.type === 'credit_card')) {
     notes.push(

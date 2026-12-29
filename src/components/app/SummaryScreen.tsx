@@ -12,6 +12,7 @@ import {
 } from '../../lib/questionnaire/types';
 import { BottomActionArea } from './BottomActionArea';
 import { Findings } from './Findings';
+import { shared } from './shared';
 import { Unresolved } from './Unresolved';
 
 interface Props {
@@ -34,6 +35,16 @@ export function SummaryScreen(props: Props) {
     (s) => s.tier !== 'extra' && s.question.required && !active[s.id],
   );
   const extra = steps.filter((s) => s.tier === 'extra' && !active[s.id]);
+  // Zero counts say nothing, so they are left out.
+  const tally = [
+    ['Respondidas', counts.known],
+    ['No lo sé', counts.unknown],
+    ['Prefiero no responder', counts.declined],
+    ['No me corresponde', counts.not_applicable],
+  ]
+    .filter(([, n]) => n)
+    .map(([label, n]) => `${label}: ${n}.`)
+    .join(' ');
 
   const button = (id: string, label: string, context: string) => (
     <button
@@ -53,24 +64,19 @@ export function SummaryScreen(props: Props) {
           {pending.length ? 'Faltan respuestas' : 'Cuestionario completado'}
         </h1>
         <p>
-          Aquí no hay puntuación ni recomendaciones. Revisa los datos y cambia
-          lo que necesites.
+          {pending.length
+            ? 'Puedes responderlas ahora o dejarlo así.'
+            : 'Has llegado al final. Revisa y cambia lo que quieras.'}{' '}
+          Sin notas ni consejos.
         </p>
-        <p className="app-muted">
-          Respondidas: {counts.known}. No lo sé: {counts.unknown}. Prefiero no
-          responder: {counts.declined}. No me corresponde:{' '}
-          {counts.not_applicable}.
-        </p>
-
-        <button type="button" className="app-link" onClick={onOverview}>
-          Ver resumen provisional
-        </button>
+        <p className="app-muted">{tally}</p>
         <Unresolved questionnaire={questionnaire} onOpen={onOpen} />
 
         <Findings
           findings={detect(questionnaire)}
           title="Lo que hemos detectado"
           showWhose={questionnaire.facts.mode === 'combined'}
+          shared={shared(questionnaire)}
         />
 
         {pending.length > 0 && (
@@ -129,9 +135,15 @@ export function SummaryScreen(props: Props) {
                 <summary>
                   {sections[id]} ({list.length})
                 </summary>
+                {shared(questionnaire) && (id === 'Q07' || id === 'Q08') && (
+                  <p className="app-muted">
+                    Son respuestas personales. En un dispositivo compartido,
+                    otra persona podría verlas.
+                  </p>
+                )}
                 <ul className="app-list app-plain">
                   {list.map((step) => (
-                    <li key={step.id}>
+                    <li key={step.id} data-answer={step.id}>
                       <p className="app-muted">{about(step)}</p>
                       <p>
                         <strong>{describeAnswer(step, active[step.id])}</strong>
@@ -146,7 +158,10 @@ export function SummaryScreen(props: Props) {
         </section>
       </main>
       <BottomActionArea>
-        <a className="app-primary" href="/">
+        <button type="button" className="app-primary" onClick={onOverview}>
+          Ver resumen provisional
+        </button>
+        <a className="app-secondary" href="/">
           Salir y borrar
         </a>
       </BottomActionArea>

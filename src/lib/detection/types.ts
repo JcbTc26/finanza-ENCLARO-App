@@ -59,6 +59,11 @@ export interface Finding {
   calculations: string[];
   missing: string[];
   context: string[];
+  /**
+   * The respondent's own habits, in their words. Only ever filled in the
+   * individual perspective: the household view must never carry them.
+   */
+  personal?: string[];
   /** What would change the conclusion. */
   changes: string[];
   /** Step ids of related questions still without an answer. */

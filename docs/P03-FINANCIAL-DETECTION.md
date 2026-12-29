@@ -18,7 +18,7 @@
 
 ## Modelo de salida
 
-Cada hallazgo (`Finding`) lleva `id` estable (`regla:perspectiva[:persona]`), categoría, perspectiva, estado, gravedad, confianza, título, qué ocurre, por qué importa, evidencia, respuestas y cálculos usados, datos que faltan, contexto, qué cambiaría la conclusión, preguntas pendientes, impacto estimado y fuentes.
+Cada hallazgo (`Finding`) lleva `id` estable (`regla:perspectiva[:persona]`), categoría, perspectiva, estado, gravedad, confianza, título, qué ocurre, por qué importa, evidencia, respuestas y cálculos usados, datos que faltan, contexto, qué cambiaría la conclusión, preguntas pendientes, impacto estimado y fuentes. `personal` recoge hábitos declarados por quien responde: solo existe en la perspectiva individual.
 
 | Estado         | Significado                                    |
 | -------------- | ---------------------------------------------- |

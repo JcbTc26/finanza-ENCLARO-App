@@ -29,6 +29,8 @@ interface Props {
   title: string;
   /** Say whose each finding is, when there are two perspectives. */
   showWhose: boolean;
+  /** Other people in the home may be looking at the same screen. */
+  shared: boolean;
 }
 
 function List({ label, items }: { label: string; items: string[] }) {
@@ -45,7 +47,23 @@ function List({ label, items }: { label: string; items: string[] }) {
   );
 }
 
-function Card({ finding, whose }: { finding: Finding; whose: boolean }) {
+/** Own habits. With more people at home, shown only when asked for. */
+function Personal({ items, shared }: { items: string[]; shared: boolean }) {
+  if (items.length === 0) return null;
+  if (!shared) return <List label="Lo que has contado" items={items} />;
+  return (
+    <details>
+      <summary>Ver algo que es solo sobre ti</summary>
+      <p className="app-muted">
+        En un dispositivo compartido, otra persona podría verlo.
+      </p>
+      <List label="Lo que has contado" items={items} />
+    </details>
+  );
+}
+
+function Card(props: { finding: Finding; whose: boolean; shared: boolean }) {
+  const { finding, whose, shared } = props;
   const { impact } = finding;
   return (
     <li className="app-finding" data-status={finding.status}>
@@ -80,6 +98,7 @@ function Card({ finding, whose }: { finding: Finding; whose: boolean }) {
           </p>
         )}
         <List label="A tener en cuenta" items={finding.context} />
+        <Personal items={finding.personal ?? []} shared={shared} />
         <List label="Falta saber" items={finding.missing} />
         <List label="Qué cambiaría la conclusión" items={finding.changes} />
         {finding.status !== 'insufficient' && (
@@ -98,7 +117,7 @@ function Card({ finding, whose }: { finding: Finding; whose: boolean }) {
   );
 }
 
-export function Findings({ findings, title, showWhose }: Props) {
+export function Findings({ findings, title, showWhose, shared }: Props) {
   const seen = findings.filter((f) => f.status !== 'insufficient');
   const unchecked = findings.filter((f) => f.status === 'insufficient');
   return (
@@ -115,7 +134,12 @@ export function Findings({ findings, title, showWhose }: Props) {
       ) : (
         <ul className="app-list">
           {seen.map((finding) => (
-            <Card key={finding.id} finding={finding} whose={showWhose} />
+            <Card
+              key={finding.id}
+              finding={finding}
+              whose={showWhose}
+              shared={shared}
+            />
           ))}
         </ul>
       )}
@@ -126,7 +150,12 @@ export function Findings({ findings, title, showWhose }: Props) {
           </summary>
           <ul className="app-list">
             {unchecked.map((finding) => (
-              <Card key={finding.id} finding={finding} whose={showWhose} />
+              <Card
+                key={finding.id}
+                finding={finding}
+                whose={showWhose}
+                shared={shared}
+              />
             ))}
           </ul>
         </details>

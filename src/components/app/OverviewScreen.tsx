@@ -4,6 +4,7 @@ import type { Questionnaire } from '../../lib/questionnaire/engine';
 import { buildOverview } from '../../lib/questionnaire/overview';
 import { BottomActionArea } from './BottomActionArea';
 import { Findings } from './Findings';
+import { shared } from './shared';
 import { PrimaryAction } from './PrimaryAction';
 import { Unresolved } from './Unresolved';
 
@@ -24,7 +25,7 @@ export function OverviewScreen(props: Props) {
   return (
     <>
       <main className="app-main">
-        <p className="app-kicker">Lo esencial está hecho</p>
+        <p className="app-kicker">Ya tenemos lo principal. Buen trabajo.</p>
         <h1 ref={heading} tabIndex={-1}>
           Resumen provisional
         </h1>
@@ -82,13 +83,14 @@ export function OverviewScreen(props: Props) {
           findings={detect(questionnaire)}
           title="Lo que hemos visto hasta ahora"
           showWhose={groups.length > 1}
+          shared={shared(questionnaire)}
         />
 
         {pending.length > 0 && (
           <section>
-            <h2>Lo que todavía falta por preguntar</h2>
+            <h2>Lo que queda por preguntar</h2>
             <p className="app-muted">
-              Puede cambiar cómo se interpretan las cifras de arriba.
+              Puede cambiar cómo se entienden las cifras de arriba.
             </p>
             <ul className="app-list app-plain">
               {pending.map((item) => (

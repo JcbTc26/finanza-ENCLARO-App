@@ -119,19 +119,19 @@ function unsteady(c: Context): boolean {
   );
 }
 
-export const groupTitles: Record<GroupId, (c: Context) => string> = {
+export const groupTitles: Partial<Record<GroupId, (c: Context) => string>> = {
   basics: (c) =>
     household(c)
-      ? '¿Cuánto gasta el hogar en lo básico?'
-      : '¿Cuánto pagas en lo básico?',
+      ? 'En casa, ¿cuánto gastáis en lo básico?'
+      : '¿Cuánto gastas en lo básico?',
   daily: (c) =>
     household(c)
-      ? '¿Cuánto gasta el hogar en el día a día?'
-      : '¿Cuánto pagas en el día a día?',
+      ? 'En casa, ¿cuánto gastáis en el día a día?'
+      : '¿Cuánto gastas en el día a día?',
   other: (c) =>
     household(c)
-      ? '¿Cuánto gasta el hogar en todo lo demás?'
-      : '¿Cuánto pagas en todo lo demás?',
+      ? 'En casa, ¿cuánto gastáis en todo lo demás?'
+      : '¿Cuánto gastas en todo lo demás?',
   months: who(
     '¿Cuánto cobraste en los tres últimos meses?',
     '¿Cuánto cobró {x} en los tres últimos meses?',
@@ -164,7 +164,7 @@ export const debtTypes = opts(
   ['mortgage', 'Hipoteca'],
   ['personal_loan', 'Préstamo personal'],
   ['credit_card', 'Tarjeta de crédito'],
-  ['deferred', 'Compra aplazada'],
+  ['deferred', 'Compra a plazos'],
   ['private', 'Préstamo de familiares o conocidos'],
   ['other_debt', 'Otra deuda'],
 );
@@ -212,10 +212,10 @@ const noDebts = 'No incluyas cuotas de deudas ni compras a plazos.';
 
 function expenseHelp(c: Context): string {
   if (!household(c)) {
-    return `Si compartes un gasto, indica solo tu parte. ${noDebts}`;
+    return `De lo compartido, pon solo tu parte. ${noDebts}`;
   }
   return many(c)
-    ? `Solo gastos compartidos. ${noDebts}`
+    ? `Solo lo que pagáis en común. ${noDebts}`
     : `Si no hay un gasto, pon 0. ${noDebts}`;
 }
 
@@ -332,8 +332,8 @@ const part = (kind: 'debt' | 'asset'): Question[] => {
       allow: [...all],
       appliesText,
       applies,
-      text: (c) => `¿Cómo sabes qué parte ${whose(c)} de: ${what(c)}?`,
-      help: 'No se supone ningún reparto.',
+      text: (c) => `¿Cómo quieres decir qué parte ${whose(c)} de: ${what(c)}?`,
+      help: 'No repartimos nada por nuestra cuenta.',
       options: opts(['percent', 'En porcentaje'], ['amount', 'En euros']),
       relevance: 'Parte económica de cada persona.',
       missing,
@@ -383,8 +383,8 @@ export const blocks: Block[] = [
         applies: household,
         text: (c) =>
           c.mode === 'combined'
-            ? 'Contando contigo, ¿cuántas personas adultas forman el hogar?'
-            : '¿Cuántas personas adultas forman el hogar?',
+            ? 'Contando contigo, ¿cuántas personas adultas sois en casa?'
+            : '¿Cuántas personas adultas hay en casa?',
         help: 'No hacen falta nombres.',
         relevance: 'Define los miembros del hogar.',
         missing:
@@ -419,9 +419,9 @@ export const blocks: Block[] = [
         allow: ['declined'],
         text: (c) =>
           household(c)
-            ? '¿Cuántas personas dependen económicamente del hogar?'
-            : '¿Cuántas personas dependen económicamente de ti?',
-        help: 'Hijas, hijos o personas mayores a cargo. Pon 0 si no hay ninguna.',
+            ? '¿Cuántas personas dependen del dinero de casa?'
+            : '¿Cuántas personas dependen de tu dinero?',
+        help: 'Por ejemplo, hijas, hijos o familiares mayores. Si no hay, pon 0.',
         relevance: 'Obligaciones que no se pueden reducir fácilmente.',
         missing: 'No se preguntará por los costes de cuidado.',
         critical: true,
@@ -435,7 +435,7 @@ export const blocks: Block[] = [
         allow: ['declined'],
         appliesText: 'Hay al menos una persona dependiente',
         applies: hasDependants,
-        text: '¿Qué responsabilidades económicas hay con esas personas?',
+        text: '¿Qué gastos hay por esas personas?',
         options: [
           ...opts(
             ['childcare', 'Cuidado infantil'],
@@ -480,8 +480,8 @@ export const blocks: Block[] = [
         appliesText:
           'No vive sin nadie más, o el hogar tiene dos o más personas adultas',
         applies: (c) => notAlone(c) || many(c),
-        text: '¿Hay gastos o deudas de los que respondáis conjuntamente?',
-        help: 'Por ejemplo, un alquiler o un préstamo a nombre de varias personas.',
+        text: '¿Hay gastos o deudas a nombre de varias personas?',
+        help: 'Por ejemplo, el alquiler o un préstamo firmado entre varias.',
         relevance: 'Responsabilidad compartida ante terceros.',
         missing: 'No se podrá valorar la responsabilidad compartida.',
       },
@@ -520,7 +520,7 @@ export const blocks: Block[] = [
         critical: true,
         allow: [...all],
         text: who('¿Tienes ingresos?', '¿Tiene ingresos {x}?'),
-        help: 'No cuentes el dinero que os pasáis entre personas del hogar.',
+        help: 'No cuentes el dinero que os pasáis en casa.',
         relevance: 'Base de cualquier comparación.',
         missing: 'No se pueden comparar ingresos y gastos.',
       },
@@ -539,7 +539,7 @@ export const blocks: Block[] = [
         ),
         options: opts(
           ['salary', 'Nómina'],
-          ['business', 'Actividad propia'],
+          ['business', 'Negocio o actividad propia'],
           ['pension', 'Pensión'],
           ['benefit', 'Prestaciones o ayudas'],
           ['rental', 'Alquileres'],
@@ -583,7 +583,7 @@ export const blocks: Block[] = [
           '¿Cuánto cobras, ya sin impuestos?',
           '¿Cuánto cobra {x}, ya sin impuestos?',
         ),
-        help: 'La cantidad principal que llega a la cuenta.',
+        help: 'El ingreso principal, tal como llega a la cuenta.',
         relevance: 'Ingreso mensual neto.',
         missing: 'No se pueden comparar ingresos y gastos.',
       },
@@ -618,7 +618,7 @@ export const blocks: Block[] = [
           '¿Cuánto ingresaste en los últimos doce meses?',
           '¿Cuánto ingresó {x} en los últimos doce meses?',
         ),
-        help: 'Opcional. Ayuda a ver si los últimos tres meses son normales.',
+        help: 'Sirve para ver si los tres últimos meses son normales.',
         relevance: 'Contexto histórico de los ingresos irregulares.',
         missing: 'Solo se conocerán los tres últimos meses.',
       },
@@ -631,10 +631,10 @@ export const blocks: Block[] = [
         appliesText: 'La persona tiene ingresos',
         applies: (c) => c.known('income_has', c.instance.key) === 'yes',
         text: who(
-          '¿Tienes otros ingresos que no hayas contado?',
-          '¿Tiene {x} otros ingresos sin contar?',
+          '¿Tienes algún otro ingreso?',
+          '¿Tiene {x} algún otro ingreso?',
         ),
-        help: 'Opcional. Pagas extra no incluidas, alquileres o ayudas.',
+        help: 'Solo lo que falte por contar: pagas extra, alquileres o ayudas.',
         relevance: 'Ingresos adicionales.',
         missing: 'Se considera solo el ingreso principal.',
       },
@@ -687,8 +687,7 @@ export const blocks: Block[] = [
           ['up', 'down'].includes(
             c.known('income_change', c.instance.key) as string,
           ),
-        text: '¿A partir de qué mes?',
-        help: 'Opcional.',
+        text: '¿Desde qué mes?',
         relevance: 'Momento del cambio.',
         missing: 'No se sabrá cuándo ocurre.',
       },
@@ -708,7 +707,7 @@ export const blocks: Block[] = [
           '¿Cuánto esperas cobrar después del cambio?',
           '¿Cuánto se espera que cobre {x} después del cambio?',
         ),
-        help: 'Opcional. Ya sin impuestos.',
+        help: 'Ya sin impuestos.',
         relevance: 'Ingreso esperado, distinto del actual.',
         missing: 'No habrá una cifra de ingreso esperado.',
       },
@@ -721,12 +720,12 @@ export const blocks: Block[] = [
         id: 'dependant_income',
         section: 'Q02',
         type: 'money',
-        periods: monthly,
+        periods: recurring,
         allow: [...withNA],
         appliesText: 'Modos hogar y combinado, por cada dependiente',
         applies: household,
-        text: (c) => `¿Aporta ${c.instance.label} algún ingreso al hogar?`,
-        help: 'Opcional. Por ejemplo, una pensión.',
+        text: (c) => `¿Aporta ${c.instance.label} algún dinero en casa?`,
+        help: 'Por ejemplo, una pensión.',
         relevance: 'Ingresos del hogar.',
         missing: 'No se suma ningún ingreso de esta persona.',
       },
@@ -756,8 +755,8 @@ export const blocks: Block[] = [
         id: 'exp_essential',
         section: 'Q03',
         type: 'multi',
-        text: '¿Cuáles de estos gastos consideras imprescindibles?',
-        help: 'Lo decides tú. Sin marcarlos no se separan.',
+        text: '¿Cuáles de estos gastos son imprescindibles?',
+        help: 'Lo decides tú.',
         options: (c) => [
           ...expenseCategories
             .filter(([id]) => id !== 'care' || hasDependants(c))
@@ -790,7 +789,7 @@ export const blocks: Block[] = [
           '¿Cuánto gastas al mes en cosas solo tuyas?',
           '¿Cuánto gasta {x} en cosas solo suyas?',
         ),
-        help: `Lo que no sea gasto común. ${noDebts}`,
+        help: `Lo que no sea gasto de todos. ${noDebts}`,
         relevance: 'Separa lo personal de lo compartido.',
         missing: 'El gasto del hogar queda incompleto.',
       },
@@ -806,7 +805,6 @@ export const blocks: Block[] = [
           'De tus gastos personales, ¿cuánto es imprescindible?',
           'De los gastos de {x}, ¿cuánto es imprescindible?',
         ),
-        help: 'Opcional.',
         relevance: 'Separa gasto imprescindible del resto.',
         missing: 'No se calcula la cobertura de gastos imprescindibles.',
       },
@@ -825,7 +823,7 @@ export const blocks: Block[] = [
         appliesText: 'Combinado con dos o más personas adultas',
         applies: (c) => c.mode === 'combined' && many(c),
         text: '¿Cuánto aportas tú a los gastos comunes?',
-        help: 'La cantidad real. Resta las cuotas de deudas: se preguntan aparte.',
+        help: 'Lo que pones de verdad, sin cuotas de deudas: van aparte.',
         relevance: 'Gasto individual sin suponer un reparto.',
         missing: 'No se puede calcular tu gasto individual.',
       },
@@ -838,7 +836,7 @@ export const blocks: Block[] = [
         allow: [...all],
         text: (c) =>
           household(c) ? '¿Qué deudas hay en el hogar?' : '¿Qué deudas tienes?',
-        help: 'Incluye lo que debas a familiares y las compras a plazos.',
+        help: 'Cuenta también lo que debas a familiares y las compras a plazos.',
         options: [...debtTypes, none('Ninguna')],
         relevance: 'Obligaciones de pago.',
         missing: 'Las deudas quedan sin conocer; no se supone que no haya.',
@@ -888,23 +886,25 @@ export const blocks: Block[] = [
         critical: true,
         allow: [...all],
         text: (c) => `¿Qué cuota se paga por: ${debtName(c)}?`,
-        help: 'La cuota completa. Si ahora no se paga nada, pon 0.',
+        help: 'La cuota entera. Si ahora no se paga, pon 0.',
         relevance: 'Carga mensual de la deuda.',
         missing: 'No se conocerá la carga mensual de deuda.',
       },
       {
         id: 'debt_rate',
+        short: 'TAE, el coste anual',
         detail: because('hay deudas y el interés cambia lo que cuestan'),
         section: 'Q04',
         type: 'percent',
         allow: [...all],
         text: (c) => `¿Qué interés (TAE) tiene: ${debtName(c)}?`,
-        help: 'Opcional. Suele figurar en el contrato o en el extracto.',
+        help: 'La TAE es lo que cuesta al año. Está en el contrato o el extracto.',
         relevance: 'Coste del crédito.',
         missing: 'No se podrá valorar lo cara que es la deuda.',
       },
       {
         id: 'debt_owner',
+        short: 'A nombre de quién está la deuda',
         detail: ownership,
         section: 'Q04',
         type: 'single',
@@ -913,14 +913,15 @@ export const blocks: Block[] = [
         allow: [...all],
         appliesText: ownerText,
         applies: ownerApplies,
-        text: (c) => `¿Quién responde legalmente de: ${debtName(c)}?`,
-        help: 'A nombre de quién está la deuda.',
+        text: (c) => `¿A nombre de quién está esta deuda: ${debtName(c)}?`,
+        help: 'Quien tiene que responder si no se paga.',
         options: ownerOptions('Tuya', 'Compartida'),
         relevance: 'Responsabilidad legal.',
         missing: 'No se asigna a nadie ni se reparte.',
       },
       {
         id: 'debt_liable',
+        short: 'Quién responde en casa',
         detail: ownership,
         section: 'Q04',
         type: 'multi',
@@ -940,6 +941,7 @@ export const blocks: Block[] = [
       },
       {
         id: 'debt_payer',
+        short: 'Quién paga la cuota de verdad',
         section: 'Q04',
         type: 'single',
         required: true,
@@ -948,7 +950,7 @@ export const blocks: Block[] = [
         appliesText: ownerText,
         applies: ownerApplies,
         text: (c) => `¿Quién paga en realidad la cuota de: ${debtName(c)}?`,
-        help: 'Puede no ser quien responde de la deuda.',
+        help: 'Puede ser otra persona distinta.',
         options: payerOptions,
         relevance: 'Carga mensual de cada persona.',
         missing: 'No se sabrá quién soporta la cuota.',
@@ -965,12 +967,13 @@ export const blocks: Block[] = [
           'La cuota se paga entre varias personas (personal o combinado)',
         applies: (c) => c.mode !== 'household' && splitPayment(c),
         text: '¿Cuánto pagas tú de esa cuota al mes?',
-        help: 'No se supone que sea la mitad.',
+        help: 'No damos por hecho que sea la mitad.',
         relevance: 'Tu carga individual.',
         missing: 'Tu carga de deuda queda incompleta.',
       },
       {
         id: 'card_payment',
+        short: 'Cómo pagas la tarjeta',
         detail: because('hay una tarjeta de crédito'),
         section: 'Q04',
         type: 'single',
@@ -989,12 +992,13 @@ export const blocks: Block[] = [
       },
       {
         id: 'debt_arrears',
+        short: '¿Hay algún pago atrasado?',
         section: 'Q04',
         type: 'yesno',
         required: true,
         critical: true,
         allow: [...all],
-        text: (c) => `¿Hay pagos atrasados en: ${debtName(c)}?`,
+        text: (c) => `¿Hay algún pago atrasado en: ${debtName(c)}?`,
         relevance: 'Impagos.',
         missing: 'No se podrá saber si hay impagos.',
       },
@@ -1030,7 +1034,7 @@ export const blocks: Block[] = [
         required: true,
         allow: [...all],
         text: '¿Debes algo más, como impuestos o recibos atrasados?',
-        help: 'Lo que no hayas indicado antes. Si no debes nada más, pon 0.',
+        help: 'Solo lo que falte por contar. Si no hay nada más, pon 0.',
         relevance: 'Pasivo no financiero.',
         missing: 'Puede haber obligaciones sin contar.',
       },
@@ -1085,7 +1089,7 @@ export const blocks: Block[] = [
           ['sometimes', 'often', 'monthly'].includes(
             c.known('credit_essentials') as string,
           ),
-        text: '¿Qué cantidad sueles cubrir así en un mes en que lo usas?',
+        text: 'El mes que pasa, ¿cuánto pagas así?',
         relevance: 'Tamaño del descuadre.',
         missing: 'No se conocerá cuánto falta.',
       },
@@ -1121,7 +1125,7 @@ export const blocks: Block[] = [
         allow: [...all],
         text: (c) =>
           household(c)
-            ? 'Sumando a todo el hogar, ¿cuánto dinero hay en cuentas y efectivo?'
+            ? 'Entre todos, ¿cuánto dinero hay en cuentas y efectivo?'
             : '¿Cuánto dinero tienes en cuentas y efectivo?',
         help: 'Sin contar depósitos a plazo ni inversiones.',
         relevance: 'Liquidez inmediata.',
@@ -1154,7 +1158,7 @@ export const blocks: Block[] = [
           c.mode === 'combined'
             ? 'De esa cantidad, ¿cuánto está en cuentas conjuntas?'
             : 'Aparte, ¿cuánto hay en cuentas conjuntas que puedas usar?',
-        help: 'Opcional. No se atribuye a nadie.',
+        help: 'No se asigna a nadie.',
         relevance: 'Dinero accesible pero compartido.',
         missing: 'No se distinguirá el dinero conjunto.',
       },
@@ -1169,7 +1173,7 @@ export const blocks: Block[] = [
           household(c)
             ? '¿Cuánto ahorra el hogar en un mes normal?'
             : '¿Cuánto ahorras en un mes normal?',
-        help: 'Si no queda nada, pon 0.',
+        help: 'Un mes corriente, sin seguros, vacaciones ni otros pagos sueltos. Si no queda nada, pon 0.',
         relevance: 'Capacidad de ahorro declarada.',
         missing: 'No se podrá contrastar el ahorro con el margen.',
       },
@@ -1193,7 +1197,7 @@ export const blocks: Block[] = [
         type: 'money',
         required: true,
         allow: [...all],
-        text: 'Del dinero en cuentas y efectivo, ¿cuánto está reservado para emergencias?',
+        text: 'De ese dinero, ¿cuánto está guardado para emergencias?',
         relevance: 'Colchón separado del gasto corriente.',
         missing: 'No se distinguirá el colchón del resto.',
       },
@@ -1204,8 +1208,8 @@ export const blocks: Block[] = [
         type: 'money',
         required: true,
         allow: [...all],
-        text: '¿Qué imprevisto podrías pagar hoy sin pedir prestado?',
-        help: 'La cantidad máxima. Si ninguno, pon 0.',
+        text: 'Ante un imprevisto hoy, ¿hasta cuánto podrías pagar sin pedir prestado?',
+        help: 'Si no podrías pagar nada, pon 0.',
         relevance: 'Respuesta ante imprevistos.',
         missing: 'No se podrá valorar la respuesta a un imprevisto.',
       },
@@ -1215,7 +1219,7 @@ export const blocks: Block[] = [
         type: 'yesno',
         required: true,
         allow: [...all],
-        text: 'Del dinero en cuentas y efectivo, ¿hay una parte que no se pueda usar de inmediato?',
+        text: '¿Hay parte de ese dinero que no se pueda usar ya?',
         help: 'Por ejemplo, dinero bloqueado o con penalización.',
         relevance: 'Disponibilidad real del ahorro.',
         missing: 'Se desconoce si todo el ahorro está disponible.',
@@ -1274,7 +1278,7 @@ export const blocks: Block[] = [
           appliesText: `Se ha marcado «${type.label}» y hay otras personas implicadas`,
           applies: (c) => others(c) && has(c.known('asset_types'), type.id),
           text: `¿Cuántos hay de este tipo: ${type.label.toLowerCase()}?`,
-          help: 'Opcional. Útil si son de personas distintas.',
+          help: 'Útil si son de personas distintas.',
           relevance: 'Permite titulares distintos.',
           missing: 'Se preguntará por uno solo, con su valor total.',
         })),
@@ -1285,18 +1289,20 @@ export const blocks: Block[] = [
     questions: [
       {
         id: 'asset_value',
+        short: 'Cuánto vale, más o menos',
         detail: wealth,
         section: 'Q06',
         type: 'money',
         required: true,
         allow: [...all],
-        text: (c) => `¿Qué valor aproximado tiene: ${debtName(c)}?`,
-        help: 'Valor total, aunque sea compartido. No restes las deudas.',
+        text: (c) => `Más o menos, ¿cuánto vale: ${debtName(c)}?`,
+        help: 'El valor completo, aunque sea compartido. No restes deudas.',
         relevance: 'Activo del patrimonio.',
         missing: 'El patrimonio queda incompleto.',
       },
       {
         id: 'asset_owner',
+        short: 'A nombre de quién está',
         detail: ownership,
         section: 'Q06',
         type: 'single',
@@ -1329,7 +1335,7 @@ export const blocks: Block[] = [
           ],
           [
             'avoidance',
-            '¿Aplazas mirar tus cuentas o cartas del banco?',
+            '¿Dejas para luego mirar tus cuentas o las cartas del banco?',
             'Evitación financiera.',
           ],
         ] as const
@@ -1365,7 +1371,7 @@ export const blocks: Block[] = [
           'No vive sin nadie más, o el hogar tiene dos o más personas adultas',
         applies: (c) => notAlone(c) || many(c),
         text: '¿Haces compras o tienes deudas que en casa no conocen?',
-        help: 'Solo sobre ti. No se comparte con nadie.',
+        help: 'Solo sobre ti. Quien mire esta pantalla podrá verlo.',
         relevance: 'Obligaciones ocultas que afectan al hogar.',
         missing: 'No se valorará este hábito.',
       },
@@ -1394,7 +1400,7 @@ export const blocks: Block[] = [
         allow: [...withNA],
         appliesText: 'Hay alguna deuda',
         applies: (c) => debtTypes.some((t) => has(c.known('debt_types'), t.id)),
-        text: 'Antes de pedir crédito, ¿comparas su coste total?',
+        text: 'Antes de pedir crédito, ¿comparas lo que cuesta en total?',
         options: opts(
           ['always', 'Siempre'],
           ['sometimes', 'A veces'],
@@ -1413,8 +1419,8 @@ export const blocks: Block[] = [
         allow: [...all],
         text: (c) =>
           household(c)
-            ? 'Si el hogar dejara de ingresar, ¿cuánto tiempo podría cubrir sus gastos?'
-            : 'Si dejaras de ingresar, ¿cuánto tiempo podrías cubrir tus gastos?',
+            ? 'Si en casa dejara de entrar dinero, ¿cuánto aguantaríais?'
+            : 'Si dejaras de cobrar, ¿cuánto tiempo podrías pagar tus gastos?',
         options: months,
         relevance: 'Resistencia ante la pérdida de ingresos.',
         missing: 'No se conocerá la resistencia percibida.',
@@ -1466,7 +1472,7 @@ export const blocks: Block[] = [
         type: 'yesno',
         required: true,
         allow: [...all],
-        text: 'En una emergencia, ¿hay alguien que pueda ayudarte económicamente?',
+        text: 'En una emergencia, ¿alguien podría ayudarte con dinero?',
         relevance: 'Apoyo externo.',
         missing: 'No se tendrá en cuenta ningún apoyo.',
       },
@@ -1498,7 +1504,7 @@ export const blocks: Block[] = [
           c.mode === 'personal' &&
           (c.known('income_sources', 'a1') as string[] | undefined)?.length ===
             1,
-        text: '¿Todo ese ingreso depende de un solo pagador o cliente?',
+        text: '¿Todo ese dinero viene de una sola empresa, cliente o pagador?',
         relevance: 'Concentración de ingresos.',
         missing: 'No se valorará la concentración.',
       },
@@ -1546,7 +1552,7 @@ export const blocks: Block[] = [
         appliesText: 'La vivienda no es cedida',
         applies: (c) => c.known('home_tenure') !== 'free',
         text: 'De los gastos anuales que has indicado, ¿cuánto es de la vivienda?',
-        help: 'IBI, seguro del hogar y arreglos. No se suma otra vez.',
+        help: 'IBI, seguro de casa y arreglos. No se suma otra vez.',
         relevance: 'Coste completo de la vivienda.',
         missing: 'El coste completo de la vivienda queda incompleto.',
       },
@@ -1605,7 +1611,7 @@ export const blocks: Block[] = [
         allow: [...all],
         appliesText: 'Hay algún vehículo',
         applies: hasVehicle,
-        text: 'De las cuotas, ¿cuánto se paga al mes por financiar vehículos?',
+        text: 'De las cuotas, ¿cuánto al mes es por vehículos?',
         help: 'Si no hay financiación, pon 0. No se suma otra vez.',
         relevance: 'Separa la financiación del coste de uso.',
         missing: 'El coste del vehículo queda incompleto.',
@@ -1618,8 +1624,8 @@ export const blocks: Block[] = [
         allow: [...all],
         appliesText: 'Hay algún vehículo',
         applies: hasVehicle,
-        text: '¿Cuánto cuesta usarlo: combustible o electricidad, aparcamiento y peajes?',
-        help: 'Es parte del transporte: no se suma otra vez.',
+        text: '¿Cuánto cuesta usar el vehículo?',
+        help: 'Combustible o luz, aparcamiento y peajes. No se suma otra vez.',
         relevance: 'Coste de uso del vehículo.',
         missing: 'El coste del vehículo queda incompleto.',
       },
@@ -1631,8 +1637,8 @@ export const blocks: Block[] = [
         allow: [...all],
         appliesText: 'Hay algún vehículo',
         applies: hasVehicle,
-        text: '¿Cuánto suman el seguro, los impuestos, el mantenimiento y las reparaciones?',
-        help: 'Es parte de los gastos anuales: no se suma otra vez.',
+        text: '¿Cuánto suman el seguro, los impuestos y el taller?',
+        help: 'Incluye reparaciones. No se suma otra vez.',
         relevance: 'Coste fijo del vehículo.',
         missing: 'El coste del vehículo queda incompleto.',
       },
@@ -1692,7 +1698,7 @@ export const blocks: Block[] = [
         ...follow('subscriptions', 'alguna suscripción puede sobrar'),
         id: 'subs_waste',
         type: 'money',
-        periods: monthly,
+        periods: recurring,
         allow: [...all],
         appliesText: 'Hay suscripciones repetidas, sin uso o por encima',
         applies: hasSubscriptionIssue,
@@ -1722,8 +1728,8 @@ export const blocks: Block[] = [
         id: 'upcoming',
         type: 'money',
         allow: [...all],
-        text: 'En los próximos tres meses, ¿cuánto suman los pagos grandes que no son mensuales?',
-        help: 'Por ejemplo un seguro, impuestos o una reparación. Si no hay, pon 0.',
+        text: 'En los próximos tres meses, ¿cuánto suman los pagos grandes?',
+        help: 'Los que no son de cada mes: seguro, impuestos o una avería. Si no hay, pon 0.',
         relevance: 'Obligaciones próximas.',
         missing: 'No se sabrá si hay pagos grandes a la vista.',
       },
@@ -1783,7 +1789,7 @@ export const deficitQuestion: Question = {
   allow: [...all],
   appliesText:
     'Los gastos y cuotas declarados superan con seguridad a los ingresos',
-  text: 'Los gastos y cuotas que has indicado superan a los ingresos. ¿Cómo se cubre la diferencia?',
+  text: 'Los gastos y cuotas superan a los ingresos. ¿Cómo se cubre la diferencia?',
   help: 'No es un juicio: sirve para entender la situación.',
   options: [
     ...opts(

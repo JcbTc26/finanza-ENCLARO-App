@@ -1,7 +1,6 @@
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import {
   assessmentModes,
-  informationAreas,
   isAssessmentMode,
   modeDefinitions,
   type AssessmentMode,
@@ -13,8 +12,11 @@ import {
   OVERVIEW,
   SUMMARY,
   toScreens,
+  type Questionnaire,
   type Screen,
 } from '../../lib/questionnaire/engine';
+import { buildOverview } from '../../lib/questionnaire/overview';
+import { groupOf } from '../../lib/questionnaire/layout';
 import {
   sections,
   type Answers,
@@ -30,6 +32,7 @@ import { PrimaryAction } from './PrimaryAction';
 import { ProgressIndicator } from './ProgressIndicator';
 import { QuestionScreen } from './QuestionScreen';
 import { SummaryScreen } from './SummaryScreen';
+import { topicIntros } from './topics';
 import { SelectionCard } from './SelectionCard';
 import { useStepHistory } from './useStepHistory';
 
@@ -72,12 +75,60 @@ function Progress({ screens, screen }: { screens: Screen[]; screen: Screen }) {
     <ProgressIndicator
       current={current}
       total={topics.length}
-      label={
-        clarifying ? name : `${name} (tema ${current} de ${topics.length})`
-      }
+      segments
+      label={clarifying ? name : `${name} (${current} de ${topics.length})`}
     />
   );
 }
+
+/**
+ * What changes with this screen: a new topic, perhaps after finishing one, and
+ * a reason not given on the screen before.
+ */
+function context(screens: Screen[], screen: Screen, seen: ReadonlySet<string>) {
+  const at = screens.indexOf(screen);
+  const first = screen.steps[0]!;
+  const before = screens[at - 1]?.steps[0];
+  const opens =
+    before?.question.section !== first.question.section ||
+    before.tier !== first.tier;
+  const done =
+    opens &&
+    before &&
+    before.question.section !== 'Q09' &&
+    screens
+      .flatMap((s) => s.steps)
+      .filter(
+        (s) =>
+          s.question.section === before.question.section &&
+          s.tier === before.tier,
+      )
+      .every((s) => seen.has(s.id))
+      ? sections[before.question.section]
+      : null;
+  return {
+    intro: opens ? topicIntros[first.question.section] : null,
+    newStage: before?.tier !== first.tier,
+    done,
+    newReason: opens || before?.reason !== first.reason,
+  };
+}
+
+/** The monthly margin so far, only when it is complete and consistent. */
+function margin(questionnaire: Questionnaire, seen: ReadonlySet<string>) {
+  if (questionnaire.unresolved.length) return null;
+  const { groups } = buildOverview(questionnaire, seen);
+  // With two views, the household one: it is safe to have others see it.
+  const value = groups.at(-1)?.figures.find((f) => f.id === 'cashFlow')?.value;
+  if (!value) return null;
+  const where = questionnaire.facts.mode === 'personal' ? '' : ' en casa';
+  return `con lo que has contado, al mes${where} queda ${value}.`;
+}
+
+const topicLists: Record<Perspective, string> = {
+  individual: 'Ingresos, gastos, deudas, ahorro y bienes.',
+  household: 'Quién vive en casa, qué entra, qué sale, deudas y ahorro.',
+};
 
 const perspectiveTitles: Record<Perspective, string> = {
   individual: 'Sobre ti',
@@ -151,6 +202,22 @@ export function ModeSelection() {
     }
   }
 
+  /** The screen's questions as they would be with what is being typed. */
+  const preview =
+    (screen: Screen) => (typed: [string, Answer<RawValue> | undefined][]) => {
+      if (!mode) return screen.steps;
+      const answers = { ...session.answers };
+      for (const [id, value] of typed) {
+        if (value) answers[id] = value;
+        else delete answers[id];
+      }
+      const { steps } = buildQuestionnaire(mode, answers);
+      const shown = toScreens(mode, steps).find((s) =>
+        s.steps.some((x) => x.id === screen.id),
+      );
+      return shown?.steps ?? screen.steps;
+    };
+
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
     if (mode) next();
@@ -160,23 +227,42 @@ export function ModeSelection() {
     const screens = toScreens(mode, questionnaire.steps);
     const screen = screens.find((s) => s.steps.some((x) => x.id === visit.id));
     const step = screen?.steps[0];
+    const around = screen ? context(screens, screen, session.seen) : null;
+    const early = margin(questionnaire, session.seen);
     return (
       <div className="app-screen">
         <AppHeader exitHref="/" onBack={back} />
-        <p className="app-note">
-          Si cierras o recargas la página, pierdes las respuestas.
-        </p>
         {screen && step ? (
           <>
             <div className="app-stage">
               <Progress screens={screens} screen={screen} />
+              {around?.intro && (
+                <div className="app-topic" id="topic-intro">
+                  {around.done && (
+                    <p className="app-topic__done">{around.done}: hecho.</p>
+                  )}
+                  <p>{around.intro}</p>
+                  {step.question.section === 'Q05' && early && (
+                    <p>
+                      <strong>Adelanto:</strong> {early}
+                    </p>
+                  )}
+                  {around.newStage && (
+                    <p className="app-topic__note">
+                      Si cierras o recargas la página, pierdes las respuestas.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
-            {screen.steps.length > 1 ? (
+            {groupOf(step.question, mode) ? (
               <GroupScreen
                 key={`${index}:${screen.id}`}
                 screen={screen}
+                preview={preview(screen)}
                 answers={session.answers}
                 heading={heading}
+                showReason={around!.newReason}
                 onSubmit={answer}
               />
             ) : (
@@ -186,6 +272,7 @@ export function ModeSelection() {
                 answer={session.answers[step.id]}
                 contradictions={questionnaire.contradictions}
                 heading={heading}
+                showReason={around!.newReason}
                 onSubmit={(given) => answer([[step.id, given]])}
               />
             )}
@@ -223,33 +310,26 @@ export function ModeSelection() {
             <h1 ref={heading} tabIndex={-1}>
               {chosen.title}
             </h1>
+            <p>Vamos paso a paso:</p>
+            <ol className="app-steps">
+              <li>Primero, lo esencial.</li>
+              <li>Después verás un primer resumen.</li>
+              <li>Luego, algún detalle más si hace falta.</li>
+            </ol>
             <p>
-              Primero preguntamos lo esencial y verás un resumen provisional.
-              Después, solo el detalle que tenga sentido según tus respuestas.
-              Podrás decir si no sabes un dato o prefieres no darlo.
-            </p>
-            <p>
-              Tus respuestas solo están en esta pestaña: si la cierras o la
-              recargas, se borran.
+              Si no sabes un dato o prefieres no darlo, puedes decirlo. Ayuda
+              tener a mano una nómina o el extracto del banco.
             </p>
             {chosen.perspectives.map((perspective) => (
               <section key={perspective}>
                 <h2>{perspectiveTitles[perspective]}</h2>
-                <ul>
-                  {informationAreas[perspective].map((area) => (
-                    <li key={area}>{area}</li>
-                  ))}
-                </ul>
+                <p>{topicLists[perspective]}</p>
               </section>
             ))}
             {chosen.crossAnalyses.length > 0 && (
               <section>
                 <h2>Las dos juntas</h2>
-                <ul>
-                  {chosen.crossAnalyses.map((analysis) => (
-                    <li key={analysis}>{analysis}</li>
-                  ))}
-                </ul>
+                <p>Lo tuyo comparado con lo de casa.</p>
               </section>
             )}
           </main>
@@ -268,11 +348,11 @@ export function ModeSelection() {
             <fieldset disabled={!ready} aria-describedby="mode-help">
               <legend>
                 <h1 ref={heading} tabIndex={-1}>
-                  ¿Qué situación financiera quieres analizar?
+                  ¿Qué dinero quieres revisar?
                 </h1>
               </legend>
               <p className="app-lead" id="mode-help">
-                Elige la opción que mejor encaje contigo.
+                Elige una opción.
               </p>
               {assessmentModes.map((id) => (
                 <SelectionCard
@@ -281,7 +361,6 @@ export function ModeSelection() {
                   value={id}
                   title={modeDefinitions[id].title}
                   description={modeDefinitions[id].description}
-                  detail={modeDefinitions[id].summary}
                   checked={mode === id}
                   onSelect={(value) => {
                     if (isAssessmentMode(value)) setMode(value);
