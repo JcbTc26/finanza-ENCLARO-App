@@ -171,6 +171,22 @@ En los E2E, axe analiza con la barra inferior sin fijar, porque contaba como obj
 
 **NOT RUN:** Pixel 8 Pro.
 
+## Informe de diagnóstico (P04.3, 29 de diciembre de 2026)
+
+Pixel 8 Pro (`husky`), Android 17, Chrome 159, 395 px CSS, vertical, `adb reverse`. Guion temporal de Playwright conectado al Chrome del teléfono; los toques de cambio de vista y de un desplegable, con `adb shell input`.
+
+| Comprobación                                                               | Resultado |
+| -------------------------------------------------------------------------- | --------- |
+| Personal, hogar y combinado hasta el informe                               | PASS      |
+| Texto de 17 px o más, objetivos de 44 px, sin desbordamiento horizontal    | PASS      |
+| axe en los tres informes y las tres vistas del combinado                   | PASS      |
+| Cambio de vista y desplegable con toques reales                            | PASS      |
+| TalkBack, horizontal, zoom al 200 %, Safari, Firefox y prueba con personas | NOT RUN   |
+
+El recorrido encontró y se corrigieron: la barra inferior fija ocupaba un tercio de la pantalla del informe (ahora las acciones van al final) y «Tus cifras» en la vista para compartir. El último cambio, sobre el estado de «Tu hogar» en combinado, se comprobó con pruebas automatizadas, no en el teléfono.
+
+Capturas: [inicio](ux/P04.3/inicio.png), [reparto](ux/P04.3/reparto.png), [problema](ux/P04.3/problema.png) y [para compartir](ux/P04.3/compartir.png).
+
 ## Revisión manual pendiente antes de publicar
 
 Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contraste y comprobación de red en el alojamiento real. Los tests de ancho verifican desbordamiento, no validan por sí mismos cada detalle visual.

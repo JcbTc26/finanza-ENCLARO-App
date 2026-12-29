@@ -742,3 +742,250 @@ button.app-secondary {
   color: var(--color-text-muted);
   font-size: var(--text-small);
 }
+
+/* Diagnosis report: large figures, few boxes, one reading column. */
+.app-main.report {
+  /* Nothing to be read is under 17px; colour and weight set the hierarchy. */
+  --text-small: var(--text-body);
+}
+.app-main.report h1 {
+  font-size: 1.75rem;
+}
+.app-main.report .app-alert h2 {
+  margin-top: 0;
+}
+.report-kicker {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+}
+.app-main.report h2 {
+  margin-top: 2.25rem;
+  font-size: 1.3125rem;
+}
+.app-main.report h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--text-body);
+}
+.app-main.report h4 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: var(--text-body);
+}
+.app-main.report details {
+  overflow-wrap: anywhere;
+}
+.report-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-card);
+  background: var(--color-support-soft);
+}
+.report-switch button {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-deep);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.report-switch button[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.report-privacy {
+  margin: 0.75rem 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.report-figures {
+  display: grid;
+  margin: 0;
+}
+.report-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.report-figure dt {
+  font-weight: var(--weight-semibold);
+}
+.report-figure dd {
+  margin: 0 0 0 auto;
+  text-align: right;
+}
+.report-figure strong {
+  display: block;
+  color: var(--color-deep);
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.report-figure span {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.report-figure strong.report-figure__none {
+  color: var(--color-text-muted);
+  font-size: var(--text-body);
+}
+.report-figure[data-tone='bad'] strong {
+  color: color-mix(in srgb, var(--color-danger) 80%, var(--color-deep));
+}
+.app-main .report-bars,
+.app-main .report-list,
+.app-main .report-help,
+.app-main .report-scenarios,
+.app-main .report-areas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report-bars li {
+  margin-bottom: 0.875rem;
+}
+.report-bars p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0 0 0.25rem;
+}
+.report-bars p + .report-bar + p {
+  margin: 0.25rem 0 0;
+}
+.report-bar {
+  display: block;
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-support-soft);
+}
+.report-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-secondary);
+}
+.report-bars [data-kind='income'] .report-bar span {
+  background: var(--color-deep);
+}
+.report-bars [data-kind='debt'] .report-bar span {
+  background: var(--color-warning);
+}
+.report-problem {
+  margin-bottom: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 0.3rem solid var(--color-warning);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  overflow-wrap: anywhere;
+}
+.report-problem[data-level='high'] {
+  border-left-color: var(--color-danger);
+}
+.app-main.report .report-problem h3 {
+  margin: 0.25rem 0;
+  font-size: 1.1875rem;
+}
+.report-problem p {
+  margin: 0.375rem 0;
+}
+.report-problem__tag {
+  color: var(--color-warning-text);
+  font-size: var(--text-small);
+  font-weight: var(--weight-bold);
+}
+.report-problem[data-level='high'] .report-problem__tag {
+  color: color-mix(in srgb, var(--color-danger) 80%, var(--color-deep));
+}
+.app-main .report-impact {
+  margin: 0.5rem 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-support-soft);
+  list-style: none;
+}
+.report-evidence {
+  margin: 0.5rem 0;
+}
+.report-evidence > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.report-evidence dd {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+.report-evidence dd.app-muted {
+  width: 100%;
+  font-weight: var(--weight-regular);
+}
+.report-help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+.report-strengths li::marker {
+  color: var(--color-primary);
+  content: '✓  ';
+}
+.report-scenarios li,
+.report-areas li {
+  margin: 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.report-scenarios p {
+  margin: 0;
+}
+.app-main .report-areas summary {
+  color: var(--color-text);
+}
+.report-areas summary span {
+  display: block;
+}
+.report-areas summary {
+  list-style-position: outside;
+  margin-left: 1.25rem;
+}
+.report-state {
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+}
+.report-areas [data-state='attention'] .report-state {
+  color: color-mix(in srgb, var(--color-danger) 80%, var(--color-deep));
+}
+.report-areas [data-state='watch'] .report-state {
+  color: var(--color-warning-text);
+}
+.report-areas [data-state='no_signals'] .report-state {
+  color: var(--color-primary);
+}
+.report-more {
+  margin-top: 1.5rem;
+}
+.report-actions {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}

@@ -24,6 +24,7 @@ import {
   type Tier,
 } from '../../lib/questionnaire/types';
 import type { Answer } from '../../lib/assessment';
+import { firstNameSchema } from '../../lib/name';
 import { AppHeader } from './AppHeader';
 import { BottomActionArea } from './BottomActionArea';
 import { GroupScreen } from './GroupScreen';
@@ -31,7 +32,7 @@ import { OverviewScreen } from './OverviewScreen';
 import { PrimaryAction } from './PrimaryAction';
 import { ProgressIndicator } from './ProgressIndicator';
 import { QuestionScreen } from './QuestionScreen';
-import { SummaryScreen } from './SummaryScreen';
+import { DiagnosisScreen } from './DiagnosisScreen';
 import { topicIntros } from './topics';
 import { SelectionCard } from './SelectionCard';
 import { useStepHistory } from './useStepHistory';
@@ -139,6 +140,8 @@ export function ModeSelection() {
   const { ready, index, heading, next, back } = useStepHistory();
   // Kept in memory only, as docs/PRIVACY.md requires: a reload clears it.
   const [mode, setMode] = useState<AssessmentMode | null>(null);
+  // Optional, presentation only: it never reaches the questionnaire.
+  const [name, setName] = useState('');
   const chosen = index > 0 && mode ? modeDefinitions[mode] : null;
   // One session per mode, so trying another mode never discards answers.
   const [sessions, setSessions] = useState<
@@ -287,8 +290,9 @@ export function ModeSelection() {
             onReview={() => go(SUMMARY, false)}
           />
         ) : (
-          <SummaryScreen
+          <DiagnosisScreen
             questionnaire={questionnaire}
+            name={firstNameSchema.safeParse(name).data ?? ''}
             heading={heading}
             onOpen={(id) => go(id, true)}
             onOverview={() => go(OVERVIEW, true)}
@@ -320,6 +324,17 @@ export function ModeSelection() {
               Si no sabes un dato o prefieres no darlo, puedes decirlo. Ayuda
               tener a mano una nómina o el extracto del banco.
             </p>
+            <div className="app-field">
+              <label htmlFor="first-name">Tu nombre (opcional)</label>
+              <input
+                id="first-name"
+                type="text"
+                autoComplete="off"
+                maxLength={40}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+              />
+            </div>
             {chosen.perspectives.map((perspective) => (
               <section key={perspective}>
                 <h2>{perspectiveTitles[perspective]}</h2>

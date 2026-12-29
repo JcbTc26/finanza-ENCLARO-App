@@ -1,5 +1,11 @@
 import type { Perspective } from '../assessment';
-import type { Confidence, Finding, Impact, Severity } from '../detection/types';
+import type {
+  Confidence,
+  Evidence,
+  Finding,
+  Impact,
+  Severity,
+} from '../detection/types';
 import type { Calculation } from '../questionnaire/calculations';
 import type { Questionnaire } from '../questionnaire/engine';
 import type { Range } from '../questionnaire/money';
@@ -41,6 +47,17 @@ export const stateLabels: Record<DimensionState, string> = {
 };
 
 export type Urgency = 'immediate' | 'near' | 'ongoing' | 'undetermined';
+export const urgencyLabels: Record<Urgency, string> = {
+  immediate: 'Atender ya',
+  near: 'En los próximos meses',
+  ongoing: 'Se mantiene en el tiempo',
+  undetermined: 'Sin fecha conocida',
+};
+export const severityLabels: Record<Severity, string> = {
+  critical: 'Muy grave',
+  high: 'Grave',
+  moderate: 'Moderado',
+};
 export type Level = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** What kind of claim it is. Kinds are never mixed in one sentence. */
@@ -78,6 +95,9 @@ export interface Signal {
   confidence: Confidence;
   title: string;
   what: string;
+  /** Why it matters, in the rule's own words. */
+  why: string;
+  evidence: Evidence[];
   refs: string[];
   missing: string[];
   impact: Impact | null;
@@ -89,6 +109,8 @@ export type BlockReason =
   | 'not_asked'
   | 'contradiction'
   | 'unshared_split'
+  /** Personal answers that a shared view never reads. */
+  | 'private'
   | 'no_rule';
 
 export interface Blocker {
@@ -147,6 +169,8 @@ export interface Explanation {
 export interface Problem {
   id: string;
   title: string;
+  why: string;
+  evidence: Evidence[];
   /** True only when the anchor follows from the figures or declared facts. */
   confirmed: boolean;
   anchor: string;
@@ -163,6 +187,7 @@ export interface Problem {
   confirmFirst: boolean;
   impact: {
     monthlyGap: Range | null;
+    annualGap: Range | null;
     /** Missing for essentials and instalments alone; part of `monthlyGap`. */
     essentialGap: Range | null;
     periodGap: Range | null;
@@ -219,6 +244,27 @@ export interface DebtLine {
   refs: string[];
 }
 
+export interface Flow {
+  /** Monthly cents. */
+  amount: Range;
+  annual: Range;
+}
+
+export interface Slice extends Flow {
+  id: 'essential' | 'non_essential' | 'irregular' | 'spending' | 'debt';
+  label: string;
+  /** Basis points of income; null without income to compare with. */
+  share: Range | null;
+}
+
+/** Where the month's money goes. Null and empty always mean "not known". */
+export interface Distribution {
+  income: Flow | null;
+  /** Spending plus debt instalments. */
+  out: Flow | null;
+  slices: Slice[];
+}
+
 export interface View {
   audience: Audience;
   perspective: Perspective;
@@ -227,6 +273,7 @@ export interface View {
   lenses: Lens[];
   problems: Problem[];
   strengths: Strength[];
+  distribution: Distribution;
   figures: Figure[];
   scenarios: Scenario[];
   debts: DebtLine[];

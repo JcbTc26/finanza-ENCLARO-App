@@ -1,0 +1,503 @@
+import { euros, percent } from '../../lib/detection/base';
+import { monthsText } from '../../lib/diagnosis/insights';
+import {
+  severityLabels,
+  stateLabels,
+  urgencyLabels,
+  type Figure,
+  type Flow,
+  type Problem,
+  type Statement,
+  type View,
+} from '../../lib/diagnosis/types';
+import { formatEuros, type Range } from '../../lib/questionnaire/money';
+
+/*
+ * One view of a P04.2 diagnosis, in reading order. It only formats: every
+ * figure, state and sentence comes from the domain.
+ */
+
+/** Signed amounts read as "-200 € a 50 €" instead of "entre". */
+const signed = ({ min, max }: Range) =>
+  min === max ? formatEuros(min) : `${formatEuros(min)} a ${formatEuros(max)}`;
+
+/** Basis points. */
+const share = ({ min, max }: Range) =>
+  min === max
+    ? percent(min / 10_000)
+    : `${percent(min / 10_000)} a ${percent(max / 10_000)}`;
+
+const confidences = { high: 'alta', medium: 'media', low: 'baja' } as const;
+
+function Statements({ items }: { items: Statement[] }) {
+  return (
+    <ul>
+      {items.map((s) => (
+        <li key={s.text}>
+          {s.kind === 'unknown' && 'Falta saber: '}
+          {s.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Habits. With more people at home, shown only when asked for. */
+function Personal({ items, hide }: { items: Statement[]; hide: boolean }) {
+  if (!items.length) return null;
+  if (!hide) return <Statements items={items} />;
+  return (
+    <details>
+      <summary>Ver algo que es solo sobre ti</summary>
+      <p className="app-muted">
+        En un dispositivo compartido, otra persona podría verlo.
+      </p>
+      <Statements items={items} />
+    </details>
+  );
+}
+
+function Big(props: {
+  label: string;
+  flow: Flow | null;
+  signedValue?: boolean;
+  tone?: 'bad' | undefined;
+}) {
+  const { label, flow, tone } = props;
+  return (
+    <div className="report-figure" data-tone={tone}>
+      <dt>{label}</dt>
+      <dd>
+        {flow ? (
+          <>
+            <strong>{(props.signedValue ? signed : euros)(flow.amount)}</strong>
+            <span>
+              {(props.signedValue ? signed : euros)(flow.annual)} al año
+            </span>
+          </>
+        ) : (
+          <strong className="report-figure__none">Faltan datos</strong>
+        )}
+      </dd>
+    </div>
+  );
+}
+
+function KeyFigures({ view }: { view: View }) {
+  const { income, out } = view.distribution;
+  const margin = view.figures.find((f) => f.id === 'monthly_margin');
+  const covered = view.figures.find((f) => f.id === 'emergency_coverage');
+  return (
+    <section aria-labelledby="report-figures">
+      <h2 id="report-figures">Las cifras al mes</h2>
+      <dl className="report-figures">
+        <Big label="Entra" flow={income} />
+        <Big label="Sale" flow={out} />
+        <Big
+          label="Queda"
+          signedValue
+          tone={margin?.amount && margin.amount.min < 0 ? 'bad' : undefined}
+          flow={
+            margin?.amount && margin.annual
+              ? { amount: margin.amount, annual: margin.annual }
+              : null
+          }
+        />
+        {covered?.months && (
+          <div className="report-figure report-figure--wide">
+            <dt>El dinero disponible cubre</dt>
+            <dd>
+              <strong>{monthsText(covered.months)}</strong>
+              <span>de gastos imprescindibles y cuotas</span>
+            </dd>
+          </div>
+        )}
+      </dl>
+      {margin?.note && <p className="app-muted">{margin.note}</p>}
+    </section>
+  );
+}
+
+function Distribution({ view }: { view: View }) {
+  const { income, slices } = view.distribution;
+  // Bars are relative to whichever is larger: what comes in or what goes out.
+  const top = Math.max(
+    income?.amount.max ?? 0,
+    slices.reduce((n, s) => n + s.amount.max, 0),
+  );
+  const bar = (amount: Range) => (
+    <span className="report-bar" aria-hidden="true">
+      <span style={{ width: `${(amount.max / top) * 100}%` }} />
+    </span>
+  );
+  return (
+    <section aria-labelledby="report-distribution">
+      <h2 id="report-distribution">A dónde va el dinero</h2>
+      {slices.length === 0 ? (
+        <p>Faltan datos de gastos o cuotas para repartirlos.</p>
+      ) : (
+        <ul className="report-bars">
+          {income && (
+            <li data-kind="income">
+              <p>
+                <span>Ingresos</span>
+                <strong>{euros(income.amount)}</strong>
+              </p>
+              {bar(income.amount)}
+            </li>
+          )}
+          {slices.map((s) => (
+            <li key={s.id} data-kind={s.id}>
+              <p>
+                <span>{s.label}</span>
+                <strong>{euros(s.amount)}</strong>
+              </p>
+              {bar(s.amount)}
+              {s.share && (
+                <p className="app-muted">{share(s.share)} de lo que entra</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function Impact({ problem }: { problem: Problem }) {
+  const { monthlyGap, annualGap, essentialGap, periodGap } = problem.impact;
+  const lines: [string, string][] = [];
+  if (essentialGap && essentialGap.max > 0) {
+    lines.push([
+      'Falta para lo imprescindible y las cuotas',
+      `${euros(essentialGap)} al mes`,
+    ]);
+  }
+  if (monthlyGap && annualGap) {
+    lines.push([
+      'Falta en total',
+      `${euros(monthlyGap)} al mes, ${euros(annualGap)} al año`,
+    ]);
+  }
+  if (periodGap && periodGap.max > 0) {
+    lines.push([
+      'En tres meses podrían faltar',
+      `hasta ${formatEuros(periodGap.max)}`,
+    ]);
+  }
+  for (const i of problem.impact.cost) {
+    lines.push([
+      'Coste estimado',
+      `${euros(i.monthly)} al mes, ${euros(i.annual)} al año`,
+    ]);
+  }
+  for (const i of problem.impact.possibleSaving) {
+    lines.push([
+      'Ahorro posible estimado, solo si se cambia',
+      `${euros(i.monthly)} al mes, ${euros(i.annual)} al año`,
+    ]);
+  }
+  if (!lines.length) return null;
+  return (
+    <ul className="report-impact">
+      {lines.map(([label, value]) => (
+        <li key={label + value}>
+          {label}: <strong>{value}.</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
+  const { problem, at, hide } = props;
+  const [detected, ...rest] = problem.statements;
+  const habits = rest.filter((s) => s.sensitive);
+  const open = rest.filter((s) => !s.sensitive);
+  return (
+    <li
+      className="report-problem"
+      data-level={problem.effectiveLevel <= 2 ? 'high' : 'mid'}
+    >
+      <p className="report-problem__tag">
+        Prioridad {at} · {urgencyLabels[problem.urgency]}
+        {problem.severity && ` · ${severityLabels[problem.severity]}`}
+      </p>
+      <h3>{problem.title}</h3>
+      {problem.confirmFirst ? (
+        <p className="app-muted">
+          No está confirmado: antes conviene revisar los datos.
+        </p>
+      ) : (
+        !problem.confirmed && (
+          <p className="app-muted">Es una señal, no está confirmado.</p>
+        )
+      )}
+      <p>{detected!.text}</p>
+      <p>
+        <strong>Por qué importa:</strong> {problem.why}
+      </p>
+      <Impact problem={problem} />
+      <details>
+        <summary>
+          En qué se basa<span className="app-sr-only">: {problem.title}</span>
+        </summary>
+        {problem.evidence.length > 0 && (
+          <dl className="report-evidence">
+            {problem.evidence.map((e) => (
+              <div key={e.label}>
+                <dt>{e.label}</dt>
+                <dd>{e.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {open.length > 0 && <Statements items={open} />}
+        {problem.explanations.length > 0 && (
+          <>
+            <h4>Cuánto pesa cada pago</h4>
+            <ul>
+              {problem.explanations.map((x) => (
+                <li key={x.component}>
+                  {x.label}
+                  {x.amount && `: ${euros(x.amount)} al mes`}. {x.text}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <Personal items={habits} hide={hide} />
+        <p className="app-muted">
+          Confianza en los datos: {confidences[problem.confidence]}.
+        </p>
+      </details>
+    </li>
+  );
+}
+
+/** The first ones in full view; the rest one tap away. */
+const SHOWN = 3;
+
+function Problems({ view, hide }: { view: View; hide: boolean }) {
+  const { problems } = view;
+  const list = (from: number, to?: number) => (
+    <ol className="report-list">
+      {problems.slice(from, to).map((p, i) => (
+        <ProblemItem key={p.id} problem={p} at={from + i + 1} hide={hide} />
+      ))}
+    </ol>
+  );
+  return (
+    <section aria-labelledby="report-problems">
+      <h2 id="report-problems">Lo más importante</h2>
+      {problems.length === 0 ? (
+        <p>
+          No vemos problemas en lo que se ha podido revisar. No significa que
+          todo vaya bien: mira lo que queda sin valorar.
+        </p>
+      ) : (
+        list(0, SHOWN)
+      )}
+      {problems.length > SHOWN && (
+        <details>
+          <summary>Otros asuntos ({problems.length - SHOWN})</summary>
+          {list(SHOWN)}
+        </details>
+      )}
+    </section>
+  );
+}
+
+function Help({ view }: { view: View }) {
+  if (!view.resources.length) return null;
+  return (
+    <section aria-labelledby="report-help">
+      <h2 id="report-help">Dónde pedir ayuda</h2>
+      <ul className="report-help">
+        {view.resources.map((r) => (
+          <li key={r.id}>
+            <a href={r.url} target="_blank" rel="noreferrer">
+              {r.organisation}
+              <span className="app-sr-only"> (se abre en otra pestaña)</span>
+            </a>
+            <p className="app-muted">
+              {r.summary} {r.eligibility}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function figureValue(f: Figure) {
+  if (f.months) return monthsText(f.months);
+  if (!f.amount) return f.ratio ? share(f.ratio) : '';
+  const per = {
+    month: ' al mes',
+    year: ' al año',
+    quarter: ' en tres meses',
+    once: '',
+  }[f.period ?? 'once'];
+  return `${signed(f.amount)}${per}`;
+}
+
+/** Figures already shown at the top are not repeated. */
+const above = ['monthly_margin', 'emergency_coverage'];
+
+function Details({ view, hide }: { view: View; hide: boolean }) {
+  const figures = view.figures.filter(
+    (f) => !above.includes(f.id) && !f.id.startsWith('possible_saving'),
+  );
+  return (
+    <details className="report-more">
+      <summary>Más cifras</summary>
+      {figures.length > 0 && (
+        <dl className="report-evidence">
+          {figures.map((f) => (
+            <div key={f.id}>
+              <dt>{f.label}</dt>
+              <dd>
+                {figureValue(f)}
+                {f.amount && f.annual && f.period === 'month' && (
+                  <span> · {euros(f.annual)} al año</span>
+                )}
+                {f.amount && f.ratio && (
+                  <span> · {share(f.ratio)} de los ingresos</span>
+                )}
+              </dd>
+              {f.note && <dd className="app-muted">{f.note}</dd>}
+            </div>
+          ))}
+        </dl>
+      )}
+      {view.debts.length > 0 && (
+        <>
+          <h3>Deudas</h3>
+          <ul>
+            {view.debts.map((d) => (
+              <li key={d.id}>
+                {d.label}: {d.balance ? euros(d.balance) : 'saldo sin conocer'},{' '}
+                {d.payment
+                  ? `cuota de ${euros(d.payment)}`
+                  : 'cuota sin conocer'}
+                , {d.rate}.
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {view.declared.length > 0 && (
+        <>
+          <h3>Lo que crees que aguantarías</h3>
+          <Personal
+            items={view.declared.filter((s) => s.sensitive)}
+            hide={hide}
+          />
+          <Statements items={view.declared.filter((s) => !s.sensitive)} />
+        </>
+      )}
+      {view.independence.length > 0 && (
+        <>
+          <h3>Tu dinero propio</h3>
+          <Personal items={view.independence} hide={hide} />
+        </>
+      )}
+      {view.lenses.map((lens) => (
+        <div key={lens.id}>
+          <h3>{lens.label}</h3>
+          {lens.id === 'behaviour' ? (
+            lens.statements.length ? (
+              <Personal items={lens.statements} hide={hide} />
+            ) : (
+              <p>{stateLabels[lens.state]}.</p>
+            )
+          ) : (
+            <Statements items={lens.statements} />
+          )}
+        </div>
+      ))}
+    </details>
+  );
+}
+
+function Areas({ view }: { view: View }) {
+  return (
+    <section aria-labelledby="report-areas">
+      <h2 id="report-areas">Área por área</h2>
+      <ul className="report-areas">
+        {view.dimensions.map((d) => (
+          <li key={d.id} data-state={d.state} data-area={d.id}>
+            <details>
+              <summary>
+                <span>{d.label}</span>
+                <span className="report-state">
+                  {stateLabels[d.state]}
+                  {d.incomplete && ' · faltan datos'}
+                </span>
+              </summary>
+              {d.blockers.length > 0 ? (
+                <ul>
+                  {d.blockers.map((b) => (
+                    <li key={b.text}>{b.text}</li>
+                  ))}
+                </ul>
+              ) : d.signals.length ? (
+                <p>Lo explicamos arriba, en «Lo más importante».</p>
+              ) : (
+                <p>
+                  Con los datos que has dado no aparece nada que señalar. No es
+                  una garantía.
+                </p>
+              )}
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Report({ view, hide }: { view: View; hide: boolean }) {
+  return (
+    <>
+      <KeyFigures view={view} />
+      <Distribution view={view} />
+      <Problems view={view} hide={hide} />
+      <Help view={view} />
+      {view.strengths.length > 0 && (
+        <section aria-labelledby="report-strengths">
+          <h2 id="report-strengths">Lo que juega a favor</h2>
+          <ul className="report-strengths">
+            {view.strengths.map((s) => (
+              <li key={s.id}>{s.text}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {view.scenarios.length > 0 && (
+        <section aria-labelledby="report-scenarios">
+          <h2 id="report-scenarios">¿Y si algo cambia?</h2>
+          <p className="app-muted">Son cuentas, no predicciones.</p>
+          <ul className="report-scenarios">
+            {view.scenarios.map((s) => (
+              <li key={s.id}>
+                <h3>{s.title}</h3>
+                <p>{s.text.replace(/^Simulación: /, '')}</p>
+                <details>
+                  <summary>
+                    Qué se supone
+                    <span className="app-sr-only">: {s.title}</span>
+                  </summary>
+                  <p>{s.assumption}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <Areas view={view} />
+      <Details view={view} hide={hide} />
+    </>
+  );
+}

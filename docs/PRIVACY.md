@@ -18,12 +18,13 @@ El modo elegido se guarda solo en memoria: no va a la URL, cookies ni almacenami
 - Guardar el progreso exigiría almacenar datos sensibles en el dispositivo; no está aprobado y queda como decisión pendiente.
 - El resumen provisional se calcula en el navegador con las respuestas en memoria; no se guarda ni se envía.
 - La pregunta sobre embargos, desahucios o concursos es opcional y avisa de que puede verse en los resultados del hogar.
-- El motor de diagnóstico es local, no guarda ni envía nada y construye la vista compartida solo con hallazgos del hogar. Los enlaces de ayuda son enlaces normales sin datos; hoy ninguna pantalla los muestra.
-- No se piden nombres ni identificadores. Las demás personas del hogar aparecen como «Adulto B» o «Dependiente 1».
+- El motor de diagnóstico es local, no guarda ni envía nada y construye la vista compartida solo con hallazgos del hogar. Los enlaces de ayuda son enlaces normales sin datos; el informe los muestra ante problemas urgentes.
+- No se piden identificadores. El nombre propio es opcional, vive solo en memoria, no entra en ningún cálculo y solo aparece en las vistas propias del informe. Las demás personas del hogar aparecen como «Adulto B» o «Dependiente 1».
+- En combinado, «Tu hogar» y «Para compartir» no leen respuestas personales. «Para compartir» además no muestra respuestas, pendientes, datos que no cuadran ni el nombre. No es un control de acceso: quien tenga el móvil puede cambiar de vista, y la pantalla lo avisa.
 - Una prueba automatizada recorre el cuestionario y comprueba que no hay cookies, almacenamiento ni peticiones a terceros.
 - El navegador puede conservar la página en memoria al navegar atrás o adelante; en un dispositivo compartido conviene cerrar la pestaña.
 
-El nombre opcional no se usa en el cuestionario. Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá que verificarlo en el alojamiento real.
+Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá que verificarlo en el alojamiento real.
 
 ## Staging en Netlify
 

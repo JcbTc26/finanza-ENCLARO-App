@@ -616,6 +616,12 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
     return {
       id: [group.id, ctx.perspective, anchor.member].filter(Boolean).join(':'),
       title: anchor.title,
+      why: anchor.why,
+      evidence: [
+        ...new Map(
+          members.flatMap((s) => s.evidence).map((e) => [e.label, e]),
+        ).values(),
+      ],
       confirmed: anchor.status === 'problem',
       anchor: anchor.id,
       related: related.map((r) => ({ signal: r.signal.id, role: r.role })),
@@ -629,6 +635,10 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
       confirmFirst: anchor.confidence === 'low',
       impact: {
         monthlyGap,
+        annualGap: monthlyGap && {
+          min: monthlyGap.min * 12,
+          max: monthlyGap.max * 12,
+        },
         essentialGap,
         periodGap,
         cost: impacts.filter((i) => i.kind === 'cost'),

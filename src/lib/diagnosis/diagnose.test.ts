@@ -136,7 +136,8 @@ describe('P04.2 scenarios', () => {
         monthlyGap: { min: 30_000, max: 30_000 },
       },
     });
-    expect(text(view)).not.toContain('500,00');
+    // Not 200 + 300. Spending of 1.500,00 € is a different figure.
+    expect(text(view)).not.toMatch(/(?<![\d.])500,00/);
     const minor = found[0]!.explanations.find(
       (e) => e.component === 'discretionary',
     );
@@ -651,4 +652,49 @@ describe.each(cases)('invariants: %s', (_, mode, replies) => {
       }
     },
   );
+});
+
+describe('P04.3 report data', () => {
+  it('splits the month from the figures, with no invented parts', () => {
+    const { view } = personal();
+    const { income, out, slices } = view.distribution;
+    expect(income!.amount).toEqual({ min: 150_000, max: 150_000 });
+    expect(income!.annual.min).toBe(1_800_000);
+    expect(out!.amount.min).toBe(120_000);
+    expect(slices.map((s) => [s.id, s.amount.min])).toEqual([
+      ['essential', 100_000],
+      ['non_essential', 20_000],
+    ]);
+  });
+
+  it('gives no split when the income or spending is unknown', () => {
+    const { view } = personal({ income_net: 'unknown', exp_food: 'unknown' });
+    expect(view.distribution).toEqual({ income: null, out: null, slices: [] });
+  });
+
+  it('says why each problem matters, with its evidence', () => {
+    const { view } = personal({ exp_housing: '1400' });
+    expect(view.problems.length).toBeGreaterThan(0);
+    for (const found of view.problems) {
+      expect(found.why).not.toBe('');
+      expect(found.evidence.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('never reassures a shared view about what it cannot read', () => {
+    const shared = (credit: string) =>
+      run('combined', couple({ credit_essentials: credit })).result.views.find(
+        (v) => v.audience === 'shared',
+      )!;
+    const clean = shared('never');
+    for (const id of ['debt', 'recurring', 'sustainability'] as const) {
+      expect(state(clean, id).state, id).not.toBe('no_signals');
+    }
+    expect(clean.situation.headline).not.toContain('No vemos señales');
+    const home = run('combined', couple({ credit_essentials: 'monthly' }))
+      .result.views[1]!;
+    expect(state(home, 'debt').state).not.toBe('no_signals');
+    // The hidden answer changes nothing that can be seen.
+    expect(shared('monthly')).toEqual(clean);
+  });
 });

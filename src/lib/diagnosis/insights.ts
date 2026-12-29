@@ -17,10 +17,12 @@ import {
   dimensionLabels,
   type DebtLine,
   type Dimension,
+  type Distribution,
   type Figure,
   type Lens,
   type Problem,
   type Scenario,
+  type Slice,
   type Statement,
   type Strength,
 } from './types';
@@ -41,7 +43,7 @@ const share = (part: Range, whole: Range): Range | null =>
         max: Math.round((part.max * 10_000) / whole.min),
       }
     : null;
-const monthsText = ({ min, max }: Range) => {
+export const monthsText = ({ min, max }: Range) => {
   const show = (n: number) =>
     (n / 100).toLocaleString('es-ES', { maximumFractionDigits: 1 });
   return show(min) === show(max)
@@ -189,6 +191,56 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
       'La tarjeta que se paga entera puede contar compras dos veces.';
   }
   return out;
+}
+
+/** Cents of rounding between a total and the sum of its monthly parts. */
+const near = (a: Range, b: Range) =>
+  Math.abs(a.min - b.min) <= 2 && Math.abs(a.max - b.max) <= 2;
+
+export function distribution(ctx: Ctx): Distribution {
+  const view = ctx.figures;
+  const income = complete(view.income);
+  const spending = complete(view.expenses);
+  const debt = complete(view.debtService);
+  const essential = complete(view.essentialExpenses);
+  const other = complete(view.nonEssentialExpenses);
+  const irregular = complete(view.irregularExpenses);
+  const flow = (amount: Range) => ({ amount, annual: annual(amount) });
+  const out =
+    spending && debt
+      ? { min: spending.min + debt.min, max: spending.max + debt.max }
+      : null;
+  const slices: Slice[] = [];
+  const add = (id: Slice['id'], label: string, amount: Range) => {
+    if (amount.max <= 0) return;
+    slices.push({
+      id,
+      label,
+      ...flow(amount),
+      share: income ? share(amount, income) : null,
+    });
+  };
+  if (spending && debt) {
+    const split =
+      essential &&
+      other &&
+      irregular &&
+      near(spending, {
+        min: essential.min + other.min + irregular.min,
+        max: essential.max + other.max + irregular.max,
+      });
+    if (split) {
+      add('essential', 'Gastos imprescindibles', essential);
+      add('non_essential', 'Resto de gastos', other);
+      add('irregular', 'Gastos anuales, repartidos por mes', irregular);
+    } else add('spending', 'Gastos', spending);
+    add('debt', 'Cuotas de deudas', debt);
+  }
+  return {
+    income: income ? flow(income) : null,
+    out: out ? flow(out) : null,
+    slices,
+  };
 }
 
 /** Arithmetic "what ifs" over declared figures. None is a forecast. */
@@ -626,10 +678,12 @@ export function situation(
                   ? 'Se llega a fin de mes, pero un imprevisto lo cambiaría.'
                   : found.length
                     ? 'Se llega a fin de mes, con asuntos que conviene revisar.'
-                    : list.find((d) => d.id === 'sustainability')!.state ===
-                        'no_signals'
-                      ? 'No vemos señales de presión en lo que has contado.'
-                      : 'Se llega a fin de mes, pero faltan datos para valorar el resto.';
+                    : ctx.limited
+                      ? 'Se llega a fin de mes. Esta vista no permite descartar otros problemas.'
+                      : list.find((d) => d.id === 'sustainability')!.state ===
+                          'no_signals'
+                        ? 'No vemos señales de presión en lo que has contado.'
+                        : 'Se llega a fin de mes, pero faltan datos para valorar el resto.';
 
   const statements: Statement[] = [];
   if (flow) {

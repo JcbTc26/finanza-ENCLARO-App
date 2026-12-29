@@ -10,6 +10,7 @@ import { dimensions } from './dimensions';
 import {
   debts,
   declared,
+  distribution,
   figures,
   independence,
   lenses,
@@ -102,6 +103,7 @@ export function diagnose(input: DiagnosisInput): Diagnosis {
       lenses: lenses(ctx),
       problems: found,
       strengths: strengths(ctx, list),
+      distribution: distribution(ctx),
       figures: amounts,
       scenarios: scenarios(ctx),
       debts: debts(ctx),
@@ -111,7 +113,7 @@ export function diagnose(input: DiagnosisInput): Diagnosis {
         ...new Map(
           list.flatMap((d) =>
             d.blockers
-              .filter((b) => b.reason !== 'no_rule')
+              .filter((b) => b.reason !== 'no_rule' && b.reason !== 'private')
               .map((b) => [
                 b.text,
                 statement('unknown', 'missing', b.text, b.refs),
@@ -122,7 +124,9 @@ export function diagnose(input: DiagnosisInput): Diagnosis {
       notices: [
         DECLARED_NOTICE,
         ...(audience === 'shared' ? [SHARED_NOTICE] : []),
-        ...(audience === 'private' && many ? [DEVICE_NOTICE] : []),
+        ...(audience === 'private' && perspective === 'individual' && many
+          ? [DEVICE_NOTICE]
+          : []),
       ],
       resources: support(ctx, found, input.resources ?? SUPPORT_RESOURCES),
     };

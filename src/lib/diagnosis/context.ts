@@ -24,6 +24,8 @@ export interface Ctx {
   main: boolean;
   /** Personal habits: only ever in one's own private view. */
   own: boolean;
+  /** The home in combined mode: personal answers are out of its reach. */
+  limited: boolean;
   asOf: string;
   scope: Scope;
   figures: Figures;
@@ -67,6 +69,8 @@ export const signalFrom = (f: Finding): Signal => ({
   // Title and description only: `context` and `personal` are never carried.
   title: f.title,
   what: f.what,
+  why: f.why,
+  evidence: f.evidence,
   refs: [
     `finding:${f.id}`,
     ...f.answers.map((a) => `answer:${a}`),
@@ -116,6 +120,7 @@ export function createContext(
         audience === 'private' &&
         perspective === 'individual' &&
         mode !== 'household',
+      limited: perspective === 'household' && mode === 'combined',
       asOf,
       scope: base.scopes.find((s) => s.perspective === perspective)!,
       figures: calculation[perspective]!,
@@ -126,7 +131,13 @@ export function createContext(
           // D3: doubts about declared resilience never touch the figures.
           !isDeclared(c.id) &&
           (c.perspective === 'data' || c.perspective === perspective) &&
-          !(audience === 'shared' && ownData.test(c.id)),
+          !(audience === 'shared' && ownData.test(c.id)) &&
+          // The use of credit for essentials is a personal answer.
+          !(
+            audience === 'shared' &&
+            mode === 'combined' &&
+            c.id.startsWith('credit')
+          ),
       ),
     };
   };

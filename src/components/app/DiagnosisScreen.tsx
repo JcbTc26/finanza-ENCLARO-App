@@ -1,0 +1,292 @@
+import { useState, type Ref } from 'react';
+import { detect } from '../../lib/detection/detect';
+import { diagnose } from '../../lib/diagnosis/diagnose';
+import type { View } from '../../lib/diagnosis/types';
+import { calculate } from '../../lib/questionnaire/calculations';
+import {
+  completeness,
+  describeAnswer,
+  type Questionnaire,
+} from '../../lib/questionnaire/engine';
+import {
+  sections,
+  type SectionId,
+  type Step,
+} from '../../lib/questionnaire/types';
+import { Report } from './Report';
+import { shared } from './shared';
+import { Unresolved } from './Unresolved';
+
+interface Props {
+  questionnaire: Questionnaire;
+  /** Optional first name, only for one's own views. */
+  name: string;
+  heading: Ref<HTMLHeadingElement>;
+  onOpen: (stepId: string) => void;
+  onOverview: () => void;
+}
+
+/** `AAAA-MM` of today: the domain never reads the clock itself. */
+function month() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+const viewId = (v: View) => `${v.audience}-${v.perspective}`;
+
+function viewName(v: View) {
+  if (v.audience === 'shared') return 'Para compartir';
+  return v.perspective === 'individual' ? 'Tú' : 'Tu hogar';
+}
+
+const about = (step: Step) =>
+  step.instance.label && step.instance.label !== 'Tú'
+    ? `${step.instance.label}: ${step.text}`
+    : step.text;
+
+export function DiagnosisScreen(props: Props) {
+  const { questionnaire, name, heading, onOpen, onOverview } = props;
+  // Recalculated from the answers on every change; nothing is cached.
+  const { views } = diagnose({
+    questionnaire,
+    calculation: calculate(questionnaire.facts),
+    findings: detect(questionnaire),
+    asOf: month(),
+  });
+  const [chosen, setChosen] = useState(viewId(views[0]!));
+  const view = views.find((v) => viewId(v) === chosen) ?? views[0]!;
+  const { mode } = questionnaire.facts;
+  const several = shared(questionnaire);
+  // Nothing of one's own goes into the view meant to be shown to others.
+  const safe = mode === 'combined' && view.audience === 'shared';
+  // Answers include personal ones: they stay in one's own view.
+  const answering = mode !== 'combined' || view === views[0];
+  const whose =
+    mode === 'personal' || view.perspective === 'individual'
+      ? 'Tu diagnóstico'
+      : safe
+        ? 'Diagnóstico del hogar'
+        : 'Diagnóstico de tu hogar';
+
+  return (
+    <>
+      <main className="app-main report">
+        {views.length > 1 && (
+          <div className="report-switch" role="group" aria-label="Qué ver">
+            {views.map((v) => (
+              <button
+                key={viewId(v)}
+                type="button"
+                aria-pressed={v === view}
+                onClick={() => setChosen(viewId(v))}
+              >
+                {viewName(v)}
+              </button>
+            ))}
+          </div>
+        )}
+        {several && (
+          <p className="report-privacy">
+            {safe
+              ? 'Esta vista no muestra tus respuestas. Si pasas el móvil, otra persona podría cambiar de pestaña y verlas.'
+              : 'Si otras personas usan o miran este móvil, podrían ver lo que hay en pantalla.'}
+          </p>
+        )}
+        <h1 ref={heading} tabIndex={-1}>
+          <span className="report-kicker">
+            {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
+          </span>
+          {view.situation.headline}
+        </h1>
+        {view.situation.statements
+          .filter((s) => s.role !== 'missing')
+          .map((s) => (
+            <p key={s.text}>{s.text}</p>
+          ))}
+        {!safe && <Unresolved questionnaire={questionnaire} onOpen={onOpen} />}
+
+        {/* A fresh tree per view: nothing opened carries over. */}
+        <Report key={viewId(view)} view={view} hide={several} />
+
+        <Limits view={view} />
+        {answering ? (
+          <Answers questionnaire={questionnaire} onOpen={onOpen} />
+        ) : (
+          <p className="app-muted">
+            Para completar o cambiar respuestas, vuelve a «Tú».
+          </p>
+        )}
+        {/* At the end, not pinned: a long reading needs the whole screen. */}
+        <div className="report-actions">
+          <button type="button" className="app-primary" onClick={onOverview}>
+            Ver resumen provisional
+          </button>
+          <a className="app-secondary" href="/">
+            Salir y borrar
+          </a>
+        </div>
+      </main>
+    </>
+  );
+}
+
+function Limits({ view }: { view: View }) {
+  const limits = [
+    ...new Set(
+      view.dimensions.flatMap((d) =>
+        d.blockers
+          .filter((b) => b.reason === 'no_rule' || b.reason === 'private')
+          .map((b) => `${d.label}: ${b.text}`),
+      ),
+    ),
+  ];
+  return (
+    <section aria-labelledby="report-limits">
+      <h2 id="report-limits">Lo que falta y hasta dónde fiarse</h2>
+      {view.missing.length === 0 && (
+        <p>No falta ningún dato que cambie las áreas revisadas.</p>
+      )}
+      {view.missing.length + limits.length > 0 && (
+        <details>
+          <summary>
+            Qué no se ha podido valorar ({view.missing.length + limits.length})
+          </summary>
+          <ul>
+            {view.missing.map((s) => (
+              <li key={s.text}>{s.text}</li>
+            ))}
+            {limits.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {view.notices.map((n) => (
+        <p className="app-muted" key={n}>
+          {n}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+/** Missing data, pending questions and every answer, all editable. */
+function Answers({
+  questionnaire,
+  onOpen,
+}: {
+  questionnaire: Questionnaire;
+  onOpen: (stepId: string) => void;
+}) {
+  const { steps, active } = questionnaire;
+  const { gaps, counts } = completeness(questionnaire);
+  const pending = steps.filter(
+    (s) => s.tier !== 'extra' && s.question.required && !active[s.id],
+  );
+  const extra = steps.filter((s) => s.tier === 'extra' && !active[s.id]);
+  // Zero counts say nothing, so they are left out.
+  const tally = [
+    ['Respondidas', counts.known],
+    ['No lo sé', counts.unknown],
+    ['Prefiero no responder', counts.declined],
+    ['No me corresponde', counts.not_applicable],
+  ]
+    .filter(([, n]) => n)
+    .map(([label, n]) => `${label}: ${n}.`)
+    .join(' ');
+
+  const button = (id: string, label: string, context: string) => (
+    <button
+      type="button"
+      className="app-link"
+      aria-label={`${label}: ${context}`}
+      onClick={() => onOpen(id)}
+    >
+      {label}
+    </button>
+  );
+
+  return (
+    <>
+      {pending.length > 0 && (
+        <section>
+          <h2>Preguntas pendientes</h2>
+          <ul className="app-list app-plain">
+            {pending.map((step) => (
+              <li key={step.id}>
+                <p>{about(step)}</p>
+                {button(step.id, 'Responder', about(step))}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {gaps.length > 0 && (
+        <section>
+          <h2>Información importante que falta</h2>
+          <details>
+            <summary>Completar datos ({gaps.length})</summary>
+            <ul className="app-list app-plain">
+              {gaps.map((gap) => (
+                <li key={gap.stepId}>
+                  <p>{gap.text}</p>
+                  <p className="app-muted">{gap.impact}</p>
+                  {button(gap.stepId, 'Completar', gap.text)}
+                </li>
+              ))}
+            </ul>
+          </details>
+          <p className="app-muted">
+            No tienes que dar lo que no sepas o no quieras contar.
+          </p>
+        </section>
+      )}
+
+      {extra.length > 0 && (
+        <section>
+          <h2>Preguntas opcionales</h2>
+          <p className="app-muted">
+            No cambian las cifras. Añaden contexto sobre hábitos y apoyos.
+          </p>
+          {button(extra[0]!.id, 'Responder', 'preguntas opcionales')}
+        </section>
+      )}
+
+      <section>
+        <h2>Tus respuestas</h2>
+        <p className="app-muted">
+          Al cambiar una, se vuelve a calcular todo. {tally}
+        </p>
+        {(Object.keys(sections) as SectionId[]).map((id) => {
+          const list = steps.filter((s) => s.question.section === id);
+          if (list.length === 0) return null;
+          return (
+            <details key={id}>
+              <summary>
+                {sections[id]} ({list.length})
+              </summary>
+              {shared(questionnaire) && (id === 'Q07' || id === 'Q08') && (
+                <p className="app-muted">
+                  Son respuestas personales. En un dispositivo compartido, otra
+                  persona podría verlas.
+                </p>
+              )}
+              <ul className="app-list app-plain">
+                {list.map((step) => (
+                  <li key={step.id} data-answer={step.id}>
+                    <p className="app-muted">{about(step)}</p>
+                    <p>
+                      <strong>{describeAnswer(step, active[step.id])}</strong>
+                    </p>
+                    {button(step.id, 'Cambiar', about(step))}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })}
+      </section>
+    </>
+  );
+}

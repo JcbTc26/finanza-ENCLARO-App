@@ -97,6 +97,11 @@ const block = (reason: BlockReason, text: string, refs: string[] = []) => ({
   refs,
 });
 
+const hidden = block(
+  'private',
+  'Esta vista no usa respuestas personales, así que no puede descartar problemas.',
+);
+
 /** Data each dimension needs before "no signals" may be said (§5.2). */
 function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
   const { base, figures, people, main, scope } = ctx;
@@ -288,6 +293,16 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
         }
       }
     }
+    // Fixed, whatever was answered: its presence must reveal nothing.
+    if (ctx.limited && (id === 'debt' || id === 'recurring')) {
+      const kept =
+        id === 'debt'
+          ? blockers.filter(
+              (b) => !b.refs.some((r) => r.includes('credit_essentials')),
+            )
+          : [];
+      blockers.splice(0, blockers.length, ...kept, hidden);
+    }
     const unique = [...new Map(blockers.map((b) => [b.text, b])).values()];
     const state: DimensionState = raised.some((s) => s.status === 'problem')
       ? 'attention'
@@ -311,7 +326,12 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
       confidence: marking.length ? confidences[Math.max(...marking)]! : null,
       signals: signals.map((s) => s.id),
       blockers: unique,
-      refs: [...new Set(refsFor(ctx, id, signals))],
+      // Not even as a reference may a hidden answer show through.
+      refs: [...new Set(refsFor(ctx, id, signals))].filter(
+        (r) =>
+          !ctx.limited ||
+          (id !== 'recurring' && !r.includes('credit_essentials')),
+      ),
     });
   }
   return result;

@@ -1,8 +1,20 @@
 # Estado
 
-**Fase:** detección de problemas (P03) sobre el cuestionario en dos etapas (UX-03), publicado en staging. No hay puntuación, clasificación global de riesgo ni recomendaciones.
+**Fase:** informe de diagnóstico (P04.3), en local. En staging sigue la versión anterior, con detección de problemas (P03). No hay puntuación, clasificación global de riesgo ni recomendaciones.
 
 El encargo de marca también se llamó «P01»; no es la fase P01 de [ROADMAP.md](ROADMAP.md).
+
+## P04.3: informe de diagnóstico (29 de diciembre de 2026)
+
+**Implementado en local, sin commit ni despliegue.** La pantalla final del cuestionario es ahora el informe (`DiagnosisScreen.tsx`, `Report.tsx`): situación, cifras al mes y al año, reparto del dinero, problemas por prioridad con su evidencia, ayuda, puntos a favor, simulaciones, áreas, más cifras, límites y respuestas editables. Sustituye a la revisión anterior.
+
+- La capa de diagnóstico añade el reparto, «por qué importa», la evidencia y el importe anual del descuadre. La interfaz solo da formato.
+- En combinado hay tres vistas: «Tú», «Tu hogar» y «Para compartir». Las dos del hogar no leen respuestas personales y por eso nunca dan por buenas las deudas ni el gasto recurrente.
+- El nombre opcional se pide tras elegir el modo, vive en memoria y solo aparece en las vistas propias.
+
+**Límites:** el informe es largo (de 4 a 7 pantallas en el Pixel 8 Pro); «Para compartir» no protege de quien cambie de pestaña; los textos y el orden no los ha revisado una persona experta; no hay pruebas con personas.
+
+**Verificación:** `check`, `lint`, `format:check`, `test` (316), `build` y `test:e2e` (52) PASS. Los tres modos en un Pixel 8 Pro por ADB: PASS ([TESTING.md](TESTING.md)). **NOT RUN:** TalkBack, Safari, Firefox, horizontal y zoom al 200 % del informe en el dispositivo y prueba con personas.
 
 ## P04.2: motor de diagnóstico (29 de diciembre de 2026)
 

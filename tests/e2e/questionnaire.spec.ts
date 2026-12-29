@@ -8,7 +8,7 @@ const next = (page: Page) =>
   page.getByRole('button', { name: 'Continuar', exact: true });
 const back = (page: Page) =>
   page.getByRole('button', { name: 'Volver al paso anterior' });
-const done = /Cuestionario completado|Faltan respuestas/;
+const done = /(tu diagnóstico|Diagnóstico de tu hogar|Diagnóstico del hogar)/i;
 
 type Reply = [RegExp, string | { fill: string } | { check: string[] }];
 
@@ -181,10 +181,12 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
   ]);
   const all = seen.join('\n');
   expect(all).not.toMatch(/queda por pagar|El hogar|forman el hogar/i);
-  await expect(title(page)).toHaveText('Cuestionario completado');
+  await expect(title(page)).toContainText('Tu diagnóstico');
   await expect(title(page)).toBeFocused();
   await expect(
-    page.getByText('El gasto en alimentación es cero.', { exact: true }),
+    page
+      .locator('.app-alert')
+      .getByText('El gasto en alimentación es cero.', { exact: true }),
   ).toBeVisible();
   await audit(page);
 
@@ -198,9 +200,11 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
   await food.fill('250');
   await next(page).click();
   // Nothing new to ask: straight back to the review.
-  await expect(title(page)).toHaveText('Cuestionario completado');
+  await expect(title(page)).toContainText('Tu diagnóstico');
   await expect(
-    page.getByText('El gasto en alimentación es cero.', { exact: true }),
+    page
+      .locator('.app-alert')
+      .getByText('El gasto en alimentación es cero.', { exact: true }),
   ).toHaveCount(0);
 
   // Adding a debt while editing opens only its questions.
@@ -267,6 +271,7 @@ test('combinado: termina sin importes, sin guardar ni enviar nada', async ({
   await expect(
     page.getByText('Información importante que falta'),
   ).toBeVisible();
+  await expect(page.locator('main')).toContainText('Faltan datos');
   await expect(page.locator('main')).toContainText('No lo sé:');
   await expect(page.locator('main')).not.toContainText(/0,00/);
 
@@ -500,7 +505,8 @@ test('el resumen provisional no inventa cifras y permite parar', async ({
   await expect(figure('Dinero disponible')).toContainText('3.000,00');
 
   await page.getByRole('button', { name: 'Terminar aquí y revisar' }).click();
-  await expect(title(page)).toHaveText('Faltan respuestas');
+  await expect(title(page)).toContainText('Tu diagnóstico');
+  await expect(page.getByText('Preguntas pendientes')).toBeVisible();
   await page.goBack();
   await expect(title(page)).toHaveText(overview);
 });
@@ -582,10 +588,23 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   expect(reasons).toEqual([
     'Te lo preguntamos porque queremos entender cuánto pesa la vivienda.',
   ]);
-  await expect(main).toContainText('Hay suscripciones que sobran en parte');
+  await expect(title(page)).toContainText(
+    'Los ingresos no cubren lo imprescindible y las cuotas.',
+  );
+  await expect(main).toContainText('Prioridad 1 · Atender ya');
+  await expect(main).toContainText('Por qué importa:');
+  await expect(main).toContainText('2.760,00 € al año');
 
-  for (const summary of await main.locator('.app-finding summary').all()) {
-    if (await summary.isVisible()) await summary.click();
+  const others = main.getByText(/^Otros asuntos/);
+  if (await others.count()) await others.click();
+  await expect(main).toContainText('Hay suscripciones que sobran en parte');
+  for (const summary of await main.locator('summary').all()) {
+    if (await summary.isVisible()) {
+      const open = await summary.evaluate(
+        (el) => (el.parentElement as HTMLDetailsElement).open,
+      );
+      if (!open) await summary.click();
+    }
   }
   await expect(main).toContainText(
     'Ahorro posible estimado, solo si se cambia: 12,00 € al mes, 144,00 € al año.',
@@ -627,16 +646,75 @@ test('hogar compartido: adelanta el margen y no muestra hábitos propios', async
   }
   expect(early).toBe(true);
   await finish(page, replies);
-  const own = page.getByText('Ver algo que es solo sobre ti');
-  const note = page.getByText('Indicas compras por impulso frecuentes.');
-  const household = page
-    .locator('.app-finding')
-    .filter({ hasText: 'El hogar' });
-  await expect(household.first()).toBeVisible();
-  await expect(household.getByText(/impulso/)).toHaveCount(0);
+  const main = page.locator('main');
+  const note = page.getByText('Compras por impulso a menudo.', { exact: true });
   await expect(note).toBeHidden();
-  const card = page.locator('.app-finding').filter({ has: own });
-  await card.locator('summary').first().click();
-  await own.click();
+  await main.getByText('Más cifras').click();
+  await main.getByText('Ver algo que es solo sobre ti').last().click();
   await expect(note).toBeVisible();
+  await audit(page);
+
+  for (const name of ['Tu hogar', 'Para compartir']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    // Not merely hidden: nothing personal is rendered at all.
+    expect(await main.textContent()).not.toMatch(
+      /impulso|solo sobre ti|Tu dinero propio|Comportamiento/,
+    );
+    await checkLayout(page);
+    await audit(page);
+  }
+  await expect(title(page)).toContainText('Diagnóstico del hogar');
+  expect(await main.textContent()).not.toMatch(/Tus respuestas|aportas/);
+  await expect(main.locator('[data-area="debt"]')).not.toContainText(
+    'No vemos señales',
+  );
+});
+
+test('el informe usa el nombre solo si se da y se recalcula al corregir', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/evaluacion');
+  await page.getByRole('radio', { name: 'Mis finanzas personales' }).check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('textbox', { name: 'Tu nombre (opcional)' }).fill('Ana');
+  await page.getByRole('button', { name: 'Empezar cuestionario' }).click();
+  await finish(page, [
+    [/Con quién vives/, 'Sin nadie más'],
+    [/dependen/, { fill: '0' }],
+    [/Tienes ingresos/, 'Sí'],
+    [/cantidad parecida/, 'Sí, es parecida'],
+    [/Cuánto cobras/, { fill: '1.800' }],
+    [/^Vivienda/, { fill: '600' }],
+    [/^Alimentación/, { fill: '200' }],
+    [/^Suministros|^Transporte|^Salud|^Educación/, { fill: '0' }],
+    [/^Suscripciones|^Ocio|^Otros|^Anuales/, { fill: '0' }],
+    [/Qué deudas/, { check: ['Ninguna'] }],
+    [/en cuentas y efectivo\?/, { fill: '3.000' }],
+  ]);
+  const main = page.locator('main');
+  await expect(title(page)).toContainText('Ana, este es tu diagnóstico');
+  const figures = main.locator('.report-figures');
+  await expect(figures).toContainText('1.000,00');
+  await expect(main.getByText('A dónde va el dinero')).toBeVisible();
+  await checkLayout(page);
+  await audit(page);
+
+  await main
+    .getByText(/^Gastos/)
+    .filter({ hasText: /\(\d+\)/ })
+    .click();
+  await main.getByRole('button', { name: /^Cambiar: .*en vivienda/i }).click();
+  await page.getByRole('textbox', { name: 'Vivienda' }).fill('2.500');
+  await next(page).click();
+  await finish(page);
+  await expect(title(page)).toContainText('Sale más de lo que entra');
+  await expect(main.locator('.report-problem').first()).toContainText(
+    'Prioridad 1',
+  );
+  await checkLayout(page);
+  await audit(page);
+  expect(
+    await page.evaluate(() => localStorage.length + sessionStorage.length),
+  ).toBe(0);
 });

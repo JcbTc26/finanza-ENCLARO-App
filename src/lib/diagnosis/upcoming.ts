@@ -171,6 +171,13 @@ export function upcomingSignal(ctx: Ctx, p: Projection): Signal | null {
       ? 'Los pagos de los próximos tres meses no quedan cubiertos'
       : 'Los pagos de los próximos tres meses podrían no quedar cubiertos',
     what: `En tres meses harían falta ${euros(p.need!)} y, con el dinero disponible y los ingresos previstos, habría ${p.resources ? euros(p.resources) : 'menos de lo necesario'}. Es una proyección.`,
+    why: 'Si no llega, habría que aplazar pagos o pedir prestado.',
+    evidence: [
+      { label: 'Haría falta en tres meses', value: euros(p.need!) },
+      ...(p.resources
+        ? [{ label: 'Habría en tres meses', value: euros(p.resources) }]
+        : []),
+    ],
     refs: p.refs,
     missing: ['En qué fecha vence cada pago grande.'],
     impact: null,
@@ -201,6 +208,8 @@ export function distressSignal(questionnaire: Questionnaire): Signal | null {
     confidence: 'high',
     title: 'Hay un proceso grave por deudas en marcha',
     what: `Indicas ${list.join(' y ')}.`,
+    why: 'Un proceso así suele tener plazos y conviene conocerlos cuanto antes.',
+    evidence: [],
     refs: ['answer:distress'],
     missing: ['En qué fase está y qué plazos hay.'],
     impact: null,

@@ -1,13 +1,13 @@
 # ENCLARO — instrucciones para agentes
 
 - Trabaja en este repositorio y conserva los cambios existentes. No hagas commits ni pushes salvo instrucción explícita.
-- Estado: portada (P00), selección de modo (MF-01), cuestionario adaptativo (P01), motor de cálculo (P02) y detección de problemas (P03) y motor de diagnóstico (P04.2, sin interfaz), sin despliegue. No hay puntuación ni recomendaciones. Detalle en `docs/STATUS.md`.
+- Estado: portada (P00), selección de modo (MF-01), cuestionario adaptativo (P01), motor de cálculo (P02) y detección de problemas (P03) y motor de diagnóstico (P04.2) e informe de diagnóstico (P04.3), sin desplegar. No hay puntuación ni recomendaciones. Detalle en `docs/STATUS.md`.
 - Base técnica: Astro, React solo para interacciones necesarias, TypeScript estricto, CSS con tokens en `src/styles/global.css`, Zod, Vitest y Playwright.
 - Mantén el contenido en español de España, la interfaz móvil primero y WCAG 2.2 AA como objetivo. Comprueba teclado, foco, contraste y anchos de 320, 375, 768 y escritorio al cambiar la interfaz. La emulación no sustituye a la prueba en un móvil real.
 - Conserva los originales de `docs/logos`; la marca visible usa el logo facilitado y la paleta documentada en `docs/DESIGN_SYSTEM.md`.
 - No añadas registro, correo, teléfono, conexión bancaria, analítica, rastreo, backend ni base de datos. No transmitas datos financieros a servicios externos.
 - Las respuestas financieras viven solo en memoria: nada de cookies, `localStorage`, `sessionStorage`, IndexedDB, URL ni service worker que las guarde. La interfaz avisa de que se pierden al recargar o cerrar.
-- El nombre opcional solo puede personalizar texto de la interfaz. Nunca debe influir en evaluaciones o cálculos. Hoy no se pide ni se almacena.
+- El nombre opcional solo puede personalizar texto de la interfaz. Nunca debe influir en evaluaciones o cálculos. Se pide tras elegir el modo, vive solo en memoria y no aparece en la vista para compartir.
 - Aprobado: cuestionario, lógica adaptativa, modelo de datos, comprobaciones de coherencia y motor de cálculo determinista (`src/lib/questionnaire`; reglas en `docs/P01-QUESTIONNAIRE-SPEC.md` y `docs/METHODOLOGY.md`), y detección de problemas (`src/lib/detection`; reglas, umbrales orientativos y fuentes en `docs/P03-FINANCIAL-DETECTION.md`).
 - No implementes puntuación, clasificación global de riesgo ni recomendaciones de inversión, productos o conducta hasta una fase posterior aprobada. No inventes umbrales ni reglas financieras: déjalos como pendientes.
 - El dato desconocido o no facilitado nunca es cero y los repartos nunca se suponen a partes iguales.
