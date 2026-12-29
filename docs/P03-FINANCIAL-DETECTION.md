@@ -73,7 +73,7 @@ Además hay hallazgos `insufficient` para presupuesto, deudas, liquidez, vehícu
 
 - **Gasto incompleto:** si no se puede calcular el margen pero lo imprescindible y las cuotas ya conocidos superan los ingresos, `budget.essentials_uncovered` se afirma como mínimo (P04.2).
 - **Dato desconocido:** nunca es cero. Si falta parte del gasto imprescindible, las comparaciones de «no llega» usan la suma conocida (un suelo) y lo dicen. Ese suelo nunca sirve para afirmar que sí llega.
-- **Tarjeta pagada entera:** su cuota puede repetir compras ya contadas. No se suma a lo que hay que pagar; si el descuadre solo existe contándola, queda en aviso con confianza baja.
+- **Tarjeta pagada entera:** su cuota repite compras ya contadas y no se suma a las cuotas (P06.2A). Se cuenta si se paga en parte, al mínimo, sin describir o con atrasos.
 - **Desgloses:** vivienda, vehículo, compras pequeñas y suscripciones son partes de cifras ya declaradas. Nunca se suman a ningún total.
 - **Hogar e individuo:** cada hallazgo indica su perspectiva. No se supone que nadie aporte nada ni que se reparta a partes iguales.
 - **Patrimonio:** viviendas, vehículos, inversiones y criptomonedas no cuentan como dinero disponible.
@@ -86,7 +86,7 @@ Problema, aviso, falta de información y contexto; dentro, por gravedad; despué
 
 | Cifra                      | Cálculo                                                                     |
 | -------------------------- | --------------------------------------------------------------------------- |
-| Imprescindible y cuotas    | Gasto imprescindible + cuotas − cuota de tarjetas pagadas enteras           |
+| Imprescindible y cuotas    | Gasto imprescindible + cuotas (sin tarjetas pagadas enteras)                |
 | Compras pequeñas al mes    | compras por semana × importe × 52 / 12                                      |
 | Coste del vehículo al mes  | financiación + uso + (seguro, impuestos y mantenimiento)                    |
 | Coste de vivienda conocido | hipoteca + alquiler o comunidad + suministros + gastos anuales de casa      |

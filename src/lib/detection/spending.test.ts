@@ -182,3 +182,122 @@ describe('P05.2A simulation', () => {
     ).toBe('not_calculable');
   });
 });
+
+describe('P05.2B: optional detail of declared spending', () => {
+  const detail: Replies = {
+    exp_leisure: '300',
+    exp_food: '400',
+    exp_other: '200',
+    exp_annual: '2400',
+    out_amount: '160',
+    out_times: '8',
+    delivery_amount: '80',
+    delivery_times: '4',
+    shopping_amount: '50',
+    holiday_amount: '1200',
+    spend_committed: ['holiday_amount'],
+    spend_valued: ['shopping_amount'],
+  };
+  const stable = of({
+    ...detail,
+    income_net: '3000',
+    cash: '12000',
+    saving_monthly: '800',
+  });
+  const vulnerable = of({ ...detail, income_net: '2500', cash: '200' });
+  const deficit = of({
+    ...detail,
+    income_net: '1100',
+    saving_monthly: '0',
+    cash: '300',
+  });
+
+  it('reads the same parts differently in each situation', () => {
+    expect(stable.item('out_amount')?.class).toBe('discretionary');
+    expect(vulnerable.item('out_amount')?.class).toBe('discretionary');
+    expect(deficit.item('out_amount')?.class).toBe('excessive');
+    expect(deficit.item('holiday_amount')).toMatchObject({
+      class: 'committed',
+      reducibility: 'protected',
+    });
+  });
+
+  it('offers opportunities with a positive month, without a problem', () => {
+    const found = stable.input.findings.find(
+      (f) => f.rule === 'spending.optimisation',
+    );
+    expect(found).toMatchObject({ status: 'context', severity: null });
+    expect(
+      stable.input.findings.some((f) => f.rule === 'spending.affordability'),
+    ).toBe(false);
+    const g4 = stable.view.proposals.find((p) => p.strategy === 'G4');
+    // 160 out and 80 delivery: the valued and the booked ones stay out.
+    expect(g4?.impact?.monthly).toEqual({ min: 0, max: 24_000 });
+    expect(g4?.optional).toBe(true);
+    expect(stable.view.spending.scenarios).toContainEqual(
+      expect.objectContaining({
+        id: 'less_often',
+        monthly: { min: 4_000, max: 4_000 },
+      }),
+    );
+  });
+
+  it('never counts a part twice', () => {
+    // Leisure already holds going out; delivery sits inside food, a need.
+    expect(deficit.item('out_amount')?.additive).toBe(false);
+    expect(deficit.item('delivery_amount')?.additive).toBe(true);
+    const items = deficit.view.spending.items.filter(
+      (i): i is typeof i & { amount: NonNullable<typeof i.amount> } =>
+        i.amount !== null,
+    );
+    const both = reduceSpending(items, deficit.view.baseline, {
+      leisure: 5_000,
+      out_amount: 5_000,
+    });
+    expect(both.status).toBe('not_calculable');
+    expect(
+      reduceSpending(items, deficit.view.baseline, { out_amount: 5_000 })
+        .status,
+    ).toBe('ok');
+  });
+
+  it('does not use a part larger than its category', () => {
+    const s = of({
+      exp_leisure: '100',
+      out_amount: '150',
+      income_net: '3000',
+      cash: '12000',
+    });
+    expect(s.item('out_amount')).toMatchObject({
+      class: 'unknown',
+      reducibility: 'insufficient',
+      additive: false,
+    });
+  });
+
+  it('confirmed duplicates are a declared scenario, not a saving', () => {
+    const s = of({
+      income_net: '3000',
+      cash: '12000',
+      exp_subscriptions: '45',
+      subs_issues: ['duplicate'],
+      subs_waste: '20',
+      subs_cancel: 'now',
+    });
+    expect(s.view.spending.scenarios).toContainEqual(
+      expect.objectContaining({
+        id: 'declared',
+        monthly: { min: 2_000, max: 2_000 },
+      }),
+    );
+  });
+
+  it('asks nothing of anyone by force', () => {
+    const s = of({ income_net: '3000' });
+    const asked = s.input.questionnaire.steps.filter((x) =>
+      /^(out|delivery|shopping|tech|holiday|spend)_/.test(x.question.id),
+    );
+    expect(asked.every((x) => !x.question.required)).toBe(true);
+    expect(asked.every((x) => x.tier === 'extra')).toBe(true);
+  });
+});

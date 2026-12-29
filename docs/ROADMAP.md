@@ -23,11 +23,19 @@
    - **P05.1 — Metodología:** [documento](P05.1-IMPROVEMENT-METHODOLOGY.md). _Aprobada con condiciones (M1–M9)._
    - **P05.2 — Motor del plan:** escrito y probado.
    - **P05.2A — Gasto según el contexto:** clasificación, hallazgo de asequibilidad y reducciones por categoría. _Publicado en staging; pendiente de revisión metodológica._
+   - **P05.2B — Optimización del gasto:** detalle opcional de ocio, comida a domicilio, compras, electrónica y vacaciones; oportunidades sin doble cuenta. _Implementado en local; pendiente de revisión metodológica y prueba en móvil._
    - **P05.3 — Interfaz del plan:** etapas, prioridades, simulaciones y privacidad en los tres modos. _Publicado en staging; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
 
    La puntuación sigue aplazada (D11). La revisión por una persona experta es obligatoria antes del lanzamiento público.
 
-7. **P06 — Preparación de despliegue** (antes numerada P05): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
+   **QA-04 — Coherencia de extremo a extremo:** matriz de escenarios sobre cuestionario, cálculos, hallazgos, diagnóstico, plan y simulaciones. _Hecha._
+
+7. **P06 — Puntuación de salud financiera:** [metodología](P06-FINANCIAL-SCORING-METHODOLOGY.md).
+   - **P06.1 y P06.2 — Metodología y prototipo interno:** _Escritos; sin aprobar. No se muestran._
+   - **P06.2A — Correcciones y refinamiento:** tarjetas sin doble cuenta, prioridad de los pagos próximos y prototipo 0.2. _Hecho._
+   - **P06.3 — Puntuación en la interfaz:** _No iniciada: requiere decisiones S1–S8 y revisión experta._
+
+8. **P07 — Preparación de despliegue** (antes numerada P05 y P06): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 
 Las fases posteriores son propuestas, no funciones implementadas.
 

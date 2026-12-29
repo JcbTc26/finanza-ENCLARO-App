@@ -63,6 +63,12 @@ const layout: [GroupId, string[]][] = [
   ['small', ['small_count', 'small_each', 'small_value']],
   ['subscriptions', ['subs_issues', 'subs_waste', 'subs_cancel']],
   ['season', ['season_low', 'season_income']],
+  [
+    'spendOut',
+    ['out_amount', 'out_times', 'delivery_amount', 'delivery_times'],
+  ],
+  ['spendBuy', ['shopping_amount', 'tech_amount', 'holiday_amount']],
+  ['spendKeep', ['spend_committed', 'spend_valued']],
 ];
 const byId = new Map(
   layout.flatMap(([group, ids]) => ids.map((id) => [id, group] as const)),
@@ -133,6 +139,9 @@ const titles: Record<GroupId, Title> = {
   vehicleCost: () => 'Lo que cuesta el vehículo',
   small: () => 'Compras pequeñas',
   subscriptions: () => 'Suscripciones',
+  spendOut: () => 'Salidas y comida a domicilio',
+  spendBuy: () => 'Compras y vacaciones',
+  spendKeep: () => 'Compromisos y preferencias',
   season: about(
     'Temporadas con menos ingresos',
     'Meses de menores ingresos de {x}',

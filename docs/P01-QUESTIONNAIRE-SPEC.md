@@ -16,14 +16,14 @@ La fuente de verdad es `src/lib/questionnaire/catalog.ts`. La sección «Pregunt
 
 El catálogo declara la etapa de cada pregunta (`detail` y `redundant`). Las ramas de abajo no cambian.
 
-| Etapa                           | Cuándo se pregunta                                       | Preguntas                                                                                                                                                                                                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Esencial                        | Siempre que la rama aplique                              | Hogar y dependientes; situación laboral, ingresos, estabilidad y cambios; gastos; tipos de deuda, saldo, cuota, pagador y atrasos; otras deudas y vencidos; crédito para lo básico; dinero, ahorro y no disponible                                                                                        |
-| Detalle, siempre                | Falta la información o la rama lo exige                  | Titularidad y partes; bienes; `debt_rate`, `card_payment`; `loss_months`, `drop30`, `drop30_first`; `dependant_duties`; `credit_amount`, `credit_cause`; `income_year`, `income_change_when`, `income_expected`; `earner_backup`; `upcoming`; `organisation` (solo combinado con varias personas adultas) |
-| Detalle si hay tensión          | Déficit, crédito para lo básico, atrasos o ahorro 0      | `impulse`, `unneeded`, `avoidance`, `budget`, `hidden`, `credit_compare`, `distress`; y también `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                     |
-| Detalle si el ingreso es frágil | Irregular, se espera que baje o una sola persona ingresa | `income_sources`, `one_payer`, `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                                                                                      |
-| Opcional                        | No se da el motivo anterior; se ofrece en la revisión    | Las de esas dos filas, `shared_duties` y `organisation` en modo hogar                                                                                                                                                                                                                                     |
-| Se omite                        | La respuesta ya es una cifra                             | `overspend`, salvo que falten datos de ingresos, gastos o cuotas                                                                                                                                                                                                                                          |
+| Etapa                           | Cuándo se pregunta                                       | Preguntas                                                                                                                                                                                                                                                                                 |
+| ------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Esencial                        | Siempre que la rama aplique                              | Hogar y dependientes; situación laboral, ingresos, estabilidad y cambios; gastos; tipos de deuda, saldo, cuota, pagador y atrasos; otras deudas y vencidos; crédito para lo básico; dinero, ahorro y no disponible                                                                        |
+| Detalle, siempre                | Falta la información o la rama lo exige                  | Titularidad y partes; bienes; `debt_rate`; `loss_months`, `drop30`, `drop30_first`; `dependant_duties`; `credit_amount`, `credit_cause`; `income_year`, `income_change_when`, `income_expected`; `earner_backup`; `upcoming`; `organisation` (solo combinado con varias personas adultas) |
+| Detalle si hay tensión          | Déficit, crédito para lo básico, atrasos o ahorro 0      | `impulse`, `unneeded`, `avoidance`, `budget`, `hidden`, `credit_compare`, `distress`; y también `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                     |
+| Detalle si el ingreso es frágil | Irregular, se espera que baje o una sola persona ingresa | `income_sources`, `one_payer`, `reserve`, `unexpected_cover`, `support`, `surprises`                                                                                                                                                                                                      |
+| Opcional                        | No se da el motivo anterior; se ofrece en la revisión    | Las de esas dos filas, `shared_duties` y `organisation` en modo hogar                                                                                                                                                                                                                     |
+| Se omite                        | La respuesta ya es una cifra                             | `overspend`, salvo que falten datos de ingresos, gastos o cuotas                                                                                                                                                                                                                          |
 
 - Ningún motivo de las filas anteriores usa porcentajes ni umbrales: solo hechos declarados. Las preguntas de seguimiento de [Q11](#q11--para-entenderlo-mejor-p03) usan además las señales orientativas de P03.
 - Los motivos dependen únicamente de respuestas esenciales, así que contestar el detalle no añade preguntas por detrás de la actual.
@@ -1260,6 +1260,91 @@ Preguntas de seguimiento del motor de detección. Salvo `upcoming`, que se hace 
 - **Se muestra:** con la línea de investigación «suscripciones» abierta. Hay suscripciones repetidas, sin uso o por encima.
 - **Sin dato:** admite «No lo sé», «Prefiero no responder». No se estimará ningún ahorro.
 - **Relevancia:** Solo cuenta como ahorro lo que se puede cambiar.
+
+### Detalle del gasto (P05.2B)
+
+Bloque opcional. Las cantidades son parte de categorías ya declaradas y nunca se suman a los gastos. Si superan su categoría, no se usan.
+
+#### `out_amount`
+
+- **Pregunta:** «Del ocio, ¿cuánto es en bares, restaurantes y salidas?»
+- **Tipo:** Importe al mes o a la semana. Opcional.
+- **Validación:** Cantidad de 0 o más; no se suma a ningún total.
+- **Se muestra:** Hay gasto en ocio. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». El ocio se lee en conjunto.
+- **Relevancia:** Detalle del ocio.
+
+#### `out_times`
+
+- **Pregunta:** «¿Cuántas salidas son al mes, aproximadamente?»
+- **Tipo:** Número. Opcional.
+- **Validación:** Número entero de 0 a 100.
+- **Se muestra:** Hay gasto en salidas. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se calculará el efecto.
+- **Relevancia:** Permite calcular lo que supone una salida menos.
+
+#### `delivery_amount`
+
+- **Pregunta:** «De la alimentación, ¿cuánto es comida a domicilio?»
+- **Tipo:** Importe al mes o a la semana. Opcional.
+- **Validación:** Cantidad de 0 o más; no se suma a ningún total.
+- **Se muestra:** Hay gasto en alimentación. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». La alimentación se lee en conjunto.
+- **Relevancia:** Separa la comida básica de la comida a domicilio.
+
+#### `delivery_times`
+
+- **Pregunta:** «¿Cuántos pedidos son al mes, aproximadamente?»
+- **Tipo:** Número. Opcional.
+- **Validación:** Número entero de 0 a 100.
+- **Se muestra:** Hay comida a domicilio. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se calculará el efecto.
+- **Relevancia:** Permite calcular lo que supone un pedido menos.
+
+#### `shopping_amount`
+
+- **Pregunta:** «De «otros gastos», ¿cuánto es ropa, accesorios o artículos de lujo?»
+- **Tipo:** Importe al mes o al año. Opcional.
+- **Validación:** Cantidad de 0 o más; no se suma a ningún total.
+- **Se muestra:** Hay otros gastos. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Se leen en conjunto.
+- **Relevancia:** Detalle de otros gastos.
+
+#### `tech_amount`
+
+- **Pregunta:** «De «otros gastos», ¿cuánto es electrónica?»
+- **Tipo:** Importe al mes o al año. Opcional.
+- **Validación:** Cantidad de 0 o más; no se suma a ningún total.
+- **Se muestra:** Hay otros gastos. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Se leen en conjunto.
+- **Relevancia:** Detalle de otros gastos.
+
+#### `holiday_amount`
+
+- **Pregunta:** «De los gastos anuales, ¿cuánto son vacaciones?»
+- **Tipo:** Importe al año o al mes. Opcional.
+- **Validación:** Cantidad de 0 o más; no se suma a ningún total.
+- **Se muestra:** Hay gastos anuales. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Se leen en conjunto.
+- **Relevancia:** Separa las vacaciones de seguros e impuestos.
+
+#### `spend_committed`
+
+- **Pregunta:** «¿Alguno está ya comprometido?»
+- **Tipo:** Elección múltiple. Opcional.
+- **Opciones:** las partidas detalladas; Ninguno.
+- **Se muestra:** Hay compras, electrónica o vacaciones detalladas. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». Se tratará como no comprometido.
+- **Relevancia:** Lo comprometido no se puede recortar ahora.
+
+#### `spend_valued`
+
+- **Pregunta:** «¿Cuáles quieres mantener como están?»
+- **Tipo:** Elección múltiple. Opcional.
+- **Opciones:** las partidas detalladas; Ninguno.
+- **Se muestra:** Hay algún gasto detallado. Con el dinero sin alcanzar va en el detalle; si no, entre las opcionales.
+- **Sin dato:** admite «No lo sé», «Prefiero no responder». No se conocerán las preferencias.
+- **Relevancia:** No se propone recortar lo asumible que se valora.
 
 #### `upcoming`
 

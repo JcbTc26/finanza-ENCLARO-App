@@ -67,6 +67,7 @@ export type StrategyId =
   | 'G1'
   | 'G2'
   | 'G3'
+  | 'G4'
   | 'L1'
   | 'L2'
   | 'L3'

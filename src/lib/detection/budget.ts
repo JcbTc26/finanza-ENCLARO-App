@@ -52,9 +52,6 @@ const figures = (scope: Scope) => [
   ...(scope.flow ? [{ label: 'Margen al mes', value: euros(scope.flow) }] : []),
 ];
 
-const doubled =
-  'Hay una tarjeta que se paga entera: si sus compras ya están en los gastos, se cuentan dos veces y el descuadre podría no existir.';
-
 const habitRefs = ['impulse', 'unneeded', 'budget'];
 
 function habits(base: Base): string[] {
@@ -105,7 +102,7 @@ function circumstances(base: Base, scope: Scope): string[] {
 export function budget(base: Base): void {
   const household = base.scopes.find((s) => s.perspective === 'household');
   for (const scope of base.scopes) {
-    const { perspective, income, committed, floor, flow, cardFull } = scope;
+    const { perspective, income, committed, floor, flow } = scope;
     const common = {
       category: 'budget' as const,
       perspective,
@@ -151,29 +148,14 @@ export function budget(base: Base): void {
       continue;
     }
 
-    // Here the card is counted, and the doubt shows as low confidence.
-    const needs = floor && {
-      min: floor.min + cardFull,
-      max: floor.max + cardFull,
-    };
+    const needs = floor;
     const uncovered = needs !== null && income.max < needs.min;
     if (uncovered || flow.max < 0) {
-      // Does the gap depend on instalments that may be counted twice?
-      const fragile =
-        cardFull > 0 &&
-        (uncovered ? income.max >= floor!.min : flow.max + cardFull >= 0);
       const shared = {
         ...common,
         status: 'problem' as const,
-        ...(fragile && {
-          confidence: 'low' as const,
-          missing: [
-            'Si la cuota de la tarjeta repite compras ya contadas en los gastos.',
-          ],
-        }),
         context: [
           ...common.context,
-          ...(fragile ? [doubled] : []),
           ...(uncovered && !committed ? [PARTIAL_ESSENTIAL] : []),
         ],
       };

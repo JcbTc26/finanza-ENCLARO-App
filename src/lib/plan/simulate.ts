@@ -80,7 +80,7 @@ export function reduceRecurring(
  * more than is spent on it.
  */
 export function reduceSpending(
-  items: { id: string; label: string; amount: Range }[],
+  items: { id: string; label: string; amount: Range; within?: string }[],
   baseline: Baseline,
   cuts: Record<string, number>,
 ): Simulation {
@@ -92,6 +92,15 @@ export function reduceSpending(
   if (over) {
     return failed(
       `No se puede recortar más de lo que se gasta en ${over.label.toLowerCase()}.`,
+      uses,
+    );
+  }
+  // A category and its own detail are the same money.
+  const twice = chosen.find((i) => i.within && cuts[i.within]);
+  if (twice) {
+    const parent = items.find((i) => i.id === twice.within);
+    return failed(
+      `${twice.label} ya está dentro de ${parent?.label.toLowerCase() ?? 'su categoría'}: indica solo una de las dos.`,
       uses,
     );
   }

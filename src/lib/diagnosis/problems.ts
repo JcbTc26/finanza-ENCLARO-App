@@ -26,6 +26,7 @@ type Role = Problem['related'][number]['role'];
 type Group =
   | 'arrears'
   | 'shortfall'
+  | 'upcoming'
   | 'liquidity'
   | 'credit'
   | 'income'
@@ -39,6 +40,8 @@ const groups: {
   level: Level;
   anchors: string[];
   related: Record<string, Role>;
+  /** Which signals may open it, when not all of its rules do. */
+  opens?: (signal: Signal) => boolean;
 }[] = [
   {
     id: 'arrears',
@@ -69,6 +72,14 @@ const groups: {
       'debt.cash_advance': 'coping',
       'spending.affordability': 'opportunity',
     },
+  },
+  {
+    // Known payments that are not covered in any case the figures allow.
+    id: 'upcoming',
+    level: 2,
+    anchors: ['obligations.upcoming_shortfall'],
+    related: { 'liquidity.low_buffer': 'consequence' },
+    opens: (s) => s.severity === 'high',
   },
   {
     id: 'liquidity',
@@ -158,7 +169,7 @@ function consolidate(signals: Signal[]): Grouped[] {
   for (const group of groups) {
     const free = () => raised.filter((s) => !taken.has(s.id));
     const anchors = group.anchors.flatMap((rule) =>
-      free().filter((s) => s.rule === rule),
+      free().filter((s) => s.rule === rule && (group.opens?.(s) ?? true)),
     );
     const first = anchors[0];
     if (!first) continue;
@@ -343,7 +354,9 @@ function circumstances(ctx: Ctx, group: Group): Statement[] {
   const out: Statement[] = [];
   const say = (text: string, ...ids: string[]) =>
     out.push(statement('fact', 'circumstance', text, answered(ctx, ...ids)));
-  if (!['shortfall', 'liquidity', 'arrears', 'income'].includes(group))
+  if (
+    !['shortfall', 'upcoming', 'liquidity', 'arrears', 'income'].includes(group)
+  )
     return out;
   if (facts.dependants.length) {
     const count = facts.dependants.length;
@@ -469,12 +482,13 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
 
   const grouped = consolidate(ctx.signals);
   const hasShortfall = grouped.some((g) => g.group.id === 'shortfall');
+  const hasUpcoming = grouped.some((g) => g.group.id === 'upcoming');
   const built = grouped.map(({ group, anchor, related }): Problem => {
     const members = [anchor, ...related.map((r) => r.signal)];
     const has = (...rules: string[]) =>
       members.some((s) => rules.includes(s.rule));
     const uncovered = has('budget.essentials_uncovered');
-    const short = group.id === 'shortfall' || group.id === 'liquidity';
+    const short = ['shortfall', 'upcoming', 'liquidity'].includes(group.id);
     const level: Level =
       group.id === 'shortfall' &&
       has('budget.essentials_uncovered', 'housing.compromises_essentials')
@@ -510,7 +524,10 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
     // Each gap appears once, from the figures, never as a sum of causes.
     // The gap belongs to one problem: the shortfall one when there is one.
     const gapHere =
-      group.id === 'shortfall' || (group.id === 'liquidity' && !hasShortfall);
+      group.id === 'shortfall' ||
+      (!hasShortfall &&
+        (group.id === 'upcoming' ||
+          (group.id === 'liquidity' && !hasUpcoming)));
     const monthlyGap =
       gapHere && flow && flow.min < 0
         ? { min: Math.max(0, -flow.max), max: -flow.min }
@@ -518,14 +535,8 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
     const essentialGap =
       uncovered && scope.floor && scope.income
         ? {
-            min: Math.max(
-              0,
-              scope.floor.min + scope.cardFull - scope.income.max,
-            ),
-            max: Math.max(
-              0,
-              scope.floor.max + scope.cardFull - scope.income.min,
-            ),
+            min: Math.max(0, scope.floor.min - scope.income.max),
+            max: Math.max(0, scope.floor.max - scope.income.min),
           }
         : null;
     const periodGap = has('obligations.upcoming_shortfall')

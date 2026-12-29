@@ -11,7 +11,7 @@ import {
   type MoneyInput,
   type Range,
 } from '../questionnaire/money';
-import { adultIncome, amount, tallyPayments } from '../questionnaire/totals';
+import { adultIncome, amount, settledCard } from '../questionnaire/totals';
 import type { Instance } from '../questionnaire/types';
 import type { Confidence, Finding } from './types';
 
@@ -37,10 +37,7 @@ export interface Scope {
   flow: Range | null;
   essential: Range | null;
   debt: Range | null;
-  /**
-   * Essential spending plus instalments, a month. Cards paid in full are left
-   * out: counting them could repeat purchases already in the spending.
-   */
+  /** Essential spending plus instalments, a month. */
   committed: Range | null;
   /**
    * The least that has to be paid: the same sum over what is known. Safe for
@@ -48,8 +45,8 @@ export interface Scope {
    */
   floor: Range | null;
   cash: Range | null;
-  /** Instalments of cards paid in full: may repeat purchases already spent. */
-  cardFull: number;
+  /** A card paid in full was left out of the instalments. */
+  cardExcluded: boolean;
 }
 
 export interface Draft extends Omit<
@@ -90,11 +87,11 @@ export const PARTIAL_ESSENTIAL =
   'Falta parte del gasto esencial o de las cuotas: la cifra real puede ser mayor.';
 
 export const CARD_EXCLUDED =
-  'No se cuenta la tarjeta que se paga entera, para no repetir compras.';
+  'La tarjeta que se paga entera no se suma como cuota: esas compras ya están en los gastos.';
 
-/** Short of money even without what a full card payment might repeat. */
+/** Short of money in every case the figures allow. */
 export const short = (scope: Scope) =>
-  scope.flow !== null && scope.flow.max + scope.cardFull < 0;
+  scope.flow !== null && scope.flow.max < 0;
 
 export type Emit = (draft: Draft) => void;
 
@@ -130,17 +127,6 @@ function scope(
   const atLeast = (o: Outcome) =>
     o.status === 'partial' ? o.knownSubtotal : value(o);
   const essentialFloor = atLeast(view.essentialExpenses);
-  const full = facts.debts.filter(
-    (d) => facts.known('card_payment', d.key) === 'full',
-  );
-  const cardFull = tallyPayments(
-    { ...facts, debts: full },
-    perspective,
-  ).monthly().min;
-  const withoutCard = (r: Range) => ({
-    min: Math.max(0, r.min - cardFull),
-    max: Math.max(0, r.max - cardFull),
-  });
   return {
     perspective,
     view,
@@ -148,14 +134,12 @@ function scope(
     flow: value(view.cashFlow),
     essential,
     debt,
-    committed: essential && debt ? withoutCard(add(essential, debt)) : null,
+    committed: essential && debt ? add(essential, debt) : null,
     floor: essentialFloor
-      ? withoutCard(
-          add(essentialFloor, atLeast(view.debtService) ?? { min: 0, max: 0 }),
-        )
+      ? add(essentialFloor, atLeast(view.debtService) ?? { min: 0, max: 0 })
       : null,
     cash: value(view.availableCash),
-    cardFull,
+    cardExcluded: facts.debts.some((d) => settledCard(facts, d)),
   };
 }
 

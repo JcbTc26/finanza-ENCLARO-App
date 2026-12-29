@@ -1,7 +1,7 @@
 import { euros } from '../../lib/detection/base';
 import {
+  classLabel,
   reducibilityLabels,
-  spendingClasses,
   type SpendingAnalysis,
 } from '../../lib/detection/spending';
 import { monthsText } from '../../lib/diagnosis/insights';
@@ -128,7 +128,7 @@ function Stages({ items }: { items: Proposal[] }) {
 
 /** Which expense, how it is read and why. Amounts inside others are marked. */
 function Spending({ spending }: { spending: SpendingAnalysis }) {
-  const { items, reasons } = spending;
+  const { items, reasons, pressure } = spending;
   if (!items.length) return null;
   return (
     <details className="report-more" data-spending>
@@ -139,9 +139,9 @@ function Spending({ spending }: { spending: SpendingAnalysis }) {
           <li key={i.id} data-class={i.class}>
             <h3>{i.label}</h3>
             <p>
-              <strong>{spendingClasses[i.class]}</strong>
+              <strong>{classLabel(i.class, pressure)}</strong>
               {i.amount && ` · ${euros(i.amount)} al mes`}
-              {!i.additive && ' (incluido en otro gasto)'}
+              {(!i.additive || i.within) && ' (incluido en otro gasto)'}
             </p>
             <p>{i.why}</p>
             <p className="app-muted">{reducibilityLabels[i.reducibility]}.</p>

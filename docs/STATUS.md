@@ -1,5 +1,20 @@
 # Estado
 
+## P06.2A: correcciones críticas y puntuación 0.2 (29 de diciembre de 2026)
+
+- Tarjeta pagada entera: ya no se suma a los gastos. Pagos próximos sin cubrir: problema propio, en el titular y en la fase de protección.
+- Puntuación experimental `p06-experimental-0.2`, sin interfaz. **NO GO para P06.3** hasta decidir S1–S8 con revisión experta.
+
+## P06.1 y P06.2: puntuación experimental (29 de diciembre de 2026, sin publicar)
+
+- [Metodología](P06-FINANCIAL-SCORING-METHODOLOGY.md) y prototipo en `src/lib/score`. **No aprobada y no visible en la aplicación.**
+- No cambia cálculos, hallazgos ni pantallas. Pendiente: decisiones S1–S8 y revisión experta.
+
+## P05.2B y QA-04 (29 de diciembre de 2026, sin publicar)
+
+- Detalle opcional del gasto (hasta nueve preguntas), oportunidades con margen positivo, escenarios comparables y estrategia G4. Reglas en [METHODOLOGY.md](METHODOLOGY.md).
+- Matriz de coherencia en [TESTING.md](TESTING.md): sin defectos de cálculo ni de privacidad conocidos. Pixel 8 Pro bloqueado; revisión experta pendiente.
+
 ## RELEASE-02: plan de mejora en staging (29 de diciembre de 2026)
 
 **Publicado:** <https://enclaro-staging.netlify.app>, commit `d9f47b2` (QA-03A, P05.2, P05.2A, P05.3 y UX-06). `main` no se ha tocado.

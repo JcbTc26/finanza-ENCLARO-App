@@ -97,7 +97,7 @@ El principal de una hipoteca cuenta una vez, como saldo. La cuota no se resta de
 
 Las preguntas de gasto piden no incluir cuotas de deudas ni compras a plazos: se preguntan aparte y se restan una vez. El motor no puede detectar una cuota escrita también como gasto.
 
-**Límite abierto (tarjetas):** quien paga todo el saldo cada mes y declara esa cifra como cuota, cuenta dos veces las compras que ya están en sus gastos. Cambiarlo requiere aprobar una regla.
+**Tarjetas (P06.2A):** la cuota de una tarjeta que se paga entera cada mes no se suma: liquida compras que ya están en los gastos. Se sigue contando si se paga en parte o al mínimo, si no se ha dicho cómo se paga o si tiene atrasos; los préstamos y compras a plazos se cuentan siempre. El saldo sigue en las deudas. Por eso `card_payment` se pregunta en la fase esencial. Quien no describa el pago puede ver las compras contadas dos veces.
 
 ### Dinero no disponible
 
@@ -181,12 +181,27 @@ Reglas de prudencia:
 
 Con situación incompatible se emite `spending.affordability` como aviso; con situación frágil, como contexto. El diagnóstico lo cuelga del déficit cuando existe, sin abrir un segundo problema, y el plan usa la suma discrecional como máximo de la estrategia G3.
 
-**Información que el cuestionario no recoge** (no se ha añadido ninguna pregunta):
+### Optimización del gasto (P05.2B)
 
-| Falta                                    | Hoy se ve dentro de                         | Posible seguimiento, pendiente de aprobación                                 |
-| ---------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| Bares y restaurantes, comida a domicilio | Ocio, alimentación o compras pequeñas       | «Del ocio, ¿cuánto es comer o beber fuera?», solo con situación incompatible |
-| Ropa, accesorios, lujo, electrónica      | Otros gastos                                | «De otros gastos, ¿cuánto se podría aplazar?»                                |
-| Vacaciones                               | Gastos anuales, junto a seguros e impuestos | «De los gastos anuales, ¿cuánto se puede aplazar?»                           |
-| Alcohol                                  | No se distingue                             | Ninguno: se trata como ocio, sin inferir hábitos                             |
-| Permanencia en otros contratos           | No se sabe                                  | Solo si se va a proponer cambiar de suministrador                            |
+**Preguntas:** bloque opcional de hasta nueve, en tres pantallas: salidas y comida a domicilio (importe y veces al mes); ropa y lujo, electrónica y vacaciones; compromisos y preferencias. Cada cantidad es parte de una categoría ya declarada (ocio, alimentación, otros o anuales) y solo se pregunta si esa categoría es mayor que cero. Con la línea de investigación de gasto abierta van en el detalle; si no, entre las opcionales. Nadie está obligado a desglosar.
+
+**Lectura de cada parte:**
+
+| Situación                  | Clase                                   |
+| -------------------------- | --------------------------------------- |
+| Sin presión                | Discrecional y asumible                 |
+| Frágil                     | Discrecional                            |
+| Incompatible               | Difícil de sostener hoy                 |
+| Comprometida (lo indica)   | Comprometido por contrato, sin recorte  |
+| Mayor que su categoría     | Faltan datos para clasificarlo; no suma |
+| Repetida, sin uso o de más | Posible ineficiencia                    |
+
+**Sin doble cuenta:** una parte dentro del ocio no se suma; una parte dentro de alimentación, otros o anuales (categorías que no se consideran discrecionales) sí entra en el máximo ajustable. Las partes que comparten categoría no pueden superarla juntas. En las simulaciones no se puede recortar a la vez una categoría y su detalle. Las compras pequeñas pueden solaparse con salidas y comida a domicilio y no se suman a ellas.
+
+**Impacto:** solo aritmética sobre lo declarado. «Una vez menos al mes» es el importe mínimo dividido entre las veces indicadas. No hay porcentajes de ahorro supuestos. Todo es hipótesis, no ahorro conseguido.
+
+**Con margen positivo:** se emite `spending.optimisation` como contexto (sin gravedad ni problema) y el plan ofrece la estrategia opcional G4 en consolidación. Lo que se quiere mantener no se propone recortar.
+
+**Vehículo:** se muestra su coste como parte de otras categorías; no se suma ni se propone suprimirlo si es necesario.
+
+**Sigue sin recogerse:** alcohol (no se infiere ningún hábito), permanencias de otros contratos y el uso de servicios distintos de las suscripciones.

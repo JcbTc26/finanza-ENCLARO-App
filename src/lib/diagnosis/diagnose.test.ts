@@ -265,6 +265,22 @@ describe('P04.2 scenarios', () => {
     expect(view.scenarios.map((s) => s.id)).not.toContain('expected_drop:a1');
   });
 
+  it('ranks a confirmed upcoming shortfall above a short cushion', () => {
+    const { view } = ahead('2000');
+    expect(view.problems[0]!.id).toMatch(/^upcoming:/);
+    expect(view.situation.headline).toBe(
+      'Los pagos de los próximos tres meses no quedan cubiertos.',
+    );
+  });
+
+  it('words a possible upcoming shortfall as possible', () => {
+    const { view } = ahead('1400');
+    expect(view.problems.map((p) => p.id.split(':')[0])).not.toContain(
+      'upcoming',
+    );
+    expect(view.situation.headline).toContain('podrían no quedar cubiertos');
+  });
+
   it('dates an imminent drop and simulates it apart from today', () => {
     const { view } = personal({
       income_change: 'down',
@@ -359,7 +375,7 @@ describe('P04.2 scenarios', () => {
     expect(view.figures.map((f) => f.id)).not.toContain('monthly_margin');
   });
 
-  it('S17: a gap that depends on a full card is to be confirmed', () => {
+  it('S17: a card paid in full is not a second expense', () => {
     const { view } = personal({
       income_net: '1100',
       exp_leisure: '0',
@@ -369,10 +385,7 @@ describe('P04.2 scenarios', () => {
       card_payment: 'full',
       saving_monthly: '0',
     });
-    expect(problem(view, 'shortfall')).toMatchObject({
-      confidence: 'low',
-      confirmFirst: true,
-    });
+    expect(problem(view, 'shortfall')).toBeUndefined();
   });
 
   it('S18: shows the TAE without classifying it', () => {
@@ -510,8 +523,9 @@ describe('households and priorities', () => {
       loss_months: 'over6',
     });
     expect(view.problems.filter((p) => p.impact.monthlyGap)).toHaveLength(1);
-    expect(problem(view, 'liquidity')!.explanations).toEqual([]);
-    expect(problem(view, 'liquidity')!.confidence).toBe('medium');
+    // A confirmed shortfall has its own problem and still no second gap.
+    expect(problem(view, 'upcoming')!.explanations).toEqual([]);
+    expect(problem(view, 'upcoming')!.confidence).toBe('medium');
     expect(view.declared.map((s) => s.text).join(' ')).toContain(
       'No coincide con las cifras',
     );

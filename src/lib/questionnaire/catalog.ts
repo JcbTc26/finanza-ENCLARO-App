@@ -119,6 +119,173 @@ function unsteady(c: Context): boolean {
   );
 }
 
+/* P05.2B: parts of figures already declared. Optional and never added. */
+const positive = (value: unknown) => {
+  const money = value as { min?: string; max?: string } | undefined;
+  return (parseAmount(money?.max ?? money?.min ?? '') ?? 0) > 0;
+};
+const spendDetail = {
+  section: 'Q11' as const,
+  detail: ((s) =>
+    s.investigate.has('small')
+      ? 'ayuda a ver dónde hay margen sin tocar lo necesario'
+      : null) as Reason,
+};
+const spentOn = (parent: string) => (c: Context) =>
+  positive(c.known(`exp_${parent}`));
+
+export const spendParts = [
+  ['out_amount', 'Bares, restaurantes y salidas'],
+  ['delivery_amount', 'Comida a domicilio'],
+  ['shopping_amount', 'Ropa, accesorios y lujo'],
+  ['tech_amount', 'Electrónica'],
+  ['holiday_amount', 'Vacaciones'],
+] as const;
+const answeredParts = (ids: readonly string[]) => (c: Context) =>
+  spendParts.filter(([id]) => ids.includes(id) && positive(c.known(id)));
+const committable = ['shopping_amount', 'tech_amount', 'holiday_amount'];
+const everyPart = spendParts.map(([id]) => id);
+
+const spendQuestions: Question[] = [
+  {
+    ...spendDetail,
+    id: 'out_amount',
+    type: 'money',
+    periods: ['monthly', 'weekly'],
+    allow: [...all],
+    appliesText: 'Hay gasto en ocio',
+    applies: spentOn('leisure'),
+    text: 'Del ocio, ¿cuánto es en bares, restaurantes y salidas?',
+    short: 'Del ocio: bares, restaurantes y salidas',
+    help: 'Es parte de lo ya indicado: no se suma otra vez.',
+    relevance: 'Detalle del ocio.',
+    missing: 'El ocio se lee en conjunto.',
+  },
+  {
+    ...spendDetail,
+    id: 'out_times',
+    type: 'count',
+    min: 0,
+    max: 100,
+    allow: [...all],
+    appliesText: 'Hay gasto en salidas',
+    applies: (c) => positive(c.known('out_amount')),
+    text: '¿Cuántas salidas son al mes, aproximadamente?',
+    short: 'Salidas al mes',
+    relevance: 'Permite calcular lo que supone una salida menos.',
+    missing: 'No se calculará el efecto de salir menos veces.',
+  },
+  {
+    ...spendDetail,
+    id: 'delivery_amount',
+    type: 'money',
+    periods: ['monthly', 'weekly'],
+    allow: [...all],
+    appliesText: 'Hay gasto en alimentación',
+    applies: spentOn('food'),
+    text: 'De la alimentación, ¿cuánto es comida a domicilio?',
+    short: 'De la alimentación: comida a domicilio',
+    help: 'Es parte de lo ya indicado: no se suma otra vez.',
+    relevance: 'Separa la comida básica de la comida a domicilio.',
+    missing: 'La alimentación se lee en conjunto.',
+  },
+  {
+    ...spendDetail,
+    id: 'delivery_times',
+    type: 'count',
+    min: 0,
+    max: 100,
+    allow: [...all],
+    appliesText: 'Hay comida a domicilio',
+    applies: (c) => positive(c.known('delivery_amount')),
+    text: '¿Cuántos pedidos son al mes, aproximadamente?',
+    short: 'Pedidos al mes',
+    relevance: 'Permite calcular lo que supone un pedido menos.',
+    missing: 'No se calculará el efecto de pedir menos veces.',
+  },
+  {
+    ...spendDetail,
+    id: 'shopping_amount',
+    type: 'money',
+    periods: ['monthly', 'annual'],
+    allow: [...all],
+    appliesText: 'Hay otros gastos',
+    applies: spentOn('other'),
+    text: 'De «otros gastos», ¿cuánto es ropa, accesorios o artículos de lujo?',
+    short: 'De «otros gastos»: ropa, accesorios y lujo',
+    relevance: 'Detalle de otros gastos.',
+    missing: 'Los otros gastos se leen en conjunto.',
+  },
+  {
+    ...spendDetail,
+    id: 'tech_amount',
+    type: 'money',
+    periods: ['monthly', 'annual'],
+    allow: [...all],
+    appliesText: 'Hay otros gastos',
+    applies: spentOn('other'),
+    text: 'De «otros gastos», ¿cuánto es electrónica?',
+    short: 'De «otros gastos»: electrónica',
+    relevance: 'Detalle de otros gastos.',
+    missing: 'Los otros gastos se leen en conjunto.',
+  },
+  {
+    ...spendDetail,
+    id: 'holiday_amount',
+    type: 'money',
+    periods: ['annual', 'monthly'],
+    allow: [...all],
+    appliesText: 'Hay gastos anuales',
+    applies: spentOn('annual'),
+    text: 'De los gastos anuales, ¿cuánto son vacaciones?',
+    short: 'De los gastos anuales: vacaciones',
+    relevance: 'Separa las vacaciones de seguros e impuestos.',
+    missing: 'Los gastos anuales se leen en conjunto.',
+  },
+  {
+    ...spendDetail,
+    id: 'spend_committed',
+    type: 'multi',
+    allow: [...all],
+    appliesText: 'Hay compras o vacaciones detalladas',
+    applies: (c) => answeredParts(committable)(c).length > 0,
+    options: (c) => [
+      ...opts(
+        ...answeredParts(committable)(c).map(
+          ([id, label]): [string, string] => [id, label],
+        ),
+      ),
+      none('Ninguno'),
+    ],
+    text: '¿Alguno está ya comprometido?',
+    short: 'Ya comprometido',
+    help: 'Una reserva pagada, una compra a plazos o una permanencia.',
+    relevance: 'Lo comprometido no se puede recortar ahora.',
+    missing: 'Se tratará como no comprometido.',
+  },
+  {
+    ...spendDetail,
+    id: 'spend_valued',
+    type: 'multi',
+    allow: [...all],
+    appliesText: 'Hay algún gasto detallado',
+    applies: (c) => answeredParts(everyPart)(c).length > 0,
+    options: (c) => [
+      ...opts(
+        ...answeredParts(everyPart)(c).map(([id, label]): [string, string] => [
+          id,
+          label,
+        ]),
+      ),
+      none('Ninguno'),
+    ],
+    text: '¿Cuáles quieres mantener como están?',
+    short: 'Quiero mantener',
+    relevance: 'No se propone recortar lo asumible que se valora.',
+    missing: 'No se conocerán tus preferencias.',
+  },
+];
+
 export const groupTitles: Partial<Record<GroupId, (c: Context) => string>> = {
   basics: (c) =>
     household(c)
@@ -976,7 +1143,6 @@ export const blocks: Block[] = [
       {
         id: 'card_payment',
         short: 'Cómo pagas la tarjeta',
-        detail: because('hay una tarjeta de crédito'),
         section: 'Q04',
         type: 'single',
         required: true,
@@ -1782,6 +1948,7 @@ export const blocks: Block[] = [
         relevance: 'Solo cuenta como ahorro lo que se puede cambiar.',
         missing: 'No se estimará ningún ahorro.',
       },
+      ...spendQuestions,
       {
         id: 'upcoming',
         section: 'Q11',

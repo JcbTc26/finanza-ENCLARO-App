@@ -1,8 +1,9 @@
 import { mortgagePayments } from './triggers';
-import { euros, short, type Base, type Scope } from './base';
+import { euros, money, short, type Base, type Scope } from './base';
 import { spendingRefs } from './budget';
 import type { Finding } from './types';
 import type { Range } from '../questionnaire/money';
+import { spendParts } from '../questionnaire/catalog';
 
 /*
  * P05.2A: what each expense is, and whether it can be afforded, read from the
@@ -15,8 +16,8 @@ export const spendingClasses = {
   optimisable: 'Necesario, con posible margen',
   discretionary: 'Discrecional',
   excessive: 'Difícil de sostener hoy',
-  underused: 'Sin uso o repetido',
-  unknown: 'Depende del caso',
+  underused: 'Posible ineficiencia',
+  unknown: 'Faltan datos para clasificarlo',
 } as const;
 export type SpendingClass = keyof typeof spendingClasses;
 
@@ -26,10 +27,17 @@ export const reducibilityLabels = {
   declared_essential: 'Lo marcas como esencial: depende de tu caso',
   insufficient: 'Faltan datos para valorarlo',
   protected: 'No se propone recortarlo',
+  valued: 'Quieres mantenerlo',
 } as const;
 export type Reducibility = keyof typeof reducibilityLabels;
 
 export type Pressure = 'incompatible' | 'fragile' | 'none' | 'unknown';
+
+/** An affordable expense is not a problem, and is named as such. */
+export const classLabel = (kind: SpendingClass, pressure: Pressure) =>
+  kind === 'discretionary' && pressure === 'none'
+    ? 'Discrecional y asumible'
+    : spendingClasses[kind];
 
 export interface SpendingItem {
   /** Catalogue category, or a part of one. */
@@ -43,14 +51,66 @@ export interface SpendingItem {
   additive: boolean;
   why: string;
   alternatives: string[];
+  /** The category this is a detail of: both are never cut at once. */
+  within?: string;
+  /** What one occasion costs, when the person said how often. */
+  perTime?: number;
+}
+
+/** A hypothetical or declared change, to compare. Never an achieved saving. */
+export interface SpendingScenario {
+  id: 'declared' | 'less_often';
+  label: string;
+  monthly: Range;
 }
 
 export interface SpendingAnalysis {
+  scenarios: SpendingScenario[];
   pressure: Pressure;
   /** Facts behind the pressure, ready to read. */
   reasons: string[];
   items: SpendingItem[];
 }
+
+const parts: Record<
+  (typeof spendParts)[number][0],
+  { within: string; times?: string; alternatives: string[] }
+> = {
+  out_amount: {
+    within: 'leisure',
+    times: 'out_times',
+    alternatives: [
+      'Salir menos veces al mes.',
+      'Elegir sitios o planes más baratos.',
+    ],
+  },
+  delivery_amount: {
+    within: 'food',
+    times: 'delivery_times',
+    alternatives: ['Pedir menos veces.', 'Recoger el pedido o cocinar.'],
+  },
+  shopping_amount: {
+    within: 'other',
+    alternatives: [
+      'Aplazar las compras que no sean necesarias.',
+      'Fijar un tope al mes.',
+    ],
+  },
+  tech_amount: {
+    within: 'other',
+    alternatives: [
+      'Aplazar la compra o alargar la vida de lo que ya funciona.',
+      'Comparar opciones reacondicionadas o más sencillas.',
+    ],
+  },
+  holiday_amount: {
+    within: 'annual',
+    alternatives: [
+      'Ajustar fechas, duración o destino.',
+      'Apartar el dinero antes en lugar de financiarlo.',
+    ],
+  },
+};
 
 interface Category {
   label: string;
@@ -230,7 +290,11 @@ export function analyseSpending(
   ): SpendingItem => ({
     id,
     label,
-    class: tight && !declared(id) ? 'excessive' : 'discretionary',
+    class: !amount
+      ? 'unknown'
+      : tight && !declared(id)
+        ? 'excessive'
+        : 'discretionary',
     reducibility: !amount
       ? 'insufficient'
       : declared(id)
@@ -329,6 +393,32 @@ export function analyseSpending(
     });
   }
 
+  if (scope === base.main) {
+    items.push(...details(base, items, tight));
+    const car = found.find(
+      (f) =>
+        f.perspective === scope.perspective &&
+        (f.rule === 'vehicle.compromises_budget' ||
+          f.rule === 'vehicle.necessary_cost') &&
+        f.impact,
+    );
+    if (car?.impact) {
+      const needed = car.rule === 'vehicle.necessary_cost';
+      items.push({
+        id: 'vehicle',
+        label: 'Vehículo',
+        class: 'optimisable',
+        reducibility: needed ? 'declared_essential' : 'potential',
+        amount: car.impact.monthly,
+        additive: false,
+        why: needed
+          ? 'Lo necesitas: se pueden comparar costes, no suprimirlo.'
+          : 'Su coste está repartido entre transporte, cuotas y gastos anuales.',
+        alternatives: ['Comparar seguro, uso y financiación.'],
+      });
+    }
+  }
+
   // Parts of the figures above: shown, never added.
   if (!limited && scope === base.main) {
     const issues = base.known('subs_issues');
@@ -339,6 +429,7 @@ export function analyseSpending(
         id: 'subscriptions_waste',
         label: 'Suscripciones sin uso o repetidas',
         class: cancel === 'later' ? 'committed' : 'underused',
+        within: 'subscriptions',
         reducibility: !waste
           ? 'insufficient'
           : cancel === 'now'
@@ -366,7 +457,12 @@ export function analyseSpending(
       items.push({
         id: 'small_spending',
         label: 'Compras pequeñas frecuentes',
-        class: tight && worth !== 'yes' ? 'excessive' : 'discretionary',
+        class:
+          tight && worth !== 'yes'
+            ? 'excessive'
+            : worth === 'no'
+              ? 'underused'
+              : 'discretionary',
         reducibility: !amount
           ? 'insufficient'
           : worth === 'no'
@@ -385,7 +481,109 @@ export function analyseSpending(
     }
   }
 
-  return { pressure, reasons, items };
+  return { pressure, reasons, items, scenarios: scenariosOf(items) };
+}
+
+/** The optional detail of categories already declared. */
+function details(
+  base: Base,
+  items: SpendingItem[],
+  tight: boolean,
+): SpendingItem[] {
+  const list = (id: string) => {
+    const chosen = base.known(id);
+    return Array.isArray(chosen) ? (chosen as string[]) : [];
+  };
+  const committed = list('spend_committed');
+  const valued = list('spend_valued');
+  return spendParts.flatMap(([id, label]) => {
+    const amount = base.amount(id);
+    if (!amount || amount.max === 0) return [];
+    const { within, times, alternatives } = parts[id];
+    const parent = base.amount(`exp_${within}`);
+    if (!parent || parent.max === 0) return [];
+    // Details of one category cannot add up to more than the category.
+    const together = spendParts.reduce(
+      (n, [other]) =>
+        parts[other].within === within ? n + (base.amount(other)?.min ?? 0) : n,
+      0,
+    );
+    const exceeds = together > parent.max;
+    const booked = committed.includes(id);
+    const kept = valued.includes(id);
+    const count = times ? Number(base.known(times) ?? 0) : 0;
+    const category = items.find((i) => i.id === within);
+    const counted =
+      category?.class === 'discretionary' || category?.class === 'excessive';
+    const item: SpendingItem = {
+      id,
+      label,
+      class: exceeds
+        ? 'unknown'
+        : booked
+          ? 'committed'
+          : tight && !kept
+            ? 'excessive'
+            : 'discretionary',
+      reducibility: exceeds
+        ? 'insufficient'
+        : booked
+          ? 'protected'
+          : kept
+            ? 'valued'
+            : 'potential',
+      amount,
+      additive: !counted && !exceeds,
+      within,
+      why: exceeds
+        ? 'Supera lo indicado en su categoría: conviene revisar las cifras.'
+        : booked
+          ? 'Ya está comprometido: no se puede cambiar ahora.'
+          : tight
+            ? kept
+              ? 'Quieres mantenerlo, pero hoy compite con pagos necesarios.'
+              : 'Hoy compite con gastos esenciales o pagos comprometidos.'
+            : kept
+              ? 'Cabe en la situación actual y lo valoras.'
+              : 'Se puede ajustar si te interesa; no es un problema por sí mismo.',
+      alternatives: booked
+        ? ['Tenerlo en cuenta antes de repetirlo.']
+        : alternatives,
+    };
+    if (count > 0 && !exceeds && !booked) {
+      item.perTime = Math.round(amount.min / count);
+    }
+    return [item];
+  });
+}
+
+function scenariosOf(items: SpendingItem[]): SpendingScenario[] {
+  const out: SpendingScenario[] = [];
+  const declared = items.filter(
+    (i) =>
+      (i.id === 'subscriptions_waste' || i.id === 'small_spending') &&
+      i.reducibility === 'confirmed' &&
+      i.amount,
+  );
+  if (declared.length) {
+    out.push({
+      id: 'declared',
+      label: `Dejar lo que indicas que sobra (${declared.map((i) => i.label.toLowerCase()).join(' y ')})`,
+      monthly: total(declared),
+    });
+  }
+  const often = items.filter(
+    (i) => i.perTime && i.reducibility === 'potential',
+  );
+  if (often.length) {
+    const sum = often.reduce((n, i) => n + i.perTime!, 0);
+    out.push({
+      id: 'less_often',
+      label: `Una vez menos al mes en: ${often.map((i) => i.label.toLowerCase()).join(' y ')}`,
+      monthly: { min: sum, max: sum },
+    });
+  }
+  return out;
 }
 
 /** Discretionary money that could be looked at, each euro counted once. */
@@ -404,6 +602,42 @@ export const total = (items: SpendingItem[]): Range => ({
   max: items.reduce((n, i) => n + i.amount!.max, 0),
 });
 
+/** Affordable detail a person could adjust: context, never a problem. */
+function opportunity(base: Base, scope: Scope, items: SpendingItem[]) {
+  const list = items.filter(
+    (i) =>
+      i.within && i.perTime !== undefined && i.reducibility === 'potential',
+  );
+  const open = items.filter(
+    (i) =>
+      spendParts.some(([id]) => id === i.id) && i.reducibility === 'potential',
+  );
+  if (!open.length) return;
+  const sum = total(open);
+  base.emit({
+    category: 'spending',
+    perspective: scope.perspective,
+    rule: 'spending.optimisation',
+    status: 'context',
+    refs: [...detailRefs],
+    title: 'Hay gasto que podrías ajustar si te interesa',
+    what: `${open.map((i) => `${i.label}: ${euros(i.amount!)}`).join('; ')}. Suman ${euros(sum)} al mes (${euros({ min: sum.min * 12, max: sum.max * 12 })} al año).`,
+    why: 'Cabe en la situación actual. No es un problema ni un ahorro conseguido.',
+    context: list.map(
+      (i) =>
+        `${i.label}: una vez menos al mes son unos ${money(i.perTime!)} (${money(i.perTime! * 12)} al año).`,
+    ),
+  });
+}
+
+const detailRefs = [
+  ...spendParts.map(([id]) => id as string),
+  'out_times',
+  'delivery_times',
+  'spend_committed',
+  'spend_valued',
+];
+
 /**
  * Says so when discretionary spending does not fit the situation. With a
  * comfortable month nothing is raised, whatever the amount.
@@ -411,7 +645,10 @@ export const total = (items: SpendingItem[]): Range => ({
 export function spending(base: Base, found: Finding[]): void {
   for (const scope of base.scopes) {
     const { pressure, reasons, items } = analyseSpending(base, scope, found);
-    if (pressure !== 'incompatible' && pressure !== 'fragile') continue;
+    if (pressure !== 'incompatible' && pressure !== 'fragile') {
+      opportunity(base, scope, items);
+      continue;
+    }
     const list = items.filter(
       (i) =>
         i.additive &&
@@ -431,7 +668,7 @@ export function spending(base: Base, found: Finding[]): void {
       status: tight ? 'warning' : 'context',
       severity: 'moderate',
       figures: true,
-      refs: [...spendingRefs],
+      refs: [...spendingRefs, ...detailRefs],
       title: tight
         ? 'Hay gasto no imprescindible que hoy cuesta sostener'
         : 'Hay gasto no imprescindible a tener presente',

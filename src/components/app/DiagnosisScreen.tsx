@@ -299,7 +299,8 @@ function Answers({
         <section>
           <h2>Preguntas opcionales</h2>
           <p className="app-muted">
-            No cambian las cifras. Añaden contexto sobre hábitos y apoyos.
+            No cambian las cifras. Añaden contexto sobre hábitos, apoyos y en
+            qué se va el gasto.
           </p>
           {button(extra[0]!.id, 'Responder', 'preguntas opcionales')}
         </section>

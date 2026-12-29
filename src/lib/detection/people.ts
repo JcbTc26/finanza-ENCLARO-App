@@ -86,7 +86,7 @@ export function income(base: Base): void {
         context: [
           'La media de tres meses no se trata como un ingreso estable.',
           ...(committed ? [] : [PARTIAL_ESSENTIAL]),
-          ...(scope.cardFull ? [CARD_EXCLUDED] : []),
+          ...(scope.cardExcluded ? [CARD_EXCLUDED] : []),
         ],
         missing: seasonal.length
           ? ['Cuántos meses dura la temporada baja.']
@@ -194,7 +194,7 @@ export function household(base: Base): void {
         ],
         context: [
           ...(home.committed ? [] : [PARTIAL_ESSENTIAL]),
-          ...(home.cardFull ? [CARD_EXCLUDED] : []),
+          ...(home.cardExcluded ? [CARD_EXCLUDED] : []),
           ...(facts.dependants.length
             ? [`Personas dependientes: ${facts.dependants.length}.`]
             : []),
@@ -220,7 +220,7 @@ export function household(base: Base): void {
       refs: [...incomeRefs, ...spendingRefs, ...debtRefs],
       calculations: ['individual.cashFlow', 'household.cashFlow'],
       title: 'El hogar cubre sus gastos, pero tus ingresos no cubren los tuyos',
-      what: `En conjunto quedan ${euros(home.flow)} al mes, pero a ti te faltan al menos ${money(-(individual.flow!.max + individual.cardFull))}.`,
+      what: `En conjunto quedan ${euros(home.flow)} al mes, pero a ti te faltan al menos ${money(-individual.flow!.max)}.`,
       why: 'Dependes de lo que aporten otras personas o de tus ahorros.',
       evidence: [
         { label: 'Tus ingresos al mes', value: euros(individual.income!) },

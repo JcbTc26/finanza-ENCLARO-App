@@ -65,7 +65,7 @@ function personMonth(ctx: Ctx, adult: Instance, month: string): Month {
 }
 
 export function project(ctx: Ctx): Projection {
-  const { base, figures, people, asOf, scope } = ctx;
+  const { base, figures, people, asOf } = ctx;
   const upcoming = base.amount('upcoming');
   const cash = complete(figures.availableCash);
   const spending = complete(figures.expenses);
@@ -94,7 +94,7 @@ export function project(ctx: Ctx): Projection {
   if (!upcoming || !cash || !spending || !yearly || !debt) return unknown;
 
   // The yearly costs already spread over the months may be the same payments.
-  const low = 3 * (spending.min - yearly.max + debt.min - scope.cardFull);
+  const low = 3 * (spending.min - yearly.max + debt.min);
   const need = {
     min: Math.max(upcoming.min, low + upcoming.min),
     max: 3 * (spending.max + debt.max) + upcoming.max,

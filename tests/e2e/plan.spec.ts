@@ -39,6 +39,8 @@ test('personal: prioridades, simulación y cambio de una respuesta', async ({
     [/tus ingresos netos/, { fill: '1.000' }],
     [/^Vivienda/, { fill: '900' }],
     [/^Ocio/, { fill: '100' }],
+    [/bares, restaurantes y salidas/, { fill: '40' }],
+    [/Cuántas salidas/, { fill: '4' }],
     [/en cuentas y efectivo\?/, { fill: '500' }],
     [/superan a los ingresos/, { check: ['Con ahorros'] }],
     [/ahorras en un mes/, { fill: '0' }],
@@ -57,25 +59,38 @@ test('personal: prioridades, simulación y cambio de una respuesta', async ({
   await expect(shown).toHaveCount(3);
   const reading = main.locator('[data-spending]');
   await reading.locator('summary').click();
-  await expect(reading.locator('[data-class="excessive"]')).toContainText(
-    'Ocio',
-  );
+  await expect(
+    reading.locator('[data-class="excessive"]').first(),
+  ).toContainText('Ocio');
   await expect(reading.locator('[data-class="optimisable"]')).toContainText(
     'Alimentación',
   );
+  await expect(reading).toContainText('Bares, restaurantes y salidas');
+  await expect(reading).toContainText('incluido en otro gasto');
   await checkLayout(page);
   await audit(page);
 
   const spending = main.locator('[data-simulation="recurring"]');
   await spending.locator('summary').click();
-  await spending.getByLabel(/Cuánto reducirías/).fill('60');
+  const scenarios = spending.locator('[data-scenarios]');
+  await expect(scenarios).toContainText('Una vez menos al mes');
+  await expect(scenarios).toContainText('No son ahorro conseguido');
+  // A category and its own detail are not cut at once.
+  const leisure = spending.getByLabel(/Cuánto reducirías en ocio/);
+  const out = spending.getByLabel(/Cuánto reducirías en bares/);
+  await leisure.fill('20');
+  await out.fill('20');
+  await spending.getByRole('button', { name: 'Simular' }).click();
+  await expect(spending).toContainText('indica solo una de las dos');
+  await out.fill('');
+  await leisure.fill('60');
   await spending.getByRole('button', { name: 'Simular' }).click();
   await expect(spending).toContainText(
     'Resultado simulado: no es tu situación actual',
   );
   await expect(spending).toContainText('Hoy, margen mensual real');
   // A new figure clears the old result.
-  await spending.getByLabel(/Cuánto reducirías/).fill('5.000');
+  await leisure.fill('5.000');
   await expect(spending.locator('.plan-result')).toHaveCount(0);
   await spending.getByRole('button', { name: 'Simular' }).click();
   await expect(spending).toContainText('No se puede recortar más');

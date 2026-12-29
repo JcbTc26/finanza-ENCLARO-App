@@ -188,8 +188,7 @@ export function debt(base: Base): void {
   for (const scope of base.scopes) {
     const income = scope.income;
     if (!scope.debt || !income || income.min <= 0) continue;
-    // Full card payments are purchases, not borrowing.
-    const paid = Math.max(0, scope.debt.min - scope.cardFull);
+    const paid = scope.debt.min;
     if (paid <= screening.debtBurden * income.max) continue;
     base.emit({
       rule: 'debt.high_burden',
@@ -286,7 +285,7 @@ export function liquidity(base: Base): void {
       : []),
   ];
 
-  const gap = short(scope) ? -(flow!.max + scope.cardFull) : 0;
+  const gap = short(scope) ? -flow!.max : 0;
   if (gap > 0 && cash.max < gap) {
     base.emit({
       ...common,
@@ -320,7 +319,7 @@ export function liquidity(base: Base): void {
       context: [
         ...context,
         ...(committed ? [] : [PARTIAL_ESSENTIAL]),
-        ...(scope.cardFull ? [CARD_EXCLUDED] : []),
+        ...(scope.cardExcluded ? [CARD_EXCLUDED] : []),
         'La orientación de Finanzas para Todos es de tres a seis meses de gastos fijos, y depende de cada caso.',
       ],
       changes: ['Ahorro accesible que no se haya indicado.'],

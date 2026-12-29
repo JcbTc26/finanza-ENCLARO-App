@@ -209,11 +209,26 @@ function debtsUnknown(facts: Facts, tally: Tally): void {
   if (!Array.isArray(facts.known('debt_types'))) tally.lack('debt_types');
 }
 
+/**
+ * A card paid in full each month settles purchases that are already in the
+ * spending: it is not a further payment. Anything else is kept: a card not
+ * described, paid in part, or behind.
+ */
+export const settledCard = (facts: Facts, debt: Instance) =>
+  facts.known('card_payment', debt.key) === 'full' &&
+  facts.known('debt_arrears', debt.key) !== 'yes';
+
 /** Monthly debt service actually paid, which is not the same as liability. */
 export function tallyPayments(facts: Facts, perspective: Perspective): Tally {
   const tally = new Tally();
   debtsUnknown(facts, tally);
   for (const debt of facts.debts) {
+    if (settledCard(facts, debt)) {
+      tally.assumptions.add(
+        `«${debt.label}»: se paga entera cada mes; no se suma porque esas compras ya están en los gastos.`,
+      );
+      continue;
+    }
     const full = () => addAnswer(tally, facts, 'debt_payment', debt.key);
     if (!facts.asked('debt_payer', debt.key)) {
       tally.assumptions.add(

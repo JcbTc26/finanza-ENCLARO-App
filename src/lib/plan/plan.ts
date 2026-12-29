@@ -97,6 +97,7 @@ const often = ['often', 'always'];
 const grounds: Partial<Record<StrategyId, string>> = {
   F1: 'Faltan datos o hay cifras sin confirmar.',
   G3: 'Has marcado gastos como no esenciales.',
+  G4: 'Has detallado gastos que se podrían ajustar.',
   L1: 'Has indicado gastos anuales o pagos próximos.',
   L2: 'El dinero disponible no llega a la referencia de protección.',
   I1: 'Tus ingresos cambian a lo largo del año.',
@@ -144,7 +145,12 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   const covers = (id: string) =>
     Array.isArray(cover) && (cover as string[]).includes(id);
   const late = has('debt.arrears', 'debt.overdue_bills') || covers('unpaid');
-  const protecting = view.problems.some((p) => p.override !== null) || distress;
+  // Known payments that are not covered come before anything long term.
+  const unmet = rule('obligations.upcoming_shortfall').some(
+    (s) => s.severity === 'high',
+  );
+  const protecting =
+    view.problems.some((p) => p.override !== null) || distress || unmet;
 
   const upcoming = main ? base.amount('upcoming') : null;
   const liquidity = liquidityReference(ctx, upcoming);
@@ -277,7 +283,10 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   }
   if (distress) add('N3', { triggers: ['distress.reported'] });
   if (has('obligations.upcoming_shortfall')) {
-    add('N4', { triggers: ['obligations.upcoming_shortfall'] });
+    add('N4', {
+      triggers: ['obligations.upcoming_shortfall'],
+      ...(unmet && { stage: 'protection' as const }),
+    });
   }
   if (uncovered) {
     const aids = current(AIDS, ctx.asOf);
@@ -510,6 +519,22 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
         i.alternatives.map((a) => `${i.label}: ${a}`),
       ),
       impactNote: `Como mucho ${money(sum.max)} al mes: ${loose.map((i) => `${i.label.toLowerCase()} ${euros(i.amount!)}`).join(', ')}. No hace falta quitarlo todo.`,
+    });
+  }
+
+  const open = spending.items.filter(
+    (i) => i.within && i.alternatives.length && i.reducibility === 'potential',
+  );
+  const detailed = open.filter((i) => i.id.endsWith('_amount'));
+  if (!tight && detailed.length) {
+    const sum = total(detailed.map((i) => ({ ...i, amount: i.amount! })));
+    add('G4', {
+      triggers: ['spending.optimisation'],
+      impact: impactOf({ min: 0, max: sum.max }, 'hypothetical'),
+      options: detailed.flatMap((i) =>
+        i.alternatives.map((a) => `${i.label}: ${a}`),
+      ),
+      impactNote: `Como mucho ${money(sum.max)} al mes. No hace falta cambiar nada.`,
     });
   }
 

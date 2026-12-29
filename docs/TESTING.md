@@ -206,3 +206,60 @@ Recorrido completo solo con teclado, lector de pantalla, zoom al 200 %, contrast
 - `npm test`: 384 superadas (15 archivos). Escenarios de gasto en `src/lib/detection/spending.test.ts`: déficit, margen holgado, atrasos, poco dinero, ingresos irregulares, necesidades sin marcar, ocio marcado como esencial, suscripciones, datos que faltan y privacidad del hogar.
 - `npm run test:e2e`: 56 superadas. `tests/e2e/plan.spec.ts` cubre los tres modos a 320 px, simulaciones, edición y privacidad.
 - Pixel 8 Pro por ADB: plan en modo personal, hogar y conjunto (vistas propia, del hogar y para compartir), y después lectura del gasto y reducción por categoría en modo personal. Sin desbordamiento. La lectura del gasto no se ha repetido en el teléfono en los modos hogar y conjunto.
+
+## QA-04: coherencia de extremo a extremo (29 de diciembre de 2026)
+
+Sobre el árbol de trabajo con P05.2B, sin publicar. Matriz en `src/lib/qa-04.fixtures.ts` y `src/lib/qa-04.test.ts`; las cifras esperadas se calcularon a mano.
+
+| Escenario                                            | Resultado |
+| ---------------------------------------------------- | --------- |
+| Ingresos bajos con gasto sostenible                  | PASS      |
+| Ingresos altos con déficit estructural               | PASS      |
+| Esenciales por encima de los ingresos                | PASS      |
+| Vivienda que pesa demasiado                          | PASS      |
+| Vehículo necesario / prescindible                    | PASS      |
+| Deudas y recibos vencidos                            | PASS      |
+| Hogar sin deudas                                     | PASS      |
+| Patrimonio alto sin liquidez                         | PASS      |
+| Ingresos irregulares y estacionales                  | PASS      |
+| Dependientes y un solo ingreso                       | PASS      |
+| Hogar estable                                        | PASS      |
+| Persona vulnerable en un hogar estable               | PASS      |
+| Deuda compartida con titular externo                 | PASS      |
+| Mismo gasto discrecional en distintas situaciones    | PASS      |
+| Información ausente, estimada y contradictoria       | PASS      |
+| Pagos extraordinarios próximos                       | PASS      |
+| Edición de respuestas sin restos                     | PASS      |
+| Privacidad: respuestas propias no cambian el hogar   | PASS      |
+| Móvil: emulación a 320 px y más, teclado, foco, axe  | PASS      |
+| Cabeceras y `noindex` de staging (versión `d9f47b2`) | PASS      |
+| Artefacto compilado sin correos, claves ni rutas     | PASS      |
+| Pixel 8 Pro por ADB                                  | BLOCKED   |
+| TalkBack, Safari, Firefox, prueba con personas       | NOT RUN   |
+
+**Pixel 8 Pro:** conectado y reconocido, pero con la pantalla bloqueada. No se ha intentado desbloquear.
+
+**Defectos confirmados y corregidos:**
+
+- Un detalle incluido en alimentación, otros o anuales se mostraba sin indicar «incluido en otro gasto» (introducido en P05.2B, corregido antes de publicar).
+- El texto de las preguntas opcionales no mencionaba el detalle del gasto.
+
+No se ha demostrado ningún defecto en los cálculos de P02.
+
+**Limitaciones de metodología y decisiones para una persona experta:**
+
+- Pagar la tarjeta entera y declararlo como cuota cuenta las compras dos veces (ya documentado en P02).
+- Un pago próximo no cubierto se agrupa bajo el colchón reducido (nivel 3, urgencia «cercana», como fija P04.2): el titular no lo nombra. Decidir si debe encabezar.
+- Con recibos vencidos y una deuda atrasada, el título nombra los recibos; el atraso de la deuda va como asunto relacionado.
+- La bajada de temporada se evalúa como hallazgo, no entra en el margen mensual.
+- Umbrales orientativos (30 %, 40 %, 3 meses) y textos sin revisión profesional.
+
+**Verificación final (QA-04, P05.2B y P06.2):** `check`, `lint`, `format:check` y `build` sin errores; 460 pruebas unitarias superadas y 1 omitida a propósito (dinero propio, no aplica en modo hogar); 56 de navegador superadas. El prototipo de puntuación se describe en [P06](P06-FINANCIAL-SCORING-METHODOLOGY.md).
+
+## P06.2A (29 de diciembre de 2026)
+
+`check`, `lint`, `format:check` y `build` sin errores; 486 pruebas unitarias superadas y 1 omitida; 56 de navegador superadas.
+
+- **Prueba omitida:** «el dinero propio no llega a la vista del hogar» se ejecuta en modo combinado y se omite en modo hogar (`it.runIf`), donde no existen preguntas de dinero propio y no hay nada que filtrar. No oculta ningún fallo.
+- **Regresiones añadidas:** tarjeta entera, parcial, mínimo, sin describir y con atrasos; préstamo a plazos; pagos próximos seguros y posibles; puntuación en fronteras, salto del margen cero y privacidad del hogar.
+- **Pixel 8 Pro:** BLOCKED. El teléfono dejó de aparecer en ADB antes de la prueba final. La prueba parcial anterior (versión previa a P06.2A) solo confirmó el teclado real sin tapar el campo y la vuelta atrás desde la primera pregunta.

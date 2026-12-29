@@ -326,20 +326,30 @@ describe('debt and credit', () => {
     expect(card('partial').get('debt.revolving')?.severity).toBe('moderate');
   });
 
-  it('does not confirm a deficit that may be double counting', () => {
-    const r = card('full', {
-      income_net: '1500',
-      exp_housing: '400',
-      exp_food: '300',
-      exp_leisure: '400',
-      debt_payment: '500',
-      debt_balance: '500',
-    });
-    expect(r.get('budget.deficit')).toMatchObject({
-      status: 'warning',
-      confidence: 'low',
-      severity: 'high',
-    });
+  // 1.100 of spending, 1.500 of income and a card of 500.
+  const spender = {
+    income_net: '1500',
+    exp_housing: '400',
+    exp_food: '300',
+    exp_leisure: '400',
+    debt_payment: '500',
+    debt_balance: '500',
+  };
+
+  it('does not add a full card payment to the spending it settles', () => {
+    expect(card('full', spender).rules).not.toContain('budget.deficit');
+  });
+
+  it.each(['partial', 'minimum', 'unknown'])(
+    'keeps counting a card paid %s',
+    (payment) => {
+      expect(card(payment, spender).rules).toContain('budget.deficit');
+    },
+  );
+
+  it('keeps counting a card that is behind, whatever the usual habit', () => {
+    const r = card('full', { ...spender, debt_arrears: 'yes' });
+    expect(r.rules).toContain('budget.deficit');
   });
 
   it('separates regular from occasional credit for essentials', () => {

@@ -1,3 +1,4 @@
+import { CARD_EXCLUDED } from '../detection/base';
 import { euros, money, percent } from '../detection/base';
 import { screening } from '../detection/sources';
 import { mortgagePayments } from '../detection/triggers';
@@ -231,10 +232,9 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
       refs: answered(ctx, 'upcoming'),
     });
   }
-  if (scope.cardFull && flow) {
+  if (scope.cardExcluded && flow) {
     const margin = out.find((f) => f.id === 'monthly_margin')!;
-    margin.note =
-      'La tarjeta que se paga entera puede contar compras dos veces.';
+    margin.note = CARD_EXCLUDED;
   }
   return out;
 }
@@ -709,6 +709,9 @@ export function situation(
   const noCash = find(ctx, 'liquidity.cannot_cover_shortfall');
   const short = find(ctx, 'liquidity.low_buffer');
   const covered = ctx.main ? complete(view.essentialAndDebtCoverage) : null;
+  const ahead = find(ctx, 'obligations.upcoming_shortfall');
+  // Confirmed only when no figures within the answers would cover them.
+  const unmet = ahead?.severity === 'high';
 
   const headline = uncovered
     ? 'Los ingresos no cubren los gastos esenciales y las cuotas.'
@@ -719,23 +722,29 @@ export function situation(
         : flow && flow.max < 0
           ? behind
             ? 'Los gastos superan a los ingresos y hay pagos atrasados.'
-            : 'Los gastos superan a los ingresos: la situación no es sostenible.'
+            : unmet
+              ? 'Los gastos superan a los ingresos y no se cubren los pagos próximos.'
+              : 'Los gastos superan a los ingresos: la situación no es sostenible.'
           : behind
             ? 'Hay pagos atrasados o un proceso por deudas: es lo primero que conviene mirar.'
-            : !flow
-              ? 'Con lo que has contado no se puede saber si el dinero alcanza.'
-              : flow.min < 0
-                ? 'Algunos meses podría faltar dinero.'
-                : short
-                  ? 'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.'
-                  : found.length
-                    ? 'Los ingresos cubren el mes, con aspectos que conviene revisar.'
-                    : ctx.limited
-                      ? 'Los ingresos cubren el mes. Esta vista no permite descartar otros problemas.'
-                      : list.find((d) => d.id === 'sustainability')!.state ===
-                          'no_signals'
-                        ? 'No vemos señales de presión en lo que has contado.'
-                        : 'Los ingresos cubren el mes, pero faltan datos para valorar el resto.';
+            : unmet
+              ? 'Los pagos de los próximos tres meses no quedan cubiertos.'
+              : !flow
+                ? 'Con lo que has contado no se puede saber si el dinero alcanza.'
+                : flow.min < 0
+                  ? 'Algunos meses podría faltar dinero.'
+                  : ahead
+                    ? 'Los ingresos cubren el mes, pero los pagos de los próximos tres meses podrían no quedar cubiertos.'
+                    : short
+                      ? 'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.'
+                      : found.length
+                        ? 'Los ingresos cubren el mes, con aspectos que conviene revisar.'
+                        : ctx.limited
+                          ? 'Los ingresos cubren el mes. Esta vista no permite descartar otros problemas.'
+                          : list.find((d) => d.id === 'sustainability')!
+                                .state === 'no_signals'
+                            ? 'No vemos señales de presión en lo que has contado.'
+                            : 'Los ingresos cubren el mes, pero faltan datos para valorar el resto.';
 
   const statements: Statement[] = [];
   if (flow) {

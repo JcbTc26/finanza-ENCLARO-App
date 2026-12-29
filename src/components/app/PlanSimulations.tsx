@@ -252,7 +252,8 @@ interface Common {
 const lowerable = (view: PlanView) =>
   view.spending.items.filter(
     (i): i is SpendingItem & { amount: Range } =>
-      i.additive &&
+      (i.additive || (i.within !== undefined && i.id.endsWith('_amount'))) &&
+      i.reducibility !== 'protected' &&
       i.id !== 'housing' &&
       i.amount !== null &&
       (i.class === 'discretionary' ||
@@ -262,29 +263,55 @@ const lowerable = (view: PlanView) =>
 
 function Recurring({ view, onResult }: Common) {
   const items = lowerable(view);
+  const { scenarios } = view.spending;
   return (
-    <Form
-      id="sim-recurring"
-      fields={items.map((i) => ({
-        name: i.id,
-        label:
-          i.class === 'optimisable'
-            ? `${i.label}: cuánto menos con una opción más barata`
-            : `Cuánto reducirías en ${i.label.toLowerCase()} al mes`,
-        detail: `Hoy: ${euros(i.amount)} al mes.`,
-        optional: true,
-      }))}
-      onResult={onResult}
-      run={(v) => {
-        const cuts = Object.fromEntries(
-          items.flatMap((i) => {
-            const cut = v[i.id];
-            return cut === undefined ? [] : [[i.id, cut]];
-          }),
-        );
-        return monthly(view, reduceSpending(items, view.baseline, cuts));
-      }}
-    />
+    <>
+      {scenarios.length > 0 && (
+        <div data-scenarios>
+          <p className="app-muted">
+            Escenarios hipotéticos para comparar. No son ahorro conseguido y no
+            se suman entre sí.
+          </p>
+          <dl className="report-evidence">
+            {scenarios.map((s) => (
+              <div key={s.id}>
+                <dt>{s.label}</dt>
+                <dd>
+                  {euros(s.monthly)} al mes ·{' '}
+                  {euros({
+                    min: s.monthly.min * 12,
+                    max: s.monthly.max * 12,
+                  })}{' '}
+                  al año
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      <Form
+        id="sim-recurring"
+        fields={items.map((i) => ({
+          name: i.id,
+          label:
+            i.class === 'optimisable'
+              ? `${i.label}: cuánto menos con una opción más barata`
+              : `Cuánto reducirías en ${i.label.toLowerCase()} al mes`,
+          detail: `Hoy: ${euros(i.amount)} al mes.`,
+          optional: true,
+        }))}
+        onResult={onResult}
+        run={(v) => {
+          const cuts = Object.fromEntries(
+            items.flatMap((i) => {
+              const cut = v[i.id];
+              return cut === undefined ? [] : [[i.id, cut]];
+            }),
+          );
+          return monthly(view, reduceSpending(items, view.baseline, cuts));
+        }}
+      />
+    </>
   );
 }
 
