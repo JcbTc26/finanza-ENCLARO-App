@@ -1,7 +1,7 @@
 # ENCLARO — instrucciones para agentes
 
 - Trabaja en este repositorio y conserva los cambios existentes. No hagas commits ni pushes salvo instrucción explícita.
-- Estado: portada (P00), selección de modo (MF-01), cuestionario adaptativo (P01), motor de cálculo (P02) y detección de problemas (P03) y motor de diagnóstico (P04.2) e informe de diagnóstico (P04.3), publicados en staging. El plan de mejora (P05.2 motor, P05.3 interfaz) y el análisis del gasto según el contexto (P05.2A) están en local, sin publicar. No hay puntuación ni recomendaciones de inversión o productos. Detalle en `docs/STATUS.md`.
+- Estado: portada (P00), selección de modo (MF-01), cuestionario adaptativo (P01), motor de cálculo (P02) y detección de problemas (P03) y motor de diagnóstico (P04.2) e informe de diagnóstico (P04.3), publicados en staging. El plan de mejora (P05.2 motor, P05.3 interfaz) y el análisis del gasto según el contexto (P05.2A) están publicados en staging. No hay puntuación ni recomendaciones de inversión o productos. Detalle en `docs/STATUS.md`.
 - Base técnica: Astro, React solo para interacciones necesarias, TypeScript estricto, CSS con tokens en `src/styles/global.css`, Zod, Vitest y Playwright.
 - Mantén el contenido en español de España, la interfaz móvil primero y WCAG 2.2 AA como objetivo. Comprueba teclado, foco, contraste y anchos de 320, 375, 768 y escritorio al cambiar la interfaz. La emulación no sustituye a la prueba en un móvil real.
 - Conserva los originales de `docs/logos`; la marca visible usa el logo facilitado y la paleta documentada en `docs/DESIGN_SYSTEM.md`.

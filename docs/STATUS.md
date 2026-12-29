@@ -1,8 +1,22 @@
 # Estado
 
+## RELEASE-02: plan de mejora en staging (29 de diciembre de 2026)
+
+**Publicado:** <https://enclaro-staging.netlify.app>, commit `d9f47b2` (QA-03A, P05.2, P05.2A, P05.3 y UX-06). `main` no se ha tocado.
+
+| Comprobación en la URL real                                                | Resultado |
+| -------------------------------------------------------------------------- | --------- |
+| Archivos JS y CSS idénticos a la compilación de `d9f47b2`                  | PASS      |
+| `noindex, nofollow`, política de contenido, HSTS y resto de cabeceras; 404 | PASS      |
+| Diagnóstico y plan en modo personal, hogar y conjunto, a 375 px con axe    | PASS      |
+| Vistas «Tu hogar» y «Para compartir» sin datos personales                  | PASS      |
+| Sin peticiones externas, errores, cookies ni almacenamiento                | PASS      |
+
+Limitaciones: contenido sin revisión experta; faltan TalkBack, Safari, Firefox, prueba con personas y la comprobación de la versión publicada en un móvil real. El identificador del despliegue no se ha consultado en el panel de Netlify.
+
 ## P05.3 y P05.2A: plan de mejora y análisis del gasto (29 de diciembre de 2026)
 
-En local, **sin commit ni publicar**. El punto de recuperación anterior es el commit `af72da9`.
+Publicado en staging con RELEASE-02 (commit `d9f47b2`).
 
 - Pantalla «Tu plan de mejora financiera» desde el informe: situación, objetivo, hasta tres prioridades por etapa, más estrategias, simulaciones, aplazamientos, ayuda y límites. Al cambiar una respuesta se recalcula todo.
 - Gasto clasificado según el contexto, sin umbrales y sin preguntas nuevas ([METHODOLOGY.md](METHODOLOGY.md)).
