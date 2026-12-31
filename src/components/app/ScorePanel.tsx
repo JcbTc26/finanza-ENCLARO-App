@@ -71,12 +71,13 @@ const missingTexts: Record<string, string> = {
   arrears: 'si hay pagos atrasados',
   lowest_income: 'cuánto entra en los meses flojos',
   inconsistent_figures: 'revisar las cifras que no coinciden entre sí',
+  wide_range:
+    'afinar las cifras aproximadas: con ellas el resultado puede cambiar demasiado',
 };
 
 const confidenceTexts = {
   high: 'Alta: cifras exactas y coherentes, tal como se han declarado.',
   medium: 'Media: hay cifras aproximadas o detalles sin confirmar.',
-  low: 'Baja: según la cifra final, la situación cambia.',
 } as const;
 
 const limitationTexts = {
@@ -88,9 +89,6 @@ const limitationTexts = {
 
 const number = ({ min, max }: Range) =>
   min === max ? `${min}` : `De ${min} a ${max}`;
-
-const situation = ({ min, max }: Range) =>
-  bandOf(min) === bandOf(max) ? bandOf(min) : `${bandOf(min)} o ${bandOf(max)}`;
 
 /** Said next to the band, so that savings never make it read as fine. */
 const flags: Partial<Record<WarningId, string>> = {
@@ -106,6 +104,20 @@ const flagged = (warnings: Warning[]) =>
   warnings
     .filter((w) => w.confirmed && w.critical)
     .flatMap((w) => flags[w.id] ?? []);
+
+/** A serious condition replaces a reassuring name; it never sits beside it. */
+function situation(score: number, warnings: Warning[]) {
+  const band = bandOf(score);
+  const sure = flagged(warnings);
+  if (sure.length) {
+    const text = sure.join(', ');
+    return score < 40
+      ? `${band}, ${text}`
+      : text.charAt(0).toUpperCase() + text.slice(1);
+  }
+  const open = warnings.some((w) => w.critical);
+  return open && score >= 80 ? `${band}, con avisos por confirmar` : band;
+}
 
 const tone = (score: number, alert: boolean) =>
   alert || score < 40 ? 'bad' : score < 80 ? 'mid' : 'good';
@@ -260,8 +272,8 @@ export default function ScorePanel(props: Props) {
             )}
           </div>
           <p className="score-band">
-            Situación:{' '}
-            <strong>{[situation(value), ...alerts].join(', ')}</strong>
+            Situación (nombre provisional):{' '}
+            <strong>{situation(value.min, score.warnings)}</strong>
           </p>
           <p>Confianza {confidenceTexts[score.confidence!]}</p>
         </>
@@ -284,6 +296,10 @@ export default function ScorePanel(props: Props) {
         {score.limitations.map((l) => (
           <li key={l}>{limitationTexts[l]}</li>
         ))}
+        <li>
+          Depender de un solo ingreso o tener personas a cargo no resta puntos:
+          son factores de vulnerabilidad, no fallos. Míralos en el diagnóstico.
+        </li>
         <li>
           No mide tu solvencia para pedir crédito ni es una recomendación de
           inversión.

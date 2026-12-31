@@ -171,7 +171,7 @@ describe('QA-04: priorities', () => {
 
   it('shows a vulnerable person inside a solvent home', () => {
     const view = results.vulnerableMember!.diagnosis.views[0]!;
-    expect(view.situation.headline).toMatch(/tus cifras no/);
+    expect(view.situation.headline).toMatch(/en lo tuyo salen más gastos/);
   });
 });
 

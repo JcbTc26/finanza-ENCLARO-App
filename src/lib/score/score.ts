@@ -13,7 +13,7 @@ export type DimensionId = 'balance' | 'liquidity' | 'debt' | 'stability';
 export type CapId = 'distress' | 'arrears' | 'uncovered';
 export type WarningId =
   CapId | 'upcoming' | 'deficit' | 'cushion' | 'low_month';
-export type Confidence = 'high' | 'medium' | 'low';
+export type Confidence = 'high' | 'medium';
 
 /** Points at given values; straight lines in between, flat outside. */
 type Curve = [number, number][];
@@ -408,6 +408,18 @@ export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
     min: Math.round(bottom.value),
     max: Math.round(top.value),
   };
+  // S5: a range that changes the reading says too little to be shown.
+  if (bandOf(score.min) !== bandOf(score.max)) {
+    return {
+      ...base,
+      dimensions: dimensions.map((d) => ({ ...d, adds: null, loses: null })),
+      status: 'not_scorable',
+      score: null,
+      caps: [],
+      confidence: null,
+      missing: ['wide_range'],
+    };
+  }
   const caps = (['distress', 'arrears', 'uncovered'] as const).flatMap((id) => {
     const removes = span(top.removed[id] ?? 0, bottom.removed[id] ?? 0);
     return removes.max > 0 ? [{ id, removes }] : [];
@@ -417,12 +429,7 @@ export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
     status: 'scored',
     score,
     caps,
-    confidence:
-      bandOf(score.min) !== bandOf(score.max)
-        ? 'low'
-        : input.doubts.length
-          ? 'medium'
-          : 'high',
+    confidence: input.doubts.length ? 'medium' : 'high',
     missing: [],
   };
 }

@@ -716,9 +716,11 @@ export function situation(
   const headline = uncovered
     ? 'Los ingresos no cubren los gastos esenciales y las cuotas.'
     : find(ctx, 'household.individual_vulnerability')
-      ? 'El hogar llega, pero tus cifras no.'
+      ? 'El hogar llega, pero en lo tuyo salen más gastos que ingresos.'
       : noCash
-        ? 'Algún pago de este mes está en riesgo.'
+        ? flow && flow.max < 0
+          ? 'Los gastos superan a los ingresos y algún pago de este mes está en riesgo.'
+          : 'Algún pago de este mes está en riesgo.'
         : flow && flow.max < 0
           ? behind
             ? 'Los gastos superan a los ingresos y hay pagos atrasados.'

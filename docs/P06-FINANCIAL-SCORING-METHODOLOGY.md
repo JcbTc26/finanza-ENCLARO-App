@@ -89,9 +89,8 @@ Hacen falta ingresos, gastos, cuotas, clasificación de esenciales, dinero dispo
 | --------- | --------------------------------------------------------------------- |
 | Alta      | Cifras exactas y coherentes (siempre declaradas, no comprobadas)      |
 | Media     | Intervalos, ingresos irregulares o tarjeta sin describir cómo se paga |
-| Baja      | El intervalo abarca dos bandas                                        |
 
-La confianza no cambia la puntuación.
+La confianza no cambia la puntuación. Si el intervalo abarca dos situaciones no hay cifra (S5).
 
 ## Lecturas separadas de la cifra
 
@@ -180,20 +179,22 @@ Para llegar a 100 hacen falta a la vez un margen del 20 % o más, seis meses de 
 
 Pesos, curvas, límites y nombres de banda; ingresos netos frente a referencias en bruto; tratamiento de irregulares; contraste con datos reales y con personas usuarias; lectura de las fuentes no leídas.
 
-## Decisiones que requieren aprobación
+## Decisiones de producto S1–S8
 
-Ninguna está aprobada. La columna «Recomendación» es una propuesta.
+Aprobadas con condiciones por la persona propietaria del producto el 31 de diciembre de 2026. **No activan la puntuación ni sustituyen la revisión experta**, que sigue pendiente.
 
-| Id  | Recomendación                                   | Alternativa                              | Limitación                                     | ¿Experto?           |
-| --- | ----------------------------------------------- | ---------------------------------------- | ---------------------------------------------- | ------------------- |
-| S1  | No publicar la cifra (mantener D11)             | Publicar solo avisos y lecturas por área | Sin validación con datos reales                | Sí                  |
-| S2  | Probar 0.3 (deuda y estabilidad solo restan)    | Media ponderada de 0.2; contrastar pesos | Un peso ±10 cambia bandas cerca de 40 y 80     | Sí                  |
-| S3  | Sin máximos por cifras; límites proporcionales  | Máximos fijos de 0.2 (con sus saltos)    | Un déficit con colchón puede leerse «Ajustada» | Sí: es la principal |
-| S4  | Sin cifra con contradicciones                   | Cifra con aviso                          | Menos personas reciben cifra                   | No imprescindible   |
-| S5  | Dar intervalo                                   | Solo el extremo desfavorable             | Puede abarcar dos bandas                       | No imprescindible   |
-| S6  | Sin puntuación individual en combinado          | Preguntar los esenciales propios         | La persona solo ve la del hogar y sus avisos   | Sí                  |
-| S7  | No puntuar el ingreso único ni los dependientes | Aviso de vulnerabilidad del hogar        | Un hogar de un ingreso puede dar 100           | Sí                  |
-| S8  | Probar nombres de banda y avisos con personas   | Sin bandas                               | «Sólida» puede leerse como «sin riesgo»        | Sí, y usuarios      |
+| Id  | Decisión y condición                                                                                            | Cómo se cumple                                                                                                  | Limitación                                                                           |
+| --- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| S1  | La puntuación numérica sigue desactivada al público                                                             | Solo vista previa de desarrollo                                                                                 | —                                                                                    |
+| S2  | 0.3 sigue experimental a la espera de revisión                                                                  | Sin cambios de pesos ni cortes                                                                                  | Pesos sin validar                                                                    |
+| S3  | Una situación crítica pesa más que un titular tranquilizador; el déficit confirmado se dice aunque haya ahorros | Sustituye a «Ajustada» o «Sólida» (con «Vulnerable» se añade); los titulares del diagnóstico nombran el déficit | La cifra no cambia                                                                   |
+| S4  | Sin cifra con contradicciones que afecten a la fiabilidad                                                       | `inconsistent_figures`; las dudas de resiliencia declarada no bloquean (D3)                                     | —                                                                                    |
+| S5  | Intervalo solo si informa; si no, «falta información»                                                           | Si el intervalo abarca dos situaciones, no hay cifra (`wide_range`). Sin umbrales nuevos                        | Un punto a cada lado de un corte la oculta; uno ancho dentro de una banda se muestra |
+| S6  | Sin puntuación individual sin los datos esenciales                                                              | Ya era así                                                                                                      | En conjunto, «Tú» no tiene cifra                                                     |
+| S7  | Ingreso concentrado y cargas del hogar son vulnerabilidades, no fallos                                          | No restan; el diagnóstico ya los señala y el componente remite a él                                             | La cifra no los refleja                                                              |
+| S8  | Nombres de situación provisionales                                                                              | Rotulados «nombre provisional»                                                                                  | Pendiente de probar con personas                                                     |
+
+Con S5 desaparece la confianza «Baja»: ese caso ya no da cifra.
 
 ## Interfaz (P06.3)
 
@@ -203,4 +204,4 @@ Ninguna está aprobada. La columna «Recomendación» es una propuesta.
 
 ## Preparación para publicar
 
-**NO GO.** Antes: decidir S1–S8, revisión experta y casos reales anonimizados con consentimiento o una prueba con personas. La activación la autoriza la persona propietaria del producto.
+**NO GO.** S1–S8 están decididas; faltan revisión experta y casos reales anonimizados con consentimiento o una prueba con personas. La activación la autoriza la persona propietaria del producto.

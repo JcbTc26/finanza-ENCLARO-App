@@ -110,14 +110,18 @@ describe('P06: formula', () => {
     expect(result.confidence).toBe('medium');
   });
 
-  it('has low confidence when the span crosses a band', () => {
+  it('gives no range when it would change the reading (S5)', () => {
     const result = scoreFrom(
       inputs(2000, 1800, 0, 1200, 3600, {
         income: { min: 160_000, max: 260_000 },
         doubts: ['ranges'],
       }),
     );
-    expect(result.confidence).toBe('low');
+    expect(result).toMatchObject({
+      status: 'not_scorable',
+      score: null,
+      missing: ['wide_range'],
+    });
   });
 
   it('never goes down when one thing genuinely improves', () => {
@@ -272,7 +276,9 @@ describe('P06: sensitivity', () => {
       const { input } = run(mode, { loss_months: 'unknown', ...replies });
       const before = scoreAssessment(input, PARAMS);
       return scoreAssessment(input, params).flatMap((after, i) =>
-        after.score ? [after.score.min - before[i]!.score!.min] : [],
+        after.score && before[i]!.score
+          ? [after.score.min - before[i]!.score!.min]
+          : [],
       );
     });
 

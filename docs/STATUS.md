@@ -1,5 +1,11 @@
 # Estado
 
+## S1–S8 y P07.1 (31 de diciembre de 2026)
+
+- S1–S8 aprobadas con condiciones; la puntuación sigue desactivada. Cambios: un intervalo que abarca dos situaciones ya no da cifra, una situación crítica sustituye a «Ajustada» o «Sólida», y dos titulares del diagnóstico nombran el déficit.
+- [P07.1](P07.1-RISK-AND-FINANCIAL-READINESS.md): metodología propuesta, sin código. Pendiente: R1–R7 y revisión experta y legal.
+- Subido a `staging` con este bloque; `main` sin cambios.
+
 ## RELEASE-03: staging actualizado (31 de diciembre de 2026)
 
 **Publicado:** <https://enclaro-staging.netlify.app>, commit `f804875`. `main` no se ha tocado.

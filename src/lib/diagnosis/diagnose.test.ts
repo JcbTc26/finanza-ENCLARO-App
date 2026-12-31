@@ -319,7 +319,9 @@ describe('P04.2 scenarios', () => {
     expect(text(shared)).not.toContain('individual');
     expect(shared!.notices).toContain(SHARED_NOTICE);
     expect(state(own!, 'sustainability').state).toBe('attention');
-    expect(own!.situation.headline).toBe('El hogar llega, pero tus cifras no.');
+    expect(own!.situation.headline).toBe(
+      'El hogar llega, pero en lo tuyo salen más gastos que ingresos.',
+    );
   });
 
   it('S12 and S13: habits stay in the private view', () => {
