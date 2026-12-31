@@ -1,5 +1,19 @@
 # Estado
 
+## RELEASE-03: staging actualizado (31 de diciembre de 2026)
+
+**Publicado:** <https://enclaro-staging.netlify.app>, commit `f804875`. `main` no se ha tocado.
+
+| Comprobación en la URL real                                                 | Resultado |
+| --------------------------------------------------------------------------- | --------- |
+| 15 archivos (HTML, JS, CSS y fuentes) idénticos a la compilación del commit | PASS      |
+| `noindex, nofollow`, política de contenido, HSTS y resto de cabeceras; 404  | PASS      |
+| Cuestionario, diagnóstico y plan en los tres modos: Chromium y Pixel 8 Pro  | PASS      |
+| Sin puntuación, incluso forzando la vista previa, ni enlace de apoyo        | PASS      |
+| Sin peticiones externas, errores, cookies ni almacenamiento                 | PASS      |
+
+Pendiente: decisiones S1–S8, revisión experta, bloqueos de MON-01, TalkBack, Safari, Firefox y prueba con personas. El identificador del despliegue no se ha consultado en el panel de Netlify.
+
 ## P06.2A, P06.3, MON-01 y RELEASE-03 (31 de diciembre de 2026)
 
 - Un déficit confirmado es aviso crítico: se nombra junto a la situación y antes de la cifra, aunque haya ahorros. Sin cambios en pesos ni umbrales.
