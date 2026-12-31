@@ -1,6 +1,6 @@
 # P06 — Metodología de puntuación de salud financiera (experimental)
 
-**Estado:** propuesta sin aprobar (29 de diciembre de 2026). Prototipo interno en `src/lib/score`, versión `p06-experimental-0.2` (P06.2A). Ninguna pantalla lo usa. Ni las ponderaciones ni los umbrales están validados.
+**Estado:** propuesta sin aprobar (31 de diciembre de 2026). Motor en `src/lib/score`, versión `p06-experimental-0.3` (P06.2A). La interfaz (P06.3) existe solo como vista previa de desarrollo; no está en staging ni en producción. Ni las ponderaciones ni los umbrales están validados.
 
 ## Qué mide y qué no
 
@@ -21,50 +21,61 @@ Las medidas subjetivas (CFPB y parte de la OCDE y del FinHealth Score) preguntan
 
 ## Fórmula
 
-`puntuación = min(Σ peso·puntos / 100, límite · o / 100)`, donde `o` es la media ponderada de las dimensiones que **no** causan ese límite. Con `o = 100` es el máximo de la tabla; así dos casos bajo el mismo límite siguen distinguiéndose sin añadir parámetros. El modo anterior (máximo fijo) sigue disponible como `capMode: 'ceiling'`.
+```
+base        = (40 · margen + 30 · liquidez) / 70
+puntuación  = máx(0, base − 15 % · (100 − deuda) − 15 % · (100 − estabilidad))
+```
 
-| Dimensión       | Peso | Medida                                                               | Puntos (lineal entre valores)   | Motivo                           | Límite conocido                                                                    |
-| --------------- | ---- | -------------------------------------------------------------------- | ------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
-| Balance mensual | 40   | (ingresos − gastos − cuotas) / ingresos                              | −10 %→0 · 0→50 · 20 %→100       | Es lo que sostiene todo lo demás | El 20 % es una hipótesis (la sesión del BdE sugiere ahorrar un 10 %, que daría 75) |
-| Liquidez        | 30   | (Dinero − pagos próximos) / (esenc. + cuotas)                        | 0→0 · 1→35 · 3→70 · 6→100 meses | Referencia de tres a seis meses  | La referencia es orientativa                                                       |
-| Deuda           | 15   | Cuotas / ingresos                                                    | 0→100 · 40 %→40 · 60 %→0        | Rigidez de lo comprometido       | El 40 % del BdE es sobre renta bruta; aquí es neta                                 |
-| Estabilidad     | 15   | Mes de menos ingresos / (esenciales + cuotas). Ingreso estable = 100 | 0,5→0 · 1→60 · 1,25→100         | Riesgo de meses malos            | Umbrales propios, sin fuente                                                       |
+Después se aplican, si corresponde, los tres límites de la tabla. Cada dimensión va de 0 a 100.
 
-**Pesos:** juicio propio, sin validación. Mandan el balance y la liquidez (70) por ser lo que decide si se llega y si se aguanta un imprevisto.
+**Cambio principal de 0.3:** la deuda y la estabilidad **ya no suman**: solo restan. No tener un riesgo no compensa la falta de margen o de colchón. Los pesos son los de 0.2; no hay parámetros nuevos salvo reutilizar el −10 % de la curva de margen.
+
+| Dimensión       | Papel           | Medida                                                               | Puntos (lineal entre valores)   | Límite conocido                                              |
+| --------------- | --------------- | -------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------ |
+| Balance mensual | Base, 40 partes | (ingresos − gastos − cuotas) / ingresos                              | −10 %→0 · 0→50 · 20 %→100       | El 20 % es una hipótesis (la sesión del BdE sugiere un 10 %) |
+| Liquidez        | Base, 30 partes | (Dinero − pagos próximos) / (esenc. + cuotas)                        | 0→0 · 1→35 · 3→70 · 6→100 meses | La referencia de tres a seis meses es orientativa            |
+| Deuda           | Resta hasta 15  | Cuotas / ingresos                                                    | 0→100 · 40 %→40 · 60 %→0        | El 40 % del BdE es sobre renta bruta; aquí es neta           |
+| Estabilidad     | Resta hasta 15  | Mes de menos ingresos / (esenciales + cuotas). Ingreso estable = 100 | 0,5→0 · 1→60 · 1,25→100         | Umbrales propios, sin fuente                                 |
+
+El balance cubre flujo de caja y capacidad de ahorro (el ahorro declarado no se suma aparte: sería contarlo dos veces). La liquidez cubre la resiliencia y las obligaciones próximas.
+
+**Pesos:** juicio propio, sin validación.
 
 **Ingresos irregulares:** el balance usa la media observada de tres meses; el peor mes solo cuenta en estabilidad.
 
 **Estimaciones:** se calcula con el extremo desfavorable y con el favorable, y se da el intervalo.
 
-### Restricciones por situación crítica
+### Límites
 
-Dimensión que causa cada límite (excluida de `o`): sin cubrir y déficit, balance; pagos y colchón, liquidez; mes bajo, estabilidad; atrasos y embargo, ninguna.
+Solo quedan para hechos que las cifras no expresan bien:
 
-| Condición                                      | Máximo |
-| ---------------------------------------------- | ------ |
-| Los ingresos no cubren esenciales y cuotas     | 20     |
-| Embargo, desahucio o concurso                  | 20     |
-| Pagos atrasados                                | 30     |
-| Déficit estructural (sale más de lo que entra) | 39     |
-| Pagos de tres meses sin cubrir                 | 59     |
-| Menos de un mes de colchón                     | 69     |
-| Algún mes no cubre esenciales y cuotas         | 79     |
+| Condición                                  | Efecto                                                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Embargo, desahucio o concurso (declarado)  | Queda en el 20 % de lo calculado                                                                 |
+| Pagos atrasados (declarado)                | Queda en el 30 % de lo calculado                                                                 |
+| Ingresos que no cubren esenciales y cuotas | Gradual: de ningún efecto a quedar en el 20 %, cuando lo que falta llega al 10 % de los ingresos |
 
-Si la condición solo es posible (intervalo), se limita el extremo desfavorable. Cada límite está justo bajo un corte de banda para impedir que la renta, el patrimonio o el ahorro tapen la situación. Son decisiones propias.
+Al ser proporcionales, dos casos con el mismo límite siguen distinguiéndose. Se han retirado los máximos fijos por déficit, pagos próximos, colchón menor de un mes y mes bajo. Sin ellos, un margen nulo o negativo no pasa de 71 y un colchón de un mes o menos no llega a «Sólida» salvo que no haya cuotas, los ingresos sean estables y el margen sea amplio (máximo 72).
+
+### Avisos
+
+Se muestran con o sin puntuación, primero los **confirmados** (se dan con cualquier cifra posible) y después los **posibles**: proceso por deudas, atrasos, esenciales sin cubrir, pagos próximos sin cubrir y déficit (críticos); colchón menor de un mes y mes bajo. Los críticos confirmados se muestran además junto a la situación (por ejemplo, «Ajustada, con déficit cada mes») y antes de la cifra, aunque haya ahorros que lo cubran. No cambian la puntuación.
 
 ### Sin doble cuenta
 
-| Excluido                                 | Por qué                                                              |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| Cobertura de esenciales como dimensión   | Es el mismo dato que el balance: actúa como límite                   |
-| Gestión del gasto                        | Ya está en el balance; puntuar el ocio penalizaría un gasto asumible |
-| Resiliencia como dimensión               | Combina liquidez y estabilidad                                       |
-| Peso de la vivienda y del vehículo       | Ya cuentan en gastos y cuotas                                        |
-| Patrimonio e inversiones                 | Mide riqueza, no salud; no es dinero disponible                      |
-| Hábitos, preferencias y percepciones     | Juicio moral o subjetivo                                             |
-| Dependientes y hogar con un solo ingreso | Responsabilidades, no conducta                                       |
+| Excluido                                 | Por qué                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| Cobertura de esenciales como dimensión   | Es el mismo dato que el balance: actúa como límite                |
+| Ahorro declarado                         | Ya está en el balance                                             |
+| Gestión del gasto                        | Ya está en el balance; puntuar el ocio penalizaría gasto asumible |
+| Resiliencia como dimensión               | Combina liquidez y estabilidad                                    |
+| Peso de la vivienda y del vehículo       | Ya cuentan en gastos y cuotas                                     |
+| Patrimonio e inversiones                 | Mide riqueza, no salud; no es dinero disponible                   |
+| Hábitos, preferencias y percepciones     | Juicio moral o subjetivo                                          |
+| Dependientes y hogar con un solo ingreso | Responsabilidades, no conducta                                    |
+| Tarjeta pagada entera                    | Las compras ya están en los gastos                                |
 
-Las cuotas intervienen en el balance y en la dimensión de deuda: solapamiento conocido y aceptado, por eso su peso es bajo.
+Las cuotas intervienen en el balance y en la deuda: solapamiento conocido y aceptado, por eso su peso es bajo.
 
 ### Bandas
 
@@ -84,85 +95,86 @@ La confianza no cambia la puntuación.
 
 ## Lecturas separadas de la cifra
 
-| Salida            | Contenido                                                                                    |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `stability`       | Margen de un mes típico                                                                      |
-| `resilience`      | Meses cubiertos tras los pagos próximos y margen del mes más bajo declarado                  |
-| `strengths`       | Dimensiones al máximo                                                                        |
-| `vulnerabilities` | Límites que aplican o pueden aplicar, también sin puntuación                                 |
-| `limitations`     | Siempre: no garantiza el futuro. Hogar con varias personas adultas: no valora a cada miembro |
+| Salida        | Contenido                                                                                    |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `stability`   | Margen de un mes típico                                                                      |
+| `resilience`  | Meses cubiertos tras los pagos próximos y margen del mes más bajo declarado                  |
+| `strengths`   | Dimensiones al máximo                                                                        |
+| `warnings`    | Avisos confirmados y posibles, también sin puntuación                                        |
+| `limitations` | Siempre: no garantiza el futuro. Hogar con varias personas adultas: no valora a cada miembro |
 
 ## Perspectivas y privacidad
 
-Persona y hogar se puntúan por separado. La del hogar usa solo cifras del hogar y **no** baja por la vulnerabilidad de un miembro, porque eso la revelaría: repartir los mismos ingresos de otra forma da exactamente la misma salida (probado). El aviso de que no se valora a cada miembro aparece siempre que hay varias personas adultas, sin depender de sus cifras. En modo combinado **no hay puntuación individual**: no se piden los gastos esenciales propios cuando los comunes se comparten. Sí se conservan las vulnerabilidades propias calculables (por ejemplo, déficit) en la salida individual.
+Persona y hogar se puntúan por separado. La del hogar usa solo cifras del hogar y **no** baja por la vulnerabilidad de un miembro, porque eso la revelaría: repartir los mismos ingresos de otra forma da exactamente la misma salida (probado). El aviso de que no se valora a cada miembro aparece siempre que hay varias personas adultas, sin depender de sus cifras. En modo combinado **no hay puntuación individual**: no se piden los gastos esenciales propios cuando los comunes se comparten. Sí se conservan los avisos propios calculables (por ejemplo, déficit) en la salida individual.
 
 ## Ejemplos
 
-Cálculo: 2.000 € de ingresos, 1.800 € de salidas (400 € de cuotas), 1.200 € de esenciales y cuotas, 3.600 € disponibles. Balance 10 % → 75; liquidez 3 meses → 70; deuda 20 % → 70; estabilidad 100. (40·75 + 30·70 + 15·70 + 15·100) / 100 = **77**.
+2.000 € de ingresos, 1.800 € de salidas (400 € de cuotas), 1.200 € de esenciales y cuotas, 3.600 € disponibles. Balance 10 % → 75; liquidez 3 meses → 70; deuda 20 % → 70; estabilidad 100. Base (40·75 + 30·70) / 70 = 72,9; menos 15 % de 30 = 4,5. Total **68**.
 
-### Antes (0.1) y después (0.2), datos inventados
+### Antes (0.2) y después (0.3), datos inventados
 
-| Caso                                   | 0.1            | 0.2            | Motivo del cambio            |
-| -------------------------------------- | -------------- | -------------- | ---------------------------- |
-| Ingresos bajos sostenibles             | 100            | 100            | —                            |
-| Sin deudas / estable / un solo ingreso | 100            | 100            | —                            |
-| Deuda compartida                       | 85             | 85             | —                            |
-| Préstamo a plazos                      | 90             | 90             | —                            |
-| Ingresos irregulares                   | 79             | 79             | —                            |
-| Patrimonio alto sin liquidez           | 69             | 69             | —                            |
-| Pagos próximos sin cubrir              | 59             | 59             | —                            |
-| Pagos próximos que consumen el colchón | 88             | 69             | Liquidez neta de pagos       |
-| Tarjeta al mínimo                      | 39             | 30             | Límite dependiente del resto |
-| Vehículo necesario / prescindible      | 39             | 32             | Límite dependiente del resto |
-| Vivienda que pesa demasiado            | 34             | 22             | Límite dependiente del resto |
-| Ingresos altos con déficit             | 36             | 19             | Límite dependiente del resto |
-| Deudas atrasadas                       | 30             | 19             | Límite dependiente del resto |
-| Esenciales sin cubrir                  | 20             | 11             | Límite dependiente del resto |
-| Cifras contradictorias                 | 100 (baja)     | Sin puntuación | Contradicción                |
-| Información esencial ausente           | Sin puntuación | Sin puntuación | —                            |
+| Caso                                          | 0.2            | 0.3            |
+| --------------------------------------------- | -------------- | -------------- |
+| Ingresos bajos sostenibles                    | 100            | 100            |
+| Sin deudas / estable / un solo ingreso        | 100            | 100            |
+| Patrimonio alto sin liquidez                  | 69             | 60             |
+| Deuda compartida                              | 85             | 80             |
+| Préstamo a plazos                             | 90             | 87             |
+| Ingresos irregulares                          | 79             | 89             |
+| Pagos próximos sin cubrir                     | 59             | 57             |
+| Vehículo necesario / prescindible             | 32             | 31             |
+| Tarjeta al mínimo                             | 30             | 27             |
+| Deudas atrasadas                              | 19             | 14             |
+| Ingresos altos con déficit                    | 19             | 12             |
+| Vivienda que pesa demasiado                   | 22             | 5              |
+| Esenciales sin cubrir                         | 11             | 0              |
+| Margen cero con seis meses de colchón         | 80             | 71             |
+| Justo un mes de colchón                       | 81             | 72             |
+| Déficit del 5 % con cuatro meses de colchón   | 33             | 45             |
+| Algún mes bajo con cinco meses de colchón     | 76             | 85             |
+| Cifras contradictorias o esenciales sin datos | Sin puntuación | Sin puntuación |
 
-Fronteras: margen 0 → 80; un mes de colchón → 81; tres meses → 91; caso intermedio → 70; mes bajo → 76; pagos cubiertos → 100.
+Distribución de los 32 casos con puntuación:
 
-Distribución de los 32 casos con puntuación (de 35); la columna 0.1 se reconstruye aplicando sus reglas a las mismas cifras:
-
-| Banda                     | 0.1     | 0.2     |
+| Banda                     | 0.2     | 0.3     |
 | ------------------------- | ------- | ------- |
-| 80–100 (de ellos, en 100) | 17 (10) | 16 (10) |
-| 40–79                     | 7       | 8       |
-| 0–39                      | 8       | 8       |
+| 80–100 (de ellos, en 100) | 16 (10) | 15 (10) |
+| 40–79                     | 8       | 10      |
+| 0–39                      | 8       | 7       |
+
+Para llegar a 100 hacen falta a la vez un margen del 20 % o más, seis meses de colchón tras los pagos próximos, ninguna cuota y un mes flojo que cubra 1,25 veces lo imprescindible. Los diez casos en 100 lo cumplen: no se han endurecido las curvas para repartir mejor la distribución.
 
 ## Validación
 
 - Mismas proporciones con 1×, 3× y 10× de ingresos: misma puntuación.
-- Monotonía: 2.058 combinaciones; subir ingresos o dinero, o bajar gastos o cuotas, nunca reduce la puntuación.
+- Monotonía: 3.087 combinaciones, con atrasos y mes bajo; subir ingresos o dinero, o bajar gastos o cuotas, nunca reduce la puntuación.
+- Continuidad: al pasar de margen positivo a negativo, al dejar de cubrir lo imprescindible y alrededor de un mes de colchón, 1 € mueve como mucho 1 punto.
 - Gastar lo mismo en ocio o en alimentación, o confesar un hábito, no cambia nada.
 - Escenarios en `qa-04.fixtures.ts` y `score-scenarios.fixtures.ts`. Todos inventados: comprueban coherencia, no validez.
 
 ## Análisis de sensibilidad
 
-| Cambio                      | Variación máxima | Cambios de banda                            |
-| --------------------------- | ---------------- | ------------------------------------------- |
-| Un peso ±10                 | 5                | Solo casos en 80–81 (bajan a 76–78)         |
-| Curvas ±25 %                | 5                | Solo casos en 80–81                         |
-| Límites −10                 | 10               | Ninguno                                     |
-| Límites +10                 | 10               | Déficit (32–33→41), mes bajo (76→86, 79→89) |
-| Máximo fijo (modo anterior) | 17               | Ninguno                                     |
-| Ingresos o gastos ±1 %      | **41**           | Margen cero: 80→39                          |
-| Dinero −1 %                 | 12               | Un mes justo: 81→69                         |
-| Pagos próximos desconocidos | Sin puntuación   | —                                           |
+| Cambio                                | Variación máxima | Cambios de banda            |
+| ------------------------------------- | ---------------- | --------------------------- |
+| Un peso ±10                           | 10               | Casos en 43 y 80–85 (bajan) |
+| Curvas ±25 %                          | 11               | Casos en 77 (suben) y 80–87 |
+| Límites ±10                           | 5                | Ninguno                     |
+| Límite gradual completo al 5 % o 20 % | 1                | Ninguno                     |
+| Ingresos o gastos ±1 %                | 3 (en 0.2: 41)   | Sin saltos                  |
+| Dinero ±1 %                           | 0 (en 0.2: 12)   | Ninguno                     |
+| Falta un dato esencial                | Sin puntuación   | —                           |
 
 ## Resultados inestables, injustos o contraintuitivos
 
-1. **Salto en el margen cero:** 2.000 € de ingresos y 2.000 € de salidas da 80 («Sólida»); con 1 € más de gasto, 39 («Vulnerable»). Es el defecto principal y bloquea la publicación.
-2. **Margen cero puede ser «Sólida»:** el colchón, la ausencia de deuda y la estabilidad suman 80 por sí solos.
-3. **Saturación:** deuda y estabilidad dan 30 puntos por ausencia de riesgo. 10 de 32 casos llegan a 100; 100 significa «nada medido va mal», no «sin riesgos».
-4. **Salto en un mes de colchón:** 81 → 69.
-5. **Intermedios apretados:** los casos con límite no pueden pasar de su máximo por mucho que mejore el resto.
-6. **Hogar 100 con un miembro vulnerable o un solo ingreso:** correcto según las reglas; solo lo matizan las limitaciones.
-7. **Autónomos y temporales** pueden quedar penalizados por la estabilidad aunque tengan colchón.
+1. **Saturación abajo:** los casos muy graves quedan en 0–5 y dejan de distinguirse.
+2. **Saturación arriba:** 10 de 32 casos en 100. 100 significa «nada medido va mal», no «sin riesgos».
+3. **Déficit con colchón** puede quedar en «Ajustada»: la situación dice «con déficit cada mes», pero hay que probar si se entiende.
+4. **Mes bajo con colchón** puede quedar en «Sólida», con su aviso.
+5. **Atrasos y procesos** siguen siendo saltos: son hechos de sí o no.
+6. **Hogar 100 con un miembro vulnerable o un solo ingreso:** solo lo matizan las limitaciones.
+7. **Autónomos y temporales** pueden perder puntos por estabilidad aunque tengan colchón.
 8. **Pagos próximos:** se restan enteros del dinero aunque los ingresos futuros pudieran cubrirlos; criterio prudente.
-
-No se han añadido descuentos para que haya menos puntuaciones altas, ni dimensiones nuevas: ahorro, sostenibilidad del gasto y resiliencia ya están en balance, liquidez y estabilidad.
+9. **Intervalos:** con cifras aproximadas el rango puede ser ancho.
 
 ## Revisión experta necesaria
 
@@ -170,19 +182,25 @@ Pesos, curvas, límites y nombres de banda; ingresos netos frente a referencias 
 
 ## Decisiones que requieren aprobación
 
-Ninguna está aprobada.
+Ninguna está aprobada. La columna «Recomendación» es una propuesta.
 
-| Id  | Recomendación                        | Motivo                                  | Consecuencia financiera                    | Alternativa                                         | ¿Experto?           |
-| --- | ------------------------------------ | --------------------------------------- | ------------------------------------------ | --------------------------------------------------- | ------------------- |
-| S1  | No publicar (mantener D11)           | Sin validación y con saltos             | Nadie decide con una cifra frágil          | Publicar solo las lecturas (fortalezas, riesgos)    | Sí                  |
-| S2  | Pesos y curvas solo como experimento | Juicio propio                           | Cambian bandas de los casos en 80          | Ajustar con casos revisados por una persona experta | Sí                  |
-| S3  | Límite dependiente del resto         | Distingue casos sin parámetros nuevos   | Puntuaciones bajo límite más severas       | Máximo fijo; o límite gradual según el déficit      | Sí: decide el salto |
-| S4  | Sin cifra con contradicciones        | No sería fiable                         | Menos personas reciben cifra               | Cifra con aviso                                     | No imprescindible   |
-| S5  | Intervalo                            | No inventa precisión                    | Puede abarcar dos bandas (confianza baja)  | Solo el extremo desfavorable                        | No imprescindible   |
-| S6  | Sin puntuación individual combinada  | Requiere preguntar más                  | Una persona vulnerable solo ve sus alertas | Pedir esenciales propios                            | Sí                  |
-| S7  | No puntuar el ingreso único          | Es una circunstancia, no una conducta   | Un hogar de un ingreso puede dar 100       | Mostrarlo como vulnerabilidad aparte                | Sí                  |
-| S8  | Probar nombres y avisos con personas | «Sólida» puede leerse como «sin riesgo» | Riesgo de falsa tranquilidad               | Sin bandas                                          | Sí, y usuarios      |
+| Id  | Recomendación                                   | Alternativa                              | Limitación                                     | ¿Experto?           |
+| --- | ----------------------------------------------- | ---------------------------------------- | ---------------------------------------------- | ------------------- |
+| S1  | No publicar la cifra (mantener D11)             | Publicar solo avisos y lecturas por área | Sin validación con datos reales                | Sí                  |
+| S2  | Probar 0.3 (deuda y estabilidad solo restan)    | Media ponderada de 0.2; contrastar pesos | Un peso ±10 cambia bandas cerca de 40 y 80     | Sí                  |
+| S3  | Sin máximos por cifras; límites proporcionales  | Máximos fijos de 0.2 (con sus saltos)    | Un déficit con colchón puede leerse «Ajustada» | Sí: es la principal |
+| S4  | Sin cifra con contradicciones                   | Cifra con aviso                          | Menos personas reciben cifra                   | No imprescindible   |
+| S5  | Dar intervalo                                   | Solo el extremo desfavorable             | Puede abarcar dos bandas                       | No imprescindible   |
+| S6  | Sin puntuación individual en combinado          | Preguntar los esenciales propios         | La persona solo ve la del hogar y sus avisos   | Sí                  |
+| S7  | No puntuar el ingreso único ni los dependientes | Aviso de vulnerabilidad del hogar        | Un hogar de un ingreso puede dar 100           | Sí                  |
+| S8  | Probar nombres de banda y avisos con personas   | Sin bandas                               | «Sólida» puede leerse como «sin riesgo»        | Sí, y usuarios      |
 
-## Preparación para P06.3
+## Interfaz (P06.3)
 
-**NO GO.** Antes: resolver el salto en el margen cero (S3), decidir S1–S8, revisión experta y casos reales anonimizados con consentimiento o una prueba con personas.
+`ScorePanel` en el informe de diagnóstico: cifra o intervalo, situación, confianza, avisos confirmados y posibles, lo que suma y lo que falta para llegar a 100, resultado por áreas, cómo se calcula, límites y acceso al plan. Se recalcula en cada cambio. En «Para compartir» usa solo la puntuación del hogar.
+
+**Interruptor:** solo en desarrollo (`import.meta.env.DEV`) y además pedido: `PUBLIC_SCORE_PREVIEW=true` al arrancar `npm run dev`, o `window.enclaroScorePreview = true` antes del diagnóstico. La compilación de producción no incluye ni el componente ni el motor.
+
+## Preparación para publicar
+
+**NO GO.** Antes: decidir S1–S8, revisión experta y casos reales anonimizados con consentimiento o una prueba con personas. La activación la autoriza la persona propietaria del producto.

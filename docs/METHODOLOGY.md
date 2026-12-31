@@ -205,3 +205,7 @@ Con situación incompatible se emite `spending.affordability` como aviso; con si
 **Vehículo:** se muestra su coste como parte de otras categorías; no se suma ni se propone suprimirlo si es necesario.
 
 **Sigue sin recogerse:** alcohol (no se infiere ningún hábito), permanencias de otros contratos y el uso de servicios distintos de las suscripciones.
+
+## Puntuación (P06, sin aprobar)
+
+La metodología experimental, sus decisiones pendientes y su sensibilidad están en [P06](P06-FINANCIAL-SCORING-METHODOLOGY.md) (`p06-experimental-0.3`). No forma parte de los resultados que ve el público.

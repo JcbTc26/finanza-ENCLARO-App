@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
+import { SUPPORT_URL, supportVisible } from '../lib/support';
 
 interface Props {
   title?: string;
@@ -67,6 +68,29 @@ const {
           <BrandLogo variant="horizontal" href="/" inverse />
         </div>
         <p>Una mirada más clara empieza contigo.</p>
+        {supportVisible(import.meta.env.DEV) && (
+          <details class="site-support">
+            <summary>Apoyar el proyecto</summary>
+            <p>
+              ENCLARO es un proyecto independiente. Si te resulta útil y quieres
+              contribuir voluntariamente a su mantenimiento y desarrollo, puedes
+              hacerlo a través de Ko-fi.
+            </p>
+            <p>
+              Tu aportación es completamente opcional y no condiciona el acceso
+              a ninguna funcionalidad.
+            </p>
+            <p>
+              <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
+                Ir a Ko-fi (se abre en otra pestaña)
+              </a>
+            </p>
+            <p>
+              Si no se abre, copia esta dirección:
+              <span class="site-support__url">{SUPPORT_URL}</span>
+            </p>
+          </details>
+        )}
         <span>© {new Date().getFullYear()} ENCLARO</span>
       </div>
     </footer>

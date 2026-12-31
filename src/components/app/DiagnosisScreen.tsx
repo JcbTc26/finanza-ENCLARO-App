@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { detect } from '../../lib/detection/detect';
 import { diagnose } from '../../lib/diagnosis/diagnose';
 import type { View } from '../../lib/diagnosis/types';
@@ -18,6 +25,16 @@ import { PlanReport } from './PlanReport';
 import { Report } from './Report';
 import { shared } from './shared';
 import { Unresolved } from './Unresolved';
+
+// The build replaces DEV with false: neither the panel nor the score ships.
+const ScorePanel = import.meta.env.DEV
+  ? lazy(() => import('./ScorePanel'))
+  : null;
+
+/** Even in development the unapproved score has to be asked for. */
+const scorePreview = () =>
+  import.meta.env.PUBLIC_SCORE_PREVIEW === 'true' ||
+  (window as { enclaroScorePreview?: boolean }).enclaroScorePreview === true;
 
 interface Props {
   questionnaire: Questionnaire;
@@ -153,6 +170,17 @@ export function DiagnosisScreen(props: Props) {
               ))}
             {!safe && (
               <Unresolved questionnaire={questionnaire} onOpen={onOpen} />
+            )}
+
+            {ScorePanel && scorePreview() && (
+              <Suspense fallback={null}>
+                <ScorePanel
+                  key={viewId(view)}
+                  {...input}
+                  perspective={view.perspective}
+                  onPlan={() => open(true)}
+                />
+              </Suspense>
             )}
 
             {/* A fresh tree per view: nothing opened carries over. */}

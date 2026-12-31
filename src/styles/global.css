@@ -457,6 +457,27 @@ p {
 .site-footer p {
   margin: 0.6rem 0 0;
 }
+.site-support {
+  max-width: 28rem;
+  font-size: var(--text-label);
+}
+.site-support summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.site-support a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-on-dark);
+}
+.site-support__url {
+  display: block;
+  overflow-wrap: anywhere;
+}
 
 @media (max-width: 860px) {
   .hero__grid {

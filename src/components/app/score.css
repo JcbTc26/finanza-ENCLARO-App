@@ -1,0 +1,60 @@
+/* P06.3: loaded only with the development score panel. */
+.score {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  padding: 1.25rem;
+}
+
+.score-preview {
+  color: var(--color-warning-text);
+  font-weight: 700;
+}
+
+.score-value strong {
+  font-size: 3rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+
+.score-meter {
+  position: relative;
+  height: 0.875rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+}
+
+.score-meter span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--color-success);
+}
+
+.score-meter[data-tone='mid'] span {
+  background: var(--color-warning);
+}
+
+.score-meter[data-tone='bad'] span {
+  background: var(--color-danger);
+}
+
+.score-meter .score-span {
+  opacity: 0.45;
+}
+
+.score-warnings li[data-critical='true'] {
+  border-left: 0.25rem solid var(--color-danger);
+  padding-left: 0.5rem;
+}
+
+.score-factors h3,
+.score-warnings h3 {
+  font-size: 1rem;
+}
+
+.score > button {
+  width: 100%;
+}

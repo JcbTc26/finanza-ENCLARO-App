@@ -1,5 +1,15 @@
 # Estado
 
+## P06.2A, P06.3, MON-01 y RELEASE-03 (31 de diciembre de 2026)
+
+- Un déficit confirmado es aviso crítico: se nombra junto a la situación y antes de la cifra, aunque haya ahorros. Sin cambios en pesos ni umbrales.
+- Pixel 8 Pro: vista previa validada en los tres modos.
+
+- Puntuación `p06-experimental-0.3`: deuda y estabilidad solo restan y desaparecen los saltos por cifras. **Sin aprobar (S1–S8).**
+- Componente de puntuación como vista previa de desarrollo; no entra en la compilación de producción.
+- Enlace de apoyo voluntario en el pie, desactivado en producción hasta cerrar los bloqueos de [ROADMAP.md](ROADMAP.md).
+- Verificación en [TESTING.md](TESTING.md).
+
 ## P06.2A: correcciones críticas y puntuación 0.2 (29 de diciembre de 2026)
 
 - Tarjeta pagada entera: ya no se suma a los gastos. Pagos próximos sin cubrir: problema propio, en el titular y en la fase de protección.

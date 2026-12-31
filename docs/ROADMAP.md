@@ -32,10 +32,22 @@
 
 7. **P06 — Puntuación de salud financiera:** [metodología](P06-FINANCIAL-SCORING-METHODOLOGY.md).
    - **P06.1 y P06.2 — Metodología y prototipo interno:** _Escritos; sin aprobar. No se muestran._
-   - **P06.2A — Correcciones y refinamiento:** tarjetas sin doble cuenta, prioridad de los pagos próximos y prototipo 0.2. _Hecho._
-   - **P06.3 — Puntuación en la interfaz:** _No iniciada: requiere decisiones S1–S8 y revisión experta._
+   - **P06.2A — Correcciones y refinamiento:** tarjetas sin doble cuenta, prioridad de los pagos próximos y motor 0.3 (sin saltos por cifras). _Hecho; sin aprobar._
+   - **P06.3 — Puntuación en la interfaz:** _Vista previa de desarrollo. Publicarla requiere decisiones S1–S8, revisión experta y autorización._
 
 8. **P07 — Preparación de despliegue** (antes numerada P05 y P06): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
+
+9. **MON-01 — Apoyo voluntario:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas, en el pie de la web. _Preparado; desactivado en producción._
+
+   **Bloqueos para activarlo** (consultas del 31 de diciembre de 2026):
+
+   - **Destino:** Ko-fi rechaza la consulta automática (403) y el buscador no lo encuentra. La persona propietaria debe abrirlo y confirmar que es su página y que PayPal está configurado.
+   - **Fiscal:** sin resolver cómo tributan estas aportaciones en España (IRPF, IVA, posible alta de actividad). No se encontró un criterio específico de la DGT: consultar a una asesoría.
+   - **Aviso legal:** comprobar si recibir aportaciones activa obligaciones de identificación (LSSI-CE, artículo 10). No verificado.
+   - **Privacidad:** según sus [condiciones](https://more.ko-fi.com/terms) y su [política](https://more.ko-fi.com/privacy), Ko-fi y quien recibe el apoyo son responsables independientes de los datos de quien aporta. Hay que informar de ello y decidir qué se conserva.
+   - **Autorización** expresa; entonces, `SUPPORT_AUTHORISED = true`.
+
+   **Aplicaciones nativas (no existen):** es otra decisión y el enlace web no se traslada. [Google Play](https://support.google.com/googleplay/android-developer/answer/10281818) no exige su facturación para propinas que llegan íntegras y no desbloquean nada, pero también prohíbe llevar desde la app a otros métodos de pago fuera de sus excepciones. [Apple](https://developer.apple.com/app-store/review/guidelines/) (3.1.1, 3.2.1 y 3.2.2; lectura parcial) trata las propinas con compra integrada. Hasta aclararlo, sin enlace en apps.
 
 Las fases posteriores son propuestas, no funciones implementadas.
 

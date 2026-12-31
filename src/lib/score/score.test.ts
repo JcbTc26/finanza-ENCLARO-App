@@ -14,40 +14,70 @@ const of = (mode: 'personal' | 'household' | 'combined', replies: Replies) =>
 const scenario = (name: string) => of(...matrix[name]!);
 
 describe('P06: formula', () => {
-  it('adds the weighted dimensions', () => {
+  it('averages margin and savings, and takes away debt', () => {
     // Margin 10 % = 75; 3 months = 70; instalments 20 % = 70; steady = 100.
-    // (40·75 + 30·70 + 15·70 + 15·100) / 100 = 76,5.
-    expect(exact(inputs(2000, 1800, 400, 1200, 3600))).toBe(77);
+    // (40·75 + 30·70) / 70 = 72,9; minus 15 % of the 30 debt leaves = 68,4.
+    expect(exact(inputs(2000, 1800, 400, 1200, 3600))).toBe(68);
   });
 
   it('gives the same score to the same ratios at any income', () => {
     for (const k of [1, 3, 10]) {
       expect(exact(inputs(1000 * k, 900 * k, 200 * k, 600 * k, 1800 * k))).toBe(
-        77,
+        68,
       );
     }
   });
 
+  it('gives 100 only with margin, savings, no debt and steady income', () => {
+    expect(exact(inputs(2000, 1600, 0, 1200, 7200))).toBe(100);
+    for (const less of [
+      inputs(2000, 1700, 0, 1200, 7200),
+      inputs(2000, 1600, 0, 1200, 6000),
+      inputs(2000, 1600, 100, 1200, 7200),
+      inputs(2000, 1600, 0, 1200, 7200, { lowestIncome: eur(1400) }),
+    ]) {
+      expect(exact(less)).toBeLessThan(100);
+    }
+  });
+
+  it('never calls solid a month with nothing left over', () => {
+    expect(exact(inputs(2000, 2000, 0, 1200, 900000))).toBe(71);
+  });
+
   it.each([
-    ['uncovered', inputs(1000, 1400, 0, 1200, 90000), 20],
     ['distress', inputs(3000, 1000, 0, 800, 90000, { distress: true }), 20],
     ['arrears', inputs(3000, 1000, 0, 800, 90000, { arrears: true }), 30],
-    ['deficit', inputs(5000, 5300, 0, 3000, 90000), 39],
-    [
-      'upcoming',
-      inputs(3000, 2000, 0, 1000, 2000, { upcoming: eur(9000) }),
-      59,
-    ],
-    ['cushion', inputs(9000, 2000, 0, 1500, 1000), 69],
-    [
-      'low_month',
-      inputs(3000, 1500, 0, 1200, 9000, { lowestIncome: eur(900) }),
-      79,
-    ],
+    ['uncovered', inputs(1000, 1400, 0, 1200, 90000), 20],
   ])('limits the score: %s', (id, input, max) => {
     const result = scoreFrom(input);
     expect(result.caps.map((c) => c.id)).toContain(id);
     expect(result.score!.max).toBeLessThanOrEqual(max);
+    expect(result.warnings[0]).toMatchObject({ id, confirmed: true });
+  });
+
+  it.each([
+    ['with savings', 1200, 90000],
+    ['with little saved', 1200, 1200],
+  ])('has no cliff as the margin turns negative %s', (_, committed, cash) => {
+    let last = exact(inputs(2000, 1900, 0, committed, cash));
+    for (let out = 1901; out <= 2300; out++) {
+      const now = exact(inputs(2000, out, 0, committed, cash));
+      expect(last - now).toBeGreaterThanOrEqual(0);
+      expect(last - now).toBeLessThanOrEqual(1);
+      last = now;
+    }
+  });
+
+  it('has no cliff as essentials stop being covered or cash runs short', () => {
+    let last = exact(inputs(2000, 1900, 0, 1900, 90000));
+    for (let out = 1901; out <= 2400; out++) {
+      const now = exact(inputs(2000, out, 0, out, 90000));
+      expect(last - now).toBeGreaterThanOrEqual(0);
+      expect(last - now).toBeLessThanOrEqual(1);
+      last = now;
+    }
+    const month = (cash: number) => exact(inputs(2000, 1600, 0, 1200, cash));
+    expect(month(1200) - month(1188)).toBeLessThanOrEqual(1);
   });
 
   it('gives no score when something is missing or inconsistent', () => {
@@ -97,11 +127,13 @@ describe('P06: formula', () => {
       for (const spent of grid) {
         for (const paid of [0, 200, 700]) {
           for (const cash of grid) {
-            for (const low of [null, 600]) {
+            for (const low of [null, 600, 'late' as const]) {
               const make = (i: number, s: number, p: number, c: number) =>
                 exact(
                   inputs(i, s + p, p, s * 0.8 + p, c, {
-                    lowestIncome: low === null ? null : eur(Math.min(low, i)),
+                    lowestIncome:
+                      typeof low === 'number' ? eur(Math.min(low, i)) : null,
+                    arrears: low === 'late',
                     upcoming: eur(800),
                   }),
                 );
@@ -124,7 +156,7 @@ describe('P06: formula', () => {
         }
       }
     }
-    expect(checked).toBe(2058 * 1);
+    expect(checked).toBe(3087);
   });
 });
 
@@ -133,8 +165,11 @@ describe('P06: on the existing pipeline', () => {
 
   it('does not reward income or wealth by themselves', () => {
     expect(one('lowIncomeSustainable').score!.min).toBeGreaterThanOrEqual(80);
-    expect(one('highIncomeDeficit').score!.max).toBeLessThanOrEqual(39);
-    expect(one('assetRichCashPoor').score!.max).toBeLessThanOrEqual(69);
+    expect(one('highIncomeDeficit').score!.max).toBeLessThan(80);
+    expect(one('highIncomeDeficit').warnings.map((w) => w.id)).toContain(
+      'deficit',
+    );
+    expect(one('assetRichCashPoor').score!.max).toBeLessThan(80);
   });
 
   it('keeps serious arrears visible', () => {
@@ -149,8 +184,7 @@ describe('P06: on the existing pipeline', () => {
     expect(stability(steady).min).toBe(100);
     expect(stability(irregular).max).toBeLessThan(100);
     expect(irregular.confidence).toBe('medium');
-    // A month that does not cover essentials cannot read as solid.
-    expect(irregular.score!.max).toBeLessThanOrEqual(79);
+    expect(irregular.warnings.map((w) => w.id)).toContain('low_month');
   });
 
   it('gives no score without the data', () => {
@@ -206,19 +240,28 @@ describe('P06: on the existing pipeline', () => {
 
   it('is deterministic, versioned and traceable', () => {
     expect(one('stable')).toEqual(one('stable'));
-    expect(one('stable').version).toBe('p06-experimental-0.2');
+    expect(one('stable').version).toBe('p06-experimental-0.3');
     expect(one('stable').refs).toContain('calc:individual.income');
   });
 
-  it('is not used by any screen', () => {
-    for (const dir of ['src/components', 'src/components/app', 'src/pages']) {
-      for (const file of readdirSync(dir)) {
-        if (!/\.(tsx|astro|ts)$/.test(file)) continue;
-        expect(readFileSync(`${dir}/${file}`, 'utf8')).not.toMatch(
-          /lib\/score/,
-        );
-      }
-    }
+  it('reaches the screens only through the development panel', () => {
+    const users = ['src/components', 'src/components/app', 'src/pages'].flatMap(
+      (dir) =>
+        readdirSync(dir)
+          .filter((file) => /\.(tsx|astro|ts)$/.test(file))
+          .filter((file) =>
+            /lib\/score/.test(readFileSync(`${dir}/${file}`, 'utf8')),
+          ),
+    );
+    expect(users).toEqual(['ScorePanel.tsx']);
+    const screen = readFileSync(
+      'src/components/app/DiagnosisScreen.tsx',
+      'utf8',
+    );
+    // Loaded only where the build replaces DEV with true.
+    expect(screen).toMatch(
+      /import\.meta\.env\.DEV\s*\?\s*lazy\(\(\) => import\('\.\/ScorePanel'\)\)\s*:\s*null/,
+    );
   });
 });
 
@@ -242,7 +285,8 @@ describe('P06: sensitivity', () => {
           ...PARAMS,
           weights: { ...PARAMS.weights, [id]: PARAMS.weights[id] + by },
         });
-        expect(Math.max(...changes.map(Math.abs))).toBeLessThanOrEqual(8);
+        // Ten points of weight can move at most ten points of score.
+        expect(Math.max(...changes.map(Math.abs))).toBeLessThanOrEqual(10);
       }
     }
   });
@@ -252,44 +296,56 @@ describe('P06.2A: boundaries and behaviour', () => {
   const score = (name: keyof typeof figures) => scoreFrom(figures[name]!);
 
   it.each([
-    ['noMargin', 80],
-    ['oneMonth', 81],
-    ['threeMonths', 91],
-    ['intermediate', 70],
-    ['lowIncomeSustainable', 84],
-    ['highIncomeDeficit', 33],
-    ['cashFlowNoLiquidity', 69],
-    ['irregularLowMonth', 76],
+    ['noMargin', 71],
+    ['oneMonth', 72],
+    ['threeMonths', 87],
+    ['intermediate', 59],
+    ['lowIncomeSustainable', 77],
+    ['highIncomeDeficit', 45],
+    ['cashFlowNoLiquidity', 57],
+    ['irregularLowMonth', 85],
     ['upcomingCovered', 100],
-    ['upcomingEatsCushion', 69],
-    ['upcomingUncovered', 51],
+    ['upcomingEatsCushion', 63],
+    ['upcomingUncovered', 43],
   ])('scores %s', (name, expected) => {
     expect(score(name).score).toEqual({ min: expected, max: expected });
   });
 
-  it('differs between two cases under the same cap', () => {
-    const under = (cash: number) => exact(inputs(5000, 5300, 0, 3000, cash));
-    expect(under(90000)).toBe(39);
-    expect(under(3000)).toBeLessThan(39);
+  it('keeps a confirmed deficit critical whatever the savings', () => {
+    const result = scoreFrom(inputs(5000, 5300, 0, 3000, 900000));
+    expect(result.score!.min).toBeGreaterThanOrEqual(40);
+    expect(result.warnings).toContainEqual({
+      id: 'deficit',
+      critical: true,
+      confirmed: true,
+    });
   });
 
-  // A known cliff of the hard caps (S3): pinned so that it is not forgotten.
-  it('drops sharply where a deficit begins', () => {
-    expect(exact(inputs(2000, 2000, 0, 1200, 7200))).toBe(80);
-    expect(exact(inputs(2000, 2001, 0, 1200, 7200))).toBe(39);
+  it('puts a confirmed upcoming shortfall before what only may happen', () => {
+    expect(score('upcomingUncovered').warnings[0]).toEqual({
+      id: 'upcoming',
+      critical: true,
+      confirmed: true,
+    });
+    const unsure = scoreFrom(
+      inputs(2000, 1800, 0, 1200, 500, {
+        upcoming: { min: 50_000, max: 300_000 },
+      }),
+    ).warnings.find((w) => w.id === 'upcoming');
+    expect(unsure!.confirmed).toBe(false);
   });
 
   it('sets known payments aside before counting the cushion', () => {
     const result = score('upcomingEatsCushion');
     expect(result.resilience.months!.min).toBeLessThan(1);
-    expect(result.vulnerabilities).toContain('cushion');
+    expect(result.warnings.map((w) => w.id)).toContain('cushion');
   });
 
   it('reads stability, resilience and strengths apart from the number', () => {
     const result = score('irregularLowMonth');
     expect(result.stability.margin).toEqual(eur(500));
     expect(result.resilience.lowestMargin).toEqual(eur(-300));
-    expect(result.vulnerabilities).toEqual(['low_month']);
+    expect(result.warnings.map((w) => w.id)).toEqual(['low_month']);
     expect(result.strengths).toContain('debt');
   });
 

@@ -2,37 +2,35 @@ import type { Perspective } from '../assessment';
 import type { Range } from '../questionnaire/money';
 
 /*
- * P06.2: EXPERIMENTAL. Not validated, not approved and never shown to users.
- * A pure function of monthly figures: see
+ * P06: EXPERIMENTAL. Not validated, not approved and shown only behind a
+ * development flag. A pure function of monthly figures: see
  * docs/P06-FINANCIAL-SCORING-METHODOLOGY.md. Money is integer cents a month.
  */
-export const SCORE_VERSION = 'p06-experimental-0.2';
+export const SCORE_VERSION = 'p06-experimental-0.3';
 
 export type DimensionId = 'balance' | 'liquidity' | 'debt' | 'stability';
-export type CapId =
-  | 'uncovered'
-  | 'distress'
-  | 'arrears'
-  | 'deficit'
-  | 'upcoming'
-  | 'low_month'
-  | 'cushion';
+/** What can take points away that no figure expresses well enough. */
+export type CapId = 'distress' | 'arrears' | 'uncovered';
+export type WarningId =
+  CapId | 'upcoming' | 'deficit' | 'cushion' | 'low_month';
 export type Confidence = 'high' | 'medium' | 'low';
 
 /** Points at given values; straight lines in between, flat outside. */
 type Curve = [number, number][];
 
 export interface Params {
+  /**
+   * Balance and liquidity are averaged by their weight. Debt and stability add
+   * nothing: each takes away up to its weight, so that the absence of a risk
+   * never makes up for a lack of margin or savings.
+   */
   weights: Record<DimensionId, number>;
   curves: Record<DimensionId, Curve>;
   caps: Record<CapId, number>;
-  /** Months of cover under which the cushion cap applies. */
+  /** Shortfall over income at which the `uncovered` limit applies in full. */
+  uncoveredFull: number;
+  /** Months of cover under which the cushion is pointed out. */
   cushionMonths: number;
-  /**
-   * `independent`: a cap is scaled by the dimensions that did not cause it, so
-   * two households under the same cap still differ. `ceiling`: a flat maximum.
-   */
-  capMode: 'independent' | 'ceiling';
 }
 
 export const PARAMS: Params = {
@@ -64,29 +62,14 @@ export const PARAMS: Params = {
       [1.25, 100],
     ],
   },
-  caps: {
-    uncovered: 20,
-    distress: 20,
-    arrears: 30,
-    deficit: 39,
-    upcoming: 59,
-    cushion: 69,
-    low_month: 79,
-  },
+  caps: { distress: 20, arrears: 30, uncovered: 20 },
+  // The same 10 % at which the balance curve reaches zero.
+  uncoveredFull: 0.1,
   cushionMonths: 1,
-  capMode: 'independent',
 };
 
-/** The dimensions already measuring what each cap is about. */
-const capCause: Record<CapId, DimensionId[]> = {
-  uncovered: ['balance'],
-  distress: [],
-  arrears: [],
-  deficit: ['balance'],
-  upcoming: ['liquidity'],
-  low_month: ['stability'],
-  cushion: ['liquidity'],
-};
+const core: DimensionId[] = ['balance', 'liquidity'];
+const isCore = (id: DimensionId) => core.includes(id);
 
 export interface ScoreInputs {
   perspective: Perspective;
@@ -118,13 +101,23 @@ export interface DimensionScore {
   id: DimensionId;
   weight: number;
   points: Range | null;
+  /** Points of the 100 this dimension puts in. Only the core ones add. */
+  adds: Range | null;
+  /** Points of the 100 it leaves out or takes away. */
+  loses: Range | null;
+}
+
+export interface Warning {
+  id: WarningId;
+  /** True when every possible figure gives it; false when it only may. */
+  confirmed: boolean;
+  critical: boolean;
 }
 
 export interface Cap {
   id: CapId;
-  max: number;
-  /** `low`: it may apply, so only the pessimistic end is limited. */
-  applies: 'both' | 'low';
+  /** Points it takes away at each end. */
+  removes: Range;
 }
 
 export const bands = [
@@ -145,6 +138,7 @@ export interface Score {
   /** Pessimistic and optimistic ends. Equal when the figures are exact. */
   score: Range | null;
   dimensions: DimensionScore[];
+  /** Limits that actually lower the number. */
   caps: Cap[];
   /** How far the figures can be trusted. Independent from the score. */
   confidence: Confidence | null;
@@ -156,8 +150,8 @@ export interface Score {
   resilience: { months: Range | null; lowestMargin: Range | null };
   /** Dimensions at their maximum. Not an absence of risk. */
   strengths: DimensionId[];
-  /** Caps that apply or may apply, also when there is no score. */
-  vulnerabilities: CapId[];
+  /** Said whatever the number, also without one. Confirmed ones first. */
+  warnings: Warning[];
   limitations: Limitation[];
 }
 
@@ -184,15 +178,20 @@ function freeCash({ cash, upcoming }: ScoreInputs): Range | null {
   };
 }
 
+type End = 'low' | 'high';
+
 /** `low` pairs the worst end of every figure, `high` the best one. */
+const ends = (end: End) => ({
+  earn: (r: Range) => (end === 'low' ? r.min : r.max),
+  cost: (r: Range) => (end === 'low' ? r.max : r.min),
+});
+
 function at(
   input: ScoreInputs,
-  end: 'low' | 'high',
+  end: End,
   curves: Params['curves'],
 ): Record<DimensionId, number | null> {
-  const worst = end === 'low';
-  const earn = (r: Range) => (worst ? r.min : r.max);
-  const cost = (r: Range) => (worst ? r.max : r.min);
+  const { earn, cost } = ends(end);
   const { income, outgoings, instalments, committed } = input;
   const cash = freeCash(input);
 
@@ -231,59 +230,134 @@ function at(
   return { balance, liquidity, debt, stability };
 }
 
-function capsFor(input: ScoreInputs, params: Params): Cap[] {
+/** Confirmed ones keep this order: what is due now comes first. */
+function warningsFor(input: ScoreInputs, params: Params): Warning[] {
   const { income, outgoings, committed, cash } = input;
   const upcoming = input.upcoming === 'unknown' ? null : input.upcoming;
-  const found: Cap[] = [];
-  const add = (id: CapId, sure: boolean, possible: boolean) => {
-    if (sure || possible) {
-      found.push({ id, max: params.caps[id], applies: sure ? 'both' : 'low' });
-    }
+  const found: Warning[] = [];
+  const add = (
+    id: WarningId,
+    critical: boolean,
+    sure: boolean,
+    possible: boolean,
+  ) => {
+    if (sure || possible) found.push({ id, critical, confirmed: sure });
   };
+  add('distress', true, input.distress, false);
+  add('arrears', true, input.arrears === true, false);
   if (income && committed) {
-    add('uncovered', income.max < committed.min, income.min < committed.max);
-  }
-  add('distress', input.distress, false);
-  add('arrears', input.arrears === true, false);
-  if (income && outgoings) {
-    add('deficit', income.max < outgoings.min, income.min < outgoings.max);
+    add(
+      'uncovered',
+      true,
+      income.max < committed.min,
+      income.min < committed.max,
+    );
   }
   if (upcoming && upcoming.max > 0 && cash && income && outgoings) {
     const spare = (flow: number) => 3 * Math.max(0, flow);
     add(
       'upcoming',
+      true,
       upcoming.min > cash.max + spare(income.max - outgoings.min),
       upcoming.max > cash.min + spare(income.min - outgoings.max),
     );
   }
-  const lowest = input.lowestIncome;
-  if (lowest && lowest !== 'unknown' && committed) {
-    add('low_month', lowest.max < committed.min, lowest.min < committed.max);
+  if (income && outgoings) {
+    add(
+      'deficit',
+      true,
+      income.max < outgoings.min,
+      income.min < outgoings.max,
+    );
   }
   const free = freeCash(input);
   if (free && committed) {
     add(
       'cushion',
+      false,
       free.max < params.cushionMonths * committed.min,
       free.min < params.cushionMonths * committed.max,
     );
   }
-  return found;
+  const lowest = input.lowestIncome;
+  if (lowest && lowest !== 'unknown' && committed) {
+    add(
+      'low_month',
+      false,
+      lowest.max < committed.min,
+      lowest.min < committed.max,
+    );
+  }
+  return found.sort((a, b) => Number(b.confirmed) - Number(a.confirmed));
 }
+
+/** Core average minus what debt and unstable income take away. */
+function weigh(
+  values: Record<DimensionId, number | null>,
+  weights: Params['weights'],
+) {
+  const coreWeight = core.reduce((n, id) => n + weights[id], 0);
+  const parts = {} as Record<DimensionId, { adds: number; loses: number }>;
+  let total = 0;
+  for (const id of Object.keys(weights) as DimensionId[]) {
+    const value = values[id]!;
+    const share = isCore(id) ? (100 * weights[id]) / coreWeight : weights[id];
+    const adds = isCore(id) ? (share * value) / 100 : 0;
+    const loses = (share * (100 - value)) / 100;
+    parts[id] = { adds, loses };
+    total += isCore(id) ? adds : -loses;
+  }
+  return { parts, total: Math.max(0, total) };
+}
+
+/**
+ * The number after the limits, and what each one removed. Every limit keeps the
+ * order of what it limits, so two households under it still differ.
+ */
+function limit(
+  input: ScoreInputs,
+  end: End,
+  raw: number,
+  params: Params,
+): { value: number; removed: Partial<Record<CapId, number>> } {
+  const { earn, cost } = ends(end);
+  const { income, committed, distress, arrears } = input;
+  const short =
+    income && committed
+      ? Math.max(0, cost(committed) - earn(income))
+      : (0 as number);
+  // Grows from nothing: a shortfall of one euro does not sink the number.
+  const severity = Math.min(
+    1,
+    over(short, income ? earn(income) : 0) / params.uncoveredFull,
+  );
+  const limits: [CapId, number][] = [];
+  if (distress) limits.push(['distress', (params.caps.distress * raw) / 100]);
+  if (arrears === true) {
+    limits.push(['arrears', (params.caps.arrears * raw) / 100]);
+  }
+  if (short > 0) {
+    const full = (params.caps.uncovered * raw) / 100;
+    limits.push(['uncovered', raw - (raw - full) * severity]);
+  }
+  const value = Math.min(raw, ...limits.map(([, max]) => max));
+  return {
+    value,
+    removed: Object.fromEntries(
+      limits.map(([id, max]) => [id, Math.max(0, raw - max)]),
+    ),
+  };
+}
+
+const span = (a: number, b: number): Range => ({
+  min: Math.round(Math.min(a, b)),
+  max: Math.round(Math.max(a, b)),
+});
 
 export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
   const low = at(input, 'low', params.curves);
   const high = at(input, 'high', params.curves);
   const ids = Object.keys(params.weights) as DimensionId[];
-  const dimensions = ids.map((id) => ({
-    id,
-    weight: params.weights[id],
-    points:
-      low[id] === null || high[id] === null
-        ? null
-        : { min: Math.round(low[id]), max: Math.round(high[id]) },
-  }));
-  const caps = capsFor(input, params);
   const missing = [
     ...(input.income ? [] : ['income']),
     ...(input.outgoings ? [] : ['outgoings']),
@@ -294,57 +368,55 @@ export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
     ...(input.arrears === null ? ['arrears'] : []),
     ...(input.lowestIncome === 'unknown' ? ['lowest_income'] : []),
   ];
+  // Never renormalised: leaving a dimension out would flatter the rest.
   const scorable = !missing.length && !input.blocked.length;
+  const worst = scorable ? weigh(low, params.weights) : null;
+  const best = scorable ? weigh(high, params.weights) : null;
+
+  const dimensions: DimensionScore[] = ids.map((id) => ({
+    id,
+    weight: params.weights[id],
+    points:
+      low[id] === null || high[id] === null ? null : span(low[id], high[id]),
+    adds:
+      worst && best ? span(worst.parts[id].adds, best.parts[id].adds) : null,
+    loses:
+      worst && best ? span(worst.parts[id].loses, best.parts[id].loses) : null,
+  }));
   const base = {
     version: SCORE_VERSION,
     perspective: input.perspective,
     dimensions,
-    caps,
     doubts: input.doubts,
-    ...reading(input, caps, dimensions),
+    ...reading(input, params, dimensions),
   } as const;
 
-  // Never renormalised: leaving a dimension out would flatter the rest.
-  if (!scorable) {
+  if (!worst || !best) {
     return {
       ...base,
       status: 'not_scorable',
       score: null,
+      caps: [],
       confidence: null,
       missing: [...missing, ...input.blocked],
     };
   }
 
-  const average = (values: typeof low, of: DimensionId[]) => {
-    const weight = of.reduce((n, id) => n + params.weights[id], 0);
-    return (
-      of.reduce((n, id) => n + params.weights[id] * values[id]!, 0) / weight
-    );
-  };
-  const limit = (values: typeof low, cap: Cap) =>
-    params.capMode === 'ceiling'
-      ? cap.max
-      : (cap.max *
-          average(
-            values,
-            ids.filter((id) => !capCause[cap.id].includes(id)),
-          )) /
-        100;
-  const total = (values: typeof low, limits: Cap[]) =>
-    Math.round(
-      Math.min(average(values, ids), ...limits.map((c) => limit(values, c))),
-    );
+  const bottom = limit(input, 'low', worst.total, params);
+  const top = limit(input, 'high', best.total, params);
   const score = {
-    min: total(low, caps),
-    max: total(
-      high,
-      caps.filter((c) => c.applies === 'both'),
-    ),
+    min: Math.round(bottom.value),
+    max: Math.round(top.value),
   };
+  const caps = (['distress', 'arrears', 'uncovered'] as const).flatMap((id) => {
+    const removes = span(top.removed[id] ?? 0, bottom.removed[id] ?? 0);
+    return removes.max > 0 ? [{ id, removes }] : [];
+  });
   return {
     ...base,
     status: 'scored',
     score,
+    caps,
     confidence:
       bandOf(score.min) !== bandOf(score.max)
         ? 'low'
@@ -358,11 +430,11 @@ export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
 /** The outputs that are not the number. */
 function reading(
   input: ScoreInputs,
-  caps: Cap[],
+  params: Params,
   dimensions: DimensionScore[],
 ): Pick<
   Score,
-  'stability' | 'resilience' | 'strengths' | 'vulnerabilities' | 'limitations'
+  'stability' | 'resilience' | 'strengths' | 'warnings' | 'limitations'
 > {
   // Figures that contradict each other support no reading either.
   const usable = !input.blocked.length;
@@ -390,7 +462,7 @@ function reading(
     strengths: usable
       ? dimensions.filter((d) => d.points?.min === 100).map((d) => d.id)
       : [],
-    vulnerabilities: usable ? caps.map((c) => c.id) : [],
+    warnings: usable ? warningsFor(input, params) : [],
     limitations: ['no_future_guarantee'],
   };
 }

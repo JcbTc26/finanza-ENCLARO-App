@@ -263,3 +263,33 @@ No se ha demostrado ningún defecto en los cálculos de P02.
 - **Prueba omitida:** «el dinero propio no llega a la vista del hogar» se ejecuta en modo combinado y se omite en modo hogar (`it.runIf`), donde no existen preguntas de dinero propio y no hay nada que filtrar. No oculta ningún fallo.
 - **Regresiones añadidas:** tarjeta entera, parcial, mínimo, sin describir y con atrasos; préstamo a plazos; pagos próximos seguros y posibles; puntuación en fronteras, salto del margen cero y privacidad del hogar.
 - **Pixel 8 Pro:** BLOCKED. El teléfono dejó de aparecer en ADB antes de la prueba final. La prueba parcial anterior (versión previa a P06.2A) solo confirmó el teclado real sin tapar el campo y la vuelta atrás desde la primera pregunta.
+
+## P06.2A, P06.3 y MON-01 (31 de diciembre de 2026)
+
+| Comprobación                                      | Resultado |
+| ------------------------------------------------- | --------- |
+| `check`, `lint`, `format:check`, `build`          | PASS      |
+| `npm test`: 489 superadas y 1 omitida a propósito | PASS      |
+| `npm run test:e2e`: 60 superadas                  | PASS      |
+| `dist` sin motor, componente ni enlace de apoyo   | PASS      |
+| Pixel 8 Pro por ADB (pantalla bloqueada)          | BLOCKED   |
+| Destino de Ko-fi (403 a la consulta automática)   | BLOCKED   |
+| TalkBack, Safari, Firefox, prueba con personas    | NOT RUN   |
+
+Regresiones nuevas: continuidad y monotonía de la puntuación, pagos próximos confirmados y posibles, recálculo tras editar, sin cifra cuando faltan datos, puntuación oculta si no se pide y puerta de activación del apoyo. La búsqueda en `dist` es manual: repítela tras cambiar el interruptor.
+
+## RELEASE-03 (31 de diciembre de 2026)
+
+Pixel 8 Pro real por ADB, Chrome, servidor de desarrollo, datos inventados. Sustituye al BLOCKED anterior del teléfono.
+
+| Recorrido (personal, hogar y conjunto)                    | Resultado |
+| --------------------------------------------------------- | --------- |
+| Diagnóstico, plan y vista previa de la puntuación         | PASS      |
+| Editar una respuesta recalcula                            | PASS      |
+| «Tu hogar» y «Para compartir» sin datos propios           | PASS      |
+| Sin desbordamiento, almacenamiento ni peticiones externas | PASS      |
+| Teclado real sin tapar el campo (modo personal)           | PASS      |
+
+- En el teléfono los objetivos táctiles miden a veces 43,995 px por redondeo; se admite desde 43,9.
+- En conjunto, la vista «Tú» sigue sin cifra: no se piden los esenciales propios (S6).
+- `connectOverCDP` de Playwright no conecta con muchas pestañas abiertas; se manejó una pestaña propia por el protocolo de depuración.
