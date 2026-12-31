@@ -1,7 +1,6 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
-import { SUPPORT_URL, supportVisible } from '../lib/support';
 
 interface Props {
   title?: string;
@@ -12,6 +11,7 @@ const {
   title = 'ENCLARO — Tus finanzas, sin filtros.',
   description = 'Mira con tus propias cifras cómo están tus finanzas personales o las de tu hogar. Sin registro.',
 } = Astro.props;
+const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
 ---
 
 <!doctype html>
@@ -39,8 +39,11 @@ const {
       <div class="container site-header__inner">
         <BrandLogo variant="compact" href="/" />
         <nav class="site-header__nav" aria-label="Navegación principal">
-          <a href="#como-funciona">Cómo funciona</a>
-          <a href="#privacidad">Privacidad</a>
+          <a href="/#como-funciona">Cómo funciona</a>
+          <a href="/#privacidad">Privacidad</a>
+          <a href="/acerca-de" aria-current={about}>
+            Acerca de
+          </a>
           <a class="site-header__cta" href="/evaluacion">
             Empezar evaluación
           </a>
@@ -53,8 +56,11 @@ const {
           </summary>
           <nav aria-label="Navegación móvil">
             <a href="/evaluacion">Empezar evaluación</a>
-            <a href="#como-funciona">Cómo funciona</a>
-            <a href="#privacidad">Privacidad</a>
+            <a href="/#como-funciona">Cómo funciona</a>
+            <a href="/#privacidad">Privacidad</a>
+            <a href="/acerca-de" aria-current={about}>
+              Acerca de
+            </a>
           </nav>
         </details>
       </div>
@@ -68,29 +74,6 @@ const {
           <BrandLogo variant="horizontal" href="/" inverse />
         </div>
         <p>Una mirada más clara empieza contigo.</p>
-        {supportVisible(import.meta.env.DEV) && (
-          <details class="site-support">
-            <summary>Apoyar el proyecto</summary>
-            <p>
-              ENCLARO es un proyecto independiente. Si te resulta útil y quieres
-              contribuir voluntariamente a su mantenimiento y desarrollo, puedes
-              hacerlo a través de Ko-fi.
-            </p>
-            <p>
-              Tu aportación es completamente opcional y no condiciona el acceso
-              a ninguna funcionalidad.
-            </p>
-            <p>
-              <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">
-                Ir a Ko-fi (se abre en otra pestaña)
-              </a>
-            </p>
-            <p>
-              Si no se abre, copia esta dirección:
-              <span class="site-support__url">{SUPPORT_URL}</span>
-            </p>
-          </details>
-        )}
         <span>© {new Date().getFullYear()} ENCLARO</span>
       </div>
     </footer>

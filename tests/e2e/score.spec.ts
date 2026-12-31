@@ -96,22 +96,3 @@ test('vista previa: sin datos suficientes no hay cifra', async ({ page }) => {
   await expect(panel).toContainText('Todavía no podemos calcular');
   await expect(panel.locator('.score-value')).toHaveCount(0);
 });
-
-test('el apoyo voluntario es un enlace externo aislado', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  const external: string[] = [];
-  page.on('request', (r) => {
-    if (!r.url().startsWith('http://127.0.0.1:4321/')) external.push(r.url());
-  });
-  await page.goto('/', { waitUntil: 'networkidle' });
-  const footer = page.getByRole('contentinfo');
-  await footer.getByText('Apoyar el proyecto').click();
-  const link = footer.getByRole('link', { name: /Ir a Ko-fi/ });
-  await expect(link).toHaveAttribute('href', 'https://ko-fi.com/josecarlosdev');
-  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-  await expect(link).toHaveAttribute('target', '_blank');
-  await expect(footer).toContainText('completamente opcional');
-  expect(external).toEqual([]);
-  await checkLayout(page);
-  await audit(page);
-});

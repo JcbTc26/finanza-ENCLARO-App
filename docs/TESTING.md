@@ -293,3 +293,7 @@ Pixel 8 Pro real por ADB, Chrome, servidor de desarrollo, datos inventados. Sust
 - En el teléfono los objetivos táctiles miden a veces 43,995 px por redondeo; se admite desde 43,9.
 - En conjunto, la vista «Tú» sigue sin cifra: no se piden los esenciales propios (S6).
 - `connectOverCDP` de Playwright no conecta con muchas pestañas abiertas; se manejó una pestaña propia por el protocolo de depuración.
+
+## P07.2 y MON-01B (31 de diciembre de 2026)
+
+Regresiones nuevas: escenarios A–F de P07.1, tolerancia y conocimientos sin efecto sobre preparación o capacidad, vistas idénticas con y sin respuestas personales, diagnóstico y plan intactos, textos sin productos ni idoneidad, puerta del apoyo (cumplimiento y plataforma) y `tests/e2e/about.spec.ts` (menú y teclado a 320, 375, 768 y 1280 px, axe). Tras compilar, comprueba a mano que `dist` no contiene el motor, la puntuación ni Ko-fi.

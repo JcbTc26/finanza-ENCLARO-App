@@ -1,13 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SUPPORT_AUTHORISED, SUPPORT_URL, supportVisible } from './support';
+import {
+  SUPPORT_COMPLIANCE_VERIFIED,
+  SUPPORT_OWNER_AUTHORISED,
+  SUPPORT_URL,
+  supportVisible,
+} from './support';
 
 describe('MON-01: voluntary support', () => {
-  it('stays out of production until it is authorised', () => {
-    expect(SUPPORT_AUTHORISED).toBe(false);
+  it('is authorised, but not published while compliance is open', () => {
+    expect(SUPPORT_OWNER_AUTHORISED).toBe(true);
+    expect(SUPPORT_COMPLIANCE_VERIFIED).toBe(false);
     expect(supportVisible(false)).toBe(false);
     expect(supportVisible(true)).toBe(true);
-    expect(supportVisible(false, true)).toBe(true);
+    expect(supportVisible(false, 'web', true)).toBe(true);
+  });
+
+  it('never appears outside the web', () => {
+    for (const platform of ['android', 'ios', '']) {
+      expect(supportVisible(true, platform, true)).toBe(false);
+    }
   });
 
   it('points to Ko-fi over https, with nothing attached to the address', () => {
@@ -18,10 +30,20 @@ describe('MON-01: voluntary support', () => {
     expect(url.search + url.hash).toBe('');
   });
 
-  it('is rendered only through the gate, as an isolated external link', () => {
-    const layout = readFileSync('src/layouts/BaseLayout.astro', 'utf8');
-    expect(layout).toContain('supportVisible(import.meta.env.DEV)');
-    expect(layout).toContain('rel="noopener noreferrer"');
-    expect(layout).not.toMatch(/<script[^>]*ko-?fi|<iframe/i);
+  it('is rendered only through the gate, on the about page', () => {
+    const component = readFileSync(
+      'src/components/SupportProject.astro',
+      'utf8',
+    );
+    expect(component).toContain('supportVisible(');
+    expect(component).toContain('import.meta.env.PUBLIC_APP_PLATFORM');
+    expect(component).toContain('rel="noopener noreferrer"');
+    expect(component).not.toMatch(/<script|<iframe/i);
+    for (const file of [
+      'src/layouts/BaseLayout.astro',
+      'src/pages/index.astro',
+    ]) {
+      expect(readFileSync(file, 'utf8')).not.toMatch(/ko-?fi|SUPPORT_URL/i);
+    }
   });
 });

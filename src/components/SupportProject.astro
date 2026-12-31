@@ -1,0 +1,42 @@
+---
+import { SUPPORT_URL, supportVisible } from '../lib/support';
+
+const visible = supportVisible(
+  import.meta.env.DEV,
+  import.meta.env.PUBLIC_APP_PLATFORM,
+);
+---
+
+{visible && (
+  <section class="site-support" aria-labelledby="support-title">
+    <h2 id="support-title">Apoyar el proyecto</h2>
+    <p>
+      ENCLARO es un proyecto independiente. Si te resulta útil y quieres
+      contribuir voluntariamente a su mantenimiento y desarrollo, puedes hacerlo
+      a través de Ko-fi.
+    </p>
+    <p>
+      Tu aportación es completamente opcional y no condiciona el acceso a
+      ninguna funcionalidad.
+    </p>
+    <p>
+      <a
+        class="site-support__button"
+        href={SUPPORT_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Apoyar en Ko-fi
+        <span class="site-support__hint">(se abre en otra pestaña)</span>
+      </a>
+    </p>
+    <p>
+      Ko-fi es un servicio externo, con sus propias condiciones y política de
+      privacidad. ENCLARO no le envía tus respuestas.
+    </p>
+    <p>
+      Si no se abre, copia esta dirección:
+      <span class="site-support__url">{SUPPORT_URL}</span>
+    </p>
+  </section>
+)}

@@ -1,5 +1,14 @@
 # Estado
 
+## P07.2 y MON-01B (31 de diciembre de 2026)
+
+Publicado en `staging`; el motor no tiene pantallas y el apoyo no se muestra.
+
+- [P07.1](P07.1-RISK-AND-FINANCIAL-READINESS.md): R1–R7 aprobadas con condiciones.
+- P07.2: motor `src/lib/readiness` (preparación, capacidad, tolerancia, conocimientos y diez preguntas opcionales). Ninguna pantalla lo usa.
+- MON-01B: página `/acerca-de` en el menú. El apoyo voluntario sale de la portada; autorizado, pero sin publicar hasta cerrar el [cumplimiento](ROADMAP.md).
+- Pendiente: revisión experta, financiera y legal; P07.3; prueba de «Acerca de» en móvil real.
+
 ## S1–S8 y P07.1 (31 de diciembre de 2026)
 
 - S1–S8 aprobadas con condiciones; la puntuación sigue desactivada. Cambios: un intervalo que abarca dos situaciones ya no da cifra, una situación crítica sustituye a «Ajustada» o «Sólida», y dos titulares del diagnóstico nombran el déficit.

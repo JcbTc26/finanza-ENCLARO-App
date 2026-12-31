@@ -457,22 +457,52 @@ p {
 .site-footer p {
   margin: 0.6rem 0 0;
 }
-.site-support {
-  max-width: 28rem;
+.about {
+  max-width: 44rem;
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+.about h1 {
+  margin: 0 0 1.5rem;
+  color: var(--color-deep);
+  font-size: var(--text-h2-card);
+}
+.about dt {
+  color: var(--color-text-muted);
   font-size: var(--text-label);
 }
-.site-support summary {
+.about dd {
+  margin: 0 0 0.75rem;
+  font-weight: var(--weight-bold);
+}
+.site-support {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+}
+.site-support h2 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-h2-card);
+}
+.site-support__button {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
+  column-gap: 0.4rem;
   min-height: 2.75rem;
-  cursor: pointer;
+  padding: 0.67rem 1.15rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+.site-support__button:hover {
   text-decoration: underline;
 }
-.site-support a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  color: var(--color-on-dark);
+.site-support__hint {
+  font-size: var(--text-label);
+  font-weight: normal;
 }
 .site-support__url {
   display: block;

@@ -55,4 +55,4 @@ ENCLARO es un proyecto independiente. Si te resulta útil y quieres contribuir v
 
 Tu aportación es completamente opcional y no condiciona el acceso a ninguna funcionalidad. No hay recompensas ni ventajas. Ko-fi y PayPal tratan tus datos según sus propias políticas.
 
-Dentro de la aplicación web, el enlace está desactivado en staging y producción (`SUPPORT_AUTHORISED` en `src/lib/support.ts`) hasta cerrar los [requisitos pendientes](docs/ROADMAP.md). No hay enlaces de pago en aplicaciones nativas.
+En la web está en «Acerca de» (`/acerca-de`). Está autorizado, pero staging y producción no lo muestran hasta cerrar los [requisitos legales, fiscales y de privacidad](docs/ROADMAP.md) (`SUPPORT_COMPLIANCE_VERIFIED` en `src/lib/support.ts`). No hay enlaces de pago en aplicaciones nativas.

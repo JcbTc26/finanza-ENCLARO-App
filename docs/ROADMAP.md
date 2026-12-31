@@ -36,22 +36,26 @@
    - **P06.3 — Puntuación en la interfaz:** _Vista previa de desarrollo. S1–S8 decididas; publicarla requiere revisión experta y autorización._
 
 8. **P07 — Preparación financiera y riesgo para el largo plazo** (opcional para quien usa la app):
-   - **P07.1 — Metodología:** [documento](P07.1-RISK-AND-FINANCIAL-READINESS.md). _Propuesta; pendiente de R1–R7 y revisión experta y legal._
-   - **P07.2 — Motor de preparación:** _No iniciado: requiere R1, R2 y R5._
+   - **P07.1 — Metodología:** [documento](P07.1-RISK-AND-FINANCIAL-READINESS.md). _R1–R7 aprobadas con condiciones; pendiente de revisión experta y legal._
+   - **P07.2 — Motor de preparación:** `src/lib/readiness`. _Implementado; sin interfaz ni activación pública._
+   - **P07.3 — Interfaz opcional:** _No iniciada: requiere revisión experta y legal y autorización._
 
 9. **P08 — Preparación de despliegue** (antes numerada P05, P06 y P07): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 
-10. **MON-01 — Apoyo voluntario:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas, en el pie de la web. _Preparado; desactivado en producción._
+10. **MON-01 — Apoyo voluntario:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas.
+    - **MON-01B — Sección «Acerca de»:** _Hecha._ El apoyo sale del pie y pasa a `/acerca-de`. La persona propietaria autorizó activarlo en la web (31 de diciembre de 2026); la publicación sigue bloqueada por cumplimiento (`SUPPORT_COMPLIANCE_VERIFIED = false`).
 
-**Bloqueos para activarlo** (consultas del 31 de diciembre de 2026):
+**Qué falta para publicarlo** (consultas del 31 de diciembre de 2026):
 
-- **Destino:** Ko-fi rechaza la consulta automática (403) y el buscador no lo encuentra. La persona propietaria debe abrirlo y confirmar que es su página y que PayPal está configurado.
-- **Fiscal:** sin resolver cómo tributan estas aportaciones en España (IRPF, IVA, posible alta de actividad). No se encontró un criterio específico de la DGT: consultar a una asesoría.
-- **Aviso legal:** comprobar si recibir aportaciones activa obligaciones de identificación (LSSI-CE, artículo 10). No verificado.
-- **Privacidad:** según sus [condiciones](https://more.ko-fi.com/terms) y su [política](https://more.ko-fi.com/privacy), Ko-fi y quien recibe el apoyo son responsables independientes de los datos de quien aporta. Hay que informar de ello y decidir qué se conserva.
-- **Autorización** expresa; entonces, `SUPPORT_AUTHORISED = true`.
+- **Aviso legal:** el [artículo 10 de la LSSI-CE](https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758) pide nombre, domicilio o residencia, correo electrónico y NIF, entre otros datos, a quien presta servicios que sean actividad económica; la ley incluye servicios gratuitos para quien los usa si lo son para quien los presta. Pedir apoyo puede convertir la web en eso. Hoy solo figura «Jose Carlos Dev». Decidir con una asesoría si aplica y, si aplica, publicar los datos.
+- **IRPF y alta:** sin resolver si son rendimientos de actividad y si exigen alta censal. No se encontró criterio oficial leído.
+- **IVA:** resúmenes no oficiales citan la consulta DGT V5110-26 (propinas voluntarias sin contraprestación, no sujetas). Sin leer el original: confirmarlo.
+- **Privacidad:** según sus [condiciones](https://more.ko-fi.com/terms) y su [política](https://more.ko-fi.com/privacy), Ko-fi y quien recibe el apoyo son responsables independientes. La página ya avisa de que es un servicio externo; falta decidir qué datos de aportaciones conserva quien las recibe e informar de ello.
+- **Destino:** Ko-fi rechaza la consulta automática (403). La persona propietaria debe abrirlo y confirmar que es su página y que PayPal está configurado.
 
-**Aplicaciones nativas (no existen):** es otra decisión y el enlace web no se traslada. [Google Play](https://support.google.com/googleplay/android-developer/answer/10281818) no exige su facturación para propinas que llegan íntegras y no desbloquean nada, pero también prohíbe llevar desde la app a otros métodos de pago fuera de sus excepciones. [Apple](https://developer.apple.com/app-store/review/guidelines/) (3.1.1, 3.2.1 y 3.2.2; lectura parcial) trata las propinas con compra integrada. Hasta aclararlo, sin enlace en apps.
+Resuelto todo, poner `SUPPORT_COMPLIANCE_VERIFIED = true` en `src/lib/support.ts`.
+
+**Aplicaciones nativas (no existen):** es otra decisión y el enlace web no se traslada. [Google Play](https://support.google.com/googleplay/android-developer/answer/10281818) no exige su facturación para propinas que llegan íntegras y no desbloquean nada, pero también prohíbe llevar desde la app a otros métodos de pago fuera de sus excepciones. [Apple](https://developer.apple.com/app-store/review/guidelines/) (3.1.1, 3.2.1 y 3.2.2; lectura parcial) trata las propinas con compra integrada. Hasta aclararlo, sin enlace en apps: una compilación nativa debe definir `PUBLIC_APP_PLATFORM=android` o `ios`, que lo oculta siempre.
 
 Las fases posteriores son propuestas, no funciones implementadas.
 

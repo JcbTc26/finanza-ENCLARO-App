@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SupportProject from '../components/SupportProject.astro';
+---
+
+<BaseLayout
+  title="Acerca de — ENCLARO"
+  description="Qué es ENCLARO y quién lo desarrolla."
+>
+  <div class="container about">
+    <h1>Acerca de</h1>
+    <dl>
+      <dt>Proyecto</dt>
+      <dd>ENCLARO</dd>
+      <dt>Desarrollo</dt>
+      <dd>Jose Carlos Dev</dd>
+    </dl>
+    <p>
+      ENCLARO ayuda a mirar con tus propias cifras cómo están tus finanzas
+      personales o las de tu hogar. No pide registro ni conexión con tu banco, y
+      lo que respondes no se guarda ni se envía. Es educativo: no es
+      asesoramiento financiero.
+    </p>
+    <SupportProject />
+  </div>
+</BaseLayout>

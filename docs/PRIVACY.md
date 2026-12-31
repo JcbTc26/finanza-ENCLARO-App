@@ -44,3 +44,8 @@ Revisar la configuración del alojamiento, sus registros (un servidor suele regi
 ## Plan de mejora
 
 Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se quedan en la memoria de la pantalla: no modifican respuestas, no se guardan y no se envían.
+
+## Preparación financiera y apoyo voluntario
+
+- El motor P07.2 no tiene interfaz. Sus respuestas opcionales vivirán solo en memoria; horizonte, tolerancia y conocimientos son de quien responde y no entran en vistas del hogar ni compartidas.
+- El apoyo voluntario es un enlace a Ko-fi en «Acerca de»: sin scripts, sin peticiones previas y sin enviar datos de ENCLARO. Aún no se publica.
