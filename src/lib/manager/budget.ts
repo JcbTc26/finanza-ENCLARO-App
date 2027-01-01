@@ -140,6 +140,56 @@ function totals(items: [Kind, number | null][]): Totals {
   };
 }
 
+/**
+ * What is left after expenses, debt payments and what is put into savings. It is
+ * the «available money» the screens show; the margin stays the domain figure.
+ */
+export const free = ({ margin, saving }: Totals): Sum => ({
+  value: margin.value - saving.value,
+  incomplete: margin.incomplete || saving.incomplete,
+});
+
+export interface CategoryTotal {
+  /** Null for expenses without a category. */
+  category: string | null;
+  planned: Sum;
+  /** Only what was recorded; null when nothing was. */
+  actual: Sum | null;
+}
+
+/** Expenses only, largest first. Amounts are never split between categories. */
+export function byCategory(
+  items: { line: Line; planned: number | null; actual?: number | undefined }[],
+): CategoryTotal[] {
+  const groups = new Map<string | null, CategoryTotal>();
+  for (const { line, planned, actual } of items) {
+    if (line.kind !== 'expense') continue;
+    const category = line.category || null;
+    const group = groups.get(category) ?? {
+      category,
+      planned: { value: 0, incomplete: false },
+      actual: null,
+    };
+    groups.set(category, group);
+    if (planned === null) group.planned.incomplete = true;
+    else group.planned.value += planned;
+    if (actual !== undefined) {
+      group.actual ??= { value: 0, incomplete: false };
+      group.actual.value += actual;
+    }
+  }
+  for (const group of groups.values()) {
+    const partial = items.some(
+      (i) =>
+        i.line.kind === 'expense' &&
+        (i.line.category || null) === group.category &&
+        i.actual === undefined,
+    );
+    if (group.actual) group.actual.incomplete = partial;
+  }
+  return [...groups.values()].sort((a, b) => b.planned.value - a.planned.value);
+}
+
 export interface MonthBudget {
   month: string;
   entries: Entry[];
@@ -219,23 +269,24 @@ export interface YearBudget {
   unassigned: Unassigned[];
   /** Includes the unassigned payments. */
   total: Totals;
+  /** The same yearly figures per line, for the category breakdown. */
+  lines: { line: Line; planned: number | null }[];
 }
 
 export function yearBudget(data: Dataset, year: number): YearBudget {
   const loose = unassigned(data, year);
+  const lines = data.lines.flatMap((line) =>
+    [
+      ...lineYear(data, line, year),
+      ...loose.filter((u) => u.line === line).map((u) => u.amount),
+    ].map((planned) => ({ line, planned })),
+  );
   return {
     year,
     months: monthsOf(year).map((m) => monthBudget(data, m)),
     unassigned: loose,
-    total: totals([
-      ...data.lines.flatMap((line) =>
-        lineYear(data, line, year).map((v): [Kind, number | null] => [
-          line.kind,
-          v,
-        ]),
-      ),
-      ...loose.map((u): [Kind, number | null] => [u.line.kind, u.amount]),
-    ]),
+    total: totals(lines.map((l) => [l.line.kind, l.planned])),
+    lines,
   };
 }
 

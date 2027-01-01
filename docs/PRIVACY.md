@@ -59,7 +59,7 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 
 ## Gestor financiero (en local, desactivado en público)
 
-Solo existe en desarrollo (`/gestor`); las compilaciones públicas no lo incluyen.
+Solo existe en desarrollo (`/gestor`, enlazado entonces desde la portada); las compilaciones públicas no lo incluyen.
 
 - **Consentimiento:** no se guarda nada hasta que la persona acepta «Guardar en este dispositivo». Rechazar no escribe nada.
 - **Dónde:** IndexedDB del navegador (`enclaro-manager`), en este dispositivo y en este dominio. Sin cookies, sin servidor y sin peticiones.

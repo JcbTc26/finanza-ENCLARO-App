@@ -19,6 +19,7 @@ import {
 } from '../../lib/manager/store';
 import { AppHeader } from '../app/AppHeader';
 import { Budget } from './Budget';
+import { Evolution } from './Evolution';
 import { currentMonth } from './format';
 import { Home } from './Home';
 import { LineForm } from './LineForm';
@@ -31,7 +32,8 @@ const store: ManagerStore = indexedDbStore;
 const askToPersist = async () =>
   (await navigator.storage?.persist?.()) ?? false;
 
-type Tab = 'home' | 'budget' | 'settings';
+const tabs = ['home', 'budget', 'evolution', 'settings'] as const;
+type Tab = (typeof tabs)[number];
 type Status =
   'loading' | 'consent' | 'ready' | 'newer' | 'invalid' | 'unavailable';
 
@@ -77,6 +79,7 @@ export function Manager() {
   const [tab, setTab] = useState<Tab>('home');
   const today = currentMonth();
   const [month, setMonth] = useState(today);
+  const [year, setYear] = useState(Number(today.slice(0, 4)));
   const [form, setForm] = useState<{ kind: Kind; id?: string } | null>(null);
   const [notice, setNotice] = useState('');
   const [persistent, setPersistent] = useState<boolean | null>(null);
@@ -205,7 +208,9 @@ export function Manager() {
             <h1>
               {tab === 'settings'
                 ? t('manager.tab.settings')
-                : t(`manager.heading.${data.settings.scope}`)}
+                : tab === 'evolution'
+                  ? t('manager.evolution.title')
+                  : t(`manager.heading.${data.settings.scope}`)}
             </h1>
             {tab === 'home' && (
               <Home
@@ -228,6 +233,12 @@ export function Manager() {
                     kind: data.lines.find((l) => l.id === id)!.kind,
                   })
                 }
+                onAmount={(id, amount) =>
+                  void commit((d) => {
+                    const line = d.lines.find((l) => l.id === id)!;
+                    return saveLine(d, { ...line, amount }, today);
+                  })
+                }
                 onPlanned={(id, v) =>
                   void commit((d) => setPlanned(d, id, month, v))
                 }
@@ -235,6 +246,14 @@ export function Manager() {
                   void commit((d) => setActual(d, id, month, v))
                 }
                 onConfirm={() => void commit((d) => confirmMonth(d, month))}
+              />
+            )}
+            {tab === 'evolution' && (
+              <Evolution
+                data={data}
+                year={year}
+                today={today}
+                onYear={setYear}
               />
             )}
             {tab === 'settings' && (
@@ -251,7 +270,7 @@ export function Manager() {
       </main>
       {status === 'ready' && (
         <nav className="fm-nav" aria-label={t('manager.nav')}>
-          {(['home', 'budget', 'settings'] as const).map((id) => (
+          {tabs.map((id) => (
             <button
               key={id}
               type="button"

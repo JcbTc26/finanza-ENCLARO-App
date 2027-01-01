@@ -89,6 +89,7 @@ export default function ImportAssessment(props: {
           amount: readAmount(r.text),
           frequency: r.frequency,
           from: month,
+          ...(r.category && { category: r.category }),
         },
         month,
       );

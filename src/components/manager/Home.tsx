@@ -1,5 +1,6 @@
 import { t } from '../../lib/i18n';
 import {
+  free,
   monthBudget,
   monthId,
   recurringAverage,
@@ -7,7 +8,7 @@ import {
   yearOf,
 } from '../../lib/manager/budget';
 import type { Dataset, Kind } from '../../lib/manager/model';
-import { monthLabel, sum } from './format';
+import { kindPlural, monthLabel, realStatus, sum } from './format';
 
 interface Props {
   data: Dataset;
@@ -40,82 +41,74 @@ export function Home({ data, month, onAdd, onConfirm }: Props) {
   }
   const now = monthBudget(data, month);
   const year = yearBudget(data, yearOf(month));
-  const { margin, income, expense, debt, saving } = now.planned;
+  const left = free(now.planned);
   // Only a complete month can be said not to add up.
-  const short = year.months.find(
-    (m) =>
-      m.month >= month &&
-      !m.planned.margin.incomplete &&
-      m.planned.margin.value - m.planned.saving.value < 0,
-  );
+  const short = year.months.find((m) => {
+    const figure = free(m.planned);
+    return m.month >= month && !figure.incomplete && figure.value < 0;
+  });
   const first = monthId(yearOf(month), 1);
   return (
-    <>
-      <section className="fm-card" aria-labelledby="fm-month">
+    <div className="fm-home">
+      <section className="fm-card fm-hero" aria-labelledby="fm-month">
         <h2 id="fm-month">{monthLabel(month)}</h2>
-        <p className="app-muted">{t('manager.home.margin')}</p>
-        <p className="fm-big" data-negative={margin.value < 0 || undefined}>
-          {sum(margin)}
+        <p>{t('manager.free.month')}</p>
+        <p className="fm-big" data-negative={left.value < 0 || undefined}>
+          {sum(left)}
         </p>
+        <p className="app-muted">{t('manager.free.note')}</p>
+        {now.entries.length > 0 && <p className="fm-real">{realStatus(now)}</p>}
+        <button
+          type="button"
+          className="app-primary"
+          onClick={() => onAdd('expense')}
+        >
+          {t('manager.add')}
+        </button>
         <dl className="fm-pairs">
-          <div>
-            <dt>{t('manager.kinds.income')}</dt>
-            <dd>{sum(income)}</dd>
-          </div>
-          <div>
-            <dt>{t('manager.kinds.expense')}</dt>
-            <dd>{sum(expense)}</dd>
-          </div>
-          <div>
-            <dt>{t('manager.kinds.debt')}</dt>
-            <dd>{sum(debt)}</dd>
-          </div>
-          <div>
-            <dt>{t('manager.kinds.saving')}</dt>
-            <dd>{sum(saving)}</dd>
-          </div>
+          {(['income', 'expense', 'debt', 'saving'] as const).map((kind) => (
+            <div key={kind}>
+              <dt>{kindPlural(kind)}</dt>
+              <dd>{sum(now.planned[kind])}</dd>
+            </div>
+          ))}
         </dl>
       </section>
-      {short && (
-        <p className="fm-warning">
-          {t('manager.home.short', monthLabel(short.month))}
-        </p>
-      )}
-      <section className="fm-card" aria-labelledby="fm-year">
-        <h2 id="fm-year">{t('manager.home.year', yearOf(month))}</h2>
-        <dl className="fm-pairs">
-          <div>
-            <dt>{t('manager.home.year_margin')}</dt>
-            <dd>{sum(year.total.margin)}</dd>
-          </div>
-          <div>
-            <dt>{t('manager.home.average')}</dt>
-            <dd>
-              {sum(
-                recurringAverage(data, month < first ? first : month).margin,
-              )}
-            </dd>
-          </div>
-        </dl>
-        <p className="app-muted">{t('manager.home.average_note')}</p>
-        {year.unassigned.length > 0 && (
-          <p className="app-muted">
-            {t('manager.home.unassigned', year.unassigned.length)}
+      <div>
+        {short && (
+          <p className="fm-warning">
+            {t('manager.home.short', monthLabel(short.month))}
           </p>
         )}
-      </section>
-      {now.entries.length > 0 && !now.confirmed && (
-        <button type="button" className="app-secondary" onClick={onConfirm}>
-          {t('manager.budget.confirm_month')}
-        </button>
-      )}
-      <button
-        type="button"
-        className="app-primary"
-        onClick={() => onAdd('expense')}
-      >
-        {t('manager.add')}
-      </button>
-    </>
+        <section className="fm-card" aria-labelledby="fm-year">
+          <h2 id="fm-year">{t('manager.home.year', yearOf(month))}</h2>
+          <dl className="fm-pairs">
+            <div>
+              <dt>{t('manager.home.year_margin')}</dt>
+              <dd>{sum(free(year.total))}</dd>
+            </div>
+            <div>
+              <dt>{t('manager.home.average')}</dt>
+              <dd>
+                {sum(
+                  free(recurringAverage(data, month < first ? first : month)),
+                )}
+              </dd>
+            </div>
+          </dl>
+          <p className="app-muted">{t('manager.home.average_note')}</p>
+          {year.unassigned.length > 0 && (
+            <p className="app-muted">
+              {t('manager.home.unassigned', year.unassigned.length)}
+            </p>
+          )}
+        </section>
+        {now.entries.length > 0 && !now.confirmed && (
+          <button type="button" className="app-secondary" onClick={onConfirm}>
+            {t('manager.budget.confirm_month')}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

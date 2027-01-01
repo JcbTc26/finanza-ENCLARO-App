@@ -133,7 +133,7 @@ NOT STARTED: aplicación Android y Google Play, aplicación iOS y App Store, loc
 
 ## FIN-MANAGER: organizador de finanzas (después de la primera versión estable)
 
-Diseño simplificado con FM-UX-01 y núcleo (FM-02, FM-03 y FM-06) implementado en local el 1 de enero de 2027, **desactivado en las compilaciones públicas**. Aprobado desarrollarlo antes de FINAL-RELEASE; publicarlo, no. Documentos: [especificación](FM-01-FINANCIAL-MANAGER-SPEC.md), [datos](FM-01-DATA-MODEL.md) y [experiencia de uso](FM-01-UX.md).
+Diseño simplificado con FM-UX-01 y FM-02, FM-03, FM-04, FM-06 y UX-09 implementados en local el 1 de enero de 2027, **desactivado en las compilaciones públicas**. Aprobado desarrollarlo antes de FINAL-RELEASE; publicarlo, no. Documentos: [especificación](FM-01-FINANCIAL-MANAGER-SPEC.md), [datos](FM-01-DATA-MODEL.md) y [experiencia de uso](FM-01-UX.md).
 
 Cuatro secciones (Inicio, Presupuesto, Evolución y Ajustes); un movimiento pide concepto, importe y frecuencia.
 
@@ -143,13 +143,17 @@ Cuatro secciones (Inicio, Presupuesto, Evolución y Ajustes); un movimiento pide
 | Primera  | FM-02 | Consentimiento, datos, movimientos, reutilizar evaluación, copia cifrada | COMPLETE       |
 | Primera  | FM-03 | Presupuesto mensual y anual automático                                   | COMPLETE       |
 | Primera  | FM-06 | Previsto frente a real                                                   | COMPLETE       |
+| Primera  | FM-04 | Presupuesto mensual y anual: resumen, categorías, importes reales        | COMPLETE       |
+| Primera  | UX-09 | Experiencia móvil con cuatro secciones                                   | COMPLETE       |
 | Segunda  | FM-07 | Objetivos de ahorro                                                      | NOT STARTED    |
-| Segunda  | FM-08 | Evolución financiera y saldo a fin de mes                                | NOT STARTED    |
-| Aplazada | FM-04 | Calendario y vencimientos                                                | NOT STARTED    |
+| Segunda  | FM-08 | Evolución: previsto y real hechos; falta el saldo a fin de mes           | PARTIAL        |
+| Aplazada | FM-10 | Calendario y vencimientos                                                | NOT STARTED    |
 | Aplazada | FM-05 | Previsión diaria y avisos                                                | NOT STARTED    |
 | Incluida | FM-09 | Copia de seguridad, dentro de FM-02; CSV aplazado                        | COMPLETE       |
 
 **Añadido tras QA-05 (solo registrado):** seguimiento de acciones, calendario de pagos, planificación de ingresos estacionales y seguimiento privado de la evolución financiera.
+
+El 1 de enero de 2027 el identificador FM-04 pasó al presupuesto mensual y anual; el calendario aplazado es ahora FM-10. Pendiente en todo el gestor: pruebas con personas, TalkBack, Safari, iOS y revisión experta.
 
 ## INT: interoperabilidad con TEMVI
 

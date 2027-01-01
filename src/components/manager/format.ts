@@ -1,7 +1,7 @@
 import { t, type MessageId } from '../../lib/i18n';
 import { localDecimal } from '../../lib/i18n/decimal';
 import { intlTag } from '../../lib/i18n/locale';
-import type { Sum } from '../../lib/manager/budget';
+import { free, type MonthBudget, type Sum } from '../../lib/manager/budget';
 import type { Frequency, Kind } from '../../lib/manager/model';
 import { formatSummary, parseAmount } from '../../lib/questionnaire/money';
 
@@ -38,6 +38,17 @@ export const sum = ({ value, incomplete }: Sum) =>
   incomplete
     ? t('manager.incomplete', formatSummary(value))
     : formatSummary(value);
+
+/** The real figure of a month, or why there is none yet. Never a partial sum. */
+export function realStatus(month: MonthBudget) {
+  if (month.confirmed) {
+    return t('manager.real.closed', sum(free(month.actual)));
+  }
+  const recorded = month.entries.filter((e) => e.actual !== undefined).length;
+  return recorded
+    ? t('manager.real.partial', recorded, month.entries.length)
+    : t('manager.real.none');
+}
 
 /** What is typed, in the language's decimals, to cents; null if unreadable. */
 export const readAmount = (text: string) => parseAmount(localDecimal(text));

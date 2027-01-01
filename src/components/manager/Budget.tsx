@@ -2,10 +2,13 @@ import { useState } from 'react';
 import { t } from '../../lib/i18n';
 import {
   addMonths,
+  byCategory,
+  free,
   monthBudget,
   setAside,
   yearBudget,
   yearOf,
+  type CategoryTotal,
   type Entry,
 } from '../../lib/manager/budget';
 import { kinds, type Dataset, type Kind } from '../../lib/manager/model';
@@ -15,9 +18,11 @@ import {
   money,
   monthLabel,
   readAmount,
+  realStatus,
   sum,
   writeAmount,
 } from './format';
+import { Pager } from './Pager';
 
 interface Props {
   data: Dataset;
@@ -26,12 +31,14 @@ interface Props {
   onMonth: (month: string) => void;
   onAdd: (kind: Kind) => void;
   onEdit: (lineId: string) => void;
+  /** A new usual amount, from the current month on. */
+  onAmount: (lineId: string, value: number) => void;
   onPlanned: (lineId: string, value: number | null | undefined) => void;
   onActual: (lineId: string, value: number | undefined) => void;
   onConfirm: () => void;
 }
 
-/** One figure typed for one line and month; saved on leaving the field. */
+/** One figure typed for one line; saved on leaving the field. */
 function Figure(props: {
   label: string;
   value: number | undefined;
@@ -56,6 +63,7 @@ function Figure(props: {
       <span>{props.label}</span>
       <input
         inputMode="decimal"
+        enterKeyHint="done"
         autoComplete="off"
         aria-invalid={bad}
         value={text}
@@ -113,6 +121,12 @@ function Row(props: { entry: Entry; view: Props }) {
           value={planned ?? undefined}
           onSave={(v) => props.view.onPlanned(line.id, v)}
         />
+        <Figure
+          key={`u${line.amount ?? ''}`}
+          label={t('manager.budget.usual')}
+          value={line.amount ?? undefined}
+          onSave={(v) => v !== undefined && props.view.onAmount(line.id, v)}
+        />
         {adjusted && (
           <button
             type="button"
@@ -134,50 +148,127 @@ function Row(props: { entry: Entry; view: Props }) {
   );
 }
 
+function Categories({ list }: { list: CategoryTotal[] }) {
+  if (!list.some((c) => c.category)) return null;
+  return (
+    <details className="fm-categories">
+      <summary>{t('manager.budget.by_category')}</summary>
+      <dl className="fm-pairs">
+        {list.map((c) => (
+          <div key={c.category ?? ''}>
+            <dt>{c.category ?? t('manager.budget.no_category')}</dt>
+            <dd>
+              {sum(c.planned)}
+              {c.actual && (
+                <span className="fm-row__note">
+                  {t('manager.budget.actual_is', sum(c.actual))}
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  );
+}
+
 function Month(props: Props) {
+  const [quick, setQuick] = useState(false);
   const budget = monthBudget(props.data, props.month);
   const loose = yearBudget(props.data, yearOf(props.month)).unassigned;
+  const past = props.month <= props.today;
+  const left = free(budget.planned);
+  const options = Array.from({ length: 61 }, (_, i) =>
+    addMonths(props.today, i - 24),
+  );
+  if (!options.includes(props.month)) options.unshift(props.month);
   return (
     <>
-      <div className="fm-pager">
+      <Pager
+        onStep={(step) => props.onMonth(addMonths(props.month, step))}
+        title={
+          <select
+            aria-label={t('manager.budget.month_select')}
+            value={props.month}
+            onChange={(e) => props.onMonth(e.target.value)}
+          >
+            {options.map((m) => (
+              <option key={m} value={m}>
+                {monthLabel(m)}
+              </option>
+            ))}
+          </select>
+        }
+      />
+      {budget.entries.length > 0 && (
+        <div className="fm-summary" aria-live="polite">
+          <p>
+            <span>{t('manager.free.any')}</span>
+            <strong data-negative={left.value < 0 || undefined}>
+              {sum(left)}
+            </strong>
+          </p>
+          {past && <p className="app-muted">{realStatus(budget)}</p>}
+        </div>
+      )}
+      {past && budget.entries.length > 0 && (
         <button
           type="button"
-          onClick={() => props.onMonth(addMonths(props.month, -1))}
+          className="app-secondary"
+          aria-pressed={quick}
+          onClick={() => setQuick(!quick)}
         >
-          <span aria-hidden="true">‹</span>
-          <span className="app-sr-only">{t('manager.budget.previous')}</span>
+          {t(quick ? 'manager.budget.quick_done' : 'manager.budget.quick')}
         </button>
-        <h2 aria-live="polite">{monthLabel(props.month)}</h2>
-        <button
-          type="button"
-          onClick={() => props.onMonth(addMonths(props.month, 1))}
-        >
-          <span aria-hidden="true">›</span>
-          <span className="app-sr-only">{t('manager.budget.next')}</span>
-        </button>
-      </div>
+      )}
+      {quick && past && (
+        <p className="app-muted">{t('manager.budget.quick_note')}</p>
+      )}
       {kinds.map((kind) => {
         const list = budget.entries.filter((e) => e.line.kind === kind);
         if (!list.length) return null;
         const real = list.some((e) => e.actual !== undefined);
         return (
           <section key={kind} aria-labelledby={`fm-${kind}`}>
-            <h3 id={`fm-${kind}`}>{kindPlural(kind)}</h3>
-            <p className="app-muted">
-              {t('manager.budget.planned_is', sum(budget.planned[kind]))}
-              {real &&
-                ` · ${t('manager.budget.actual_is', money(budget.actual[kind].value))}`}
-            </p>
-            <ul className="fm-lines">
-              {list.map((e) => (
-                <Row key={`${e.line.id}${e.month}`} entry={e} view={props} />
-              ))}
-            </ul>
+            <div className="fm-section">
+              <h3 id={`fm-${kind}`}>{kindPlural(kind)}</h3>
+              <p>
+                {sum(budget.planned[kind])}
+                {real && (
+                  <span className="fm-row__note">
+                    {t(
+                      'manager.budget.actual_is',
+                      money(budget.actual[kind].value),
+                    )}
+                  </span>
+                )}
+              </p>
+            </div>
+            {quick && past ? (
+              list.map((e) => (
+                <Figure
+                  key={`${e.line.id}${e.month}${e.actual ?? ''}`}
+                  label={t(
+                    'manager.budget.quick_planned',
+                    e.line.concept,
+                    money(e.planned),
+                  )}
+                  value={e.actual}
+                  onSave={(v) => props.onActual(e.line.id, v)}
+                />
+              ))
+            ) : (
+              <ul className="fm-lines">
+                {list.map((e) => (
+                  <Row key={`${e.line.id}${e.month}`} entry={e} view={props} />
+                ))}
+              </ul>
+            )}
           </section>
         );
       })}
       {!budget.entries.length && <p>{t('manager.budget.empty')}</p>}
-      {props.month <= props.today &&
+      {past &&
         budget.entries.length > 0 &&
         (budget.confirmed ? (
           <p>{t('manager.budget.confirmed')}</p>
@@ -190,6 +281,7 @@ function Month(props: Props) {
             {t('manager.budget.confirm_month')}
           </button>
         ))}
+      <Categories list={byCategory(budget.entries)} />
       {loose.length > 0 && (
         <section aria-labelledby="fm-loose">
           <h3 id="fm-loose">{t('manager.budget.unassigned')}</h3>
@@ -221,23 +313,10 @@ function Year(props: Props & { onOpen: (month: string) => void }) {
   });
   return (
     <>
-      <div className="fm-pager">
-        <button
-          type="button"
-          onClick={() => props.onMonth(addMonths(props.month, -12))}
-        >
-          <span aria-hidden="true">‹</span>
-          <span className="app-sr-only">{t('manager.budget.previous')}</span>
-        </button>
-        <h2 aria-live="polite">{year}</h2>
-        <button
-          type="button"
-          onClick={() => props.onMonth(addMonths(props.month, 12))}
-        >
-          <span aria-hidden="true">›</span>
-          <span className="app-sr-only">{t('manager.budget.next')}</span>
-        </button>
-      </div>
+      <Pager
+        onStep={(step) => props.onMonth(addMonths(props.month, step * 12))}
+        title={<h2 aria-live="polite">{year}</h2>}
+      />
       <dl className="fm-pairs fm-card">
         {kinds.map((kind) => (
           <div key={kind}>
@@ -245,19 +324,22 @@ function Year(props: Props & { onOpen: (month: string) => void }) {
             <dd>{sum(budget.total[kind])}</dd>
           </div>
         ))}
-        <div>
+        <div className="fm-pairs__total">
           <dt>{t('manager.budget.margin')}</dt>
-          <dd>{sum(budget.total.margin)}</dd>
+          <dd>{sum(free(budget.total))}</dd>
         </div>
       </dl>
-      <ul className="fm-lines">
+      {budget.unassigned.length > 0 && (
+        <p className="app-muted">{t('manager.budget.year_unassigned')}</p>
+      )}
+      <ul className="fm-lines fm-months">
         {budget.months.map((m) => {
-          const left = m.planned.margin.value - m.planned.saving.value;
+          const left = free(m.planned);
           return (
             <li key={m.month}>
               <button type="button" onClick={() => props.onOpen(m.month)}>
                 <span className="fm-row__concept">{monthLabel(m.month)}</span>
-                <span className="fm-row__amount">{sum(m.planned.margin)}</span>
+                <span className="fm-row__amount">{sum(left)}</span>
                 <span className="fm-row__note">
                   {t(
                     'manager.budget.in_out',
@@ -266,7 +348,12 @@ function Year(props: Props & { onOpen: (month: string) => void }) {
                     sum(m.planned.saving),
                   )}
                 </span>
-                {!m.planned.margin.incomplete && left < 0 && (
+                {m.confirmed && (
+                  <span className="fm-row__note">
+                    {t('manager.real.closed', sum(free(m.actual)))}
+                  </span>
+                )}
+                {!left.incomplete && left.value < 0 && (
                   <span className="fm-row__note fm-danger">
                     {t('manager.budget.short')}
                   </span>
@@ -276,9 +363,7 @@ function Year(props: Props & { onOpen: (month: string) => void }) {
           );
         })}
       </ul>
-      {budget.unassigned.length > 0 && (
-        <p className="app-muted">{t('manager.budget.year_unassigned')}</p>
-      )}
+      <Categories list={byCategory(budget.lines)} />
     </>
   );
 }
@@ -316,7 +401,7 @@ export function Budget(props: Props) {
       )}
       <button
         type="button"
-        className="app-primary"
+        className="app-primary fm-add"
         onClick={() => props.onAdd('expense')}
       >
         {t('manager.add')}

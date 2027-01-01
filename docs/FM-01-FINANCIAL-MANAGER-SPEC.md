@@ -1,6 +1,6 @@
 # FM-01 — Financial Manager: specification
 
-Status: **simplified by FM-UX-01. FM-02, FM-03 and FM-06 implemented locally (1 January 2027), disabled in public builds.** Not yet built: Financial evolution, starting balance, savings targets (FM-07, FM-08); the sections and rules about them describe future work.
+Status: **simplified by FM-UX-01. FM-02, FM-03, FM-04 (monthly and annual budget) and FM-06 implemented locally (1 January 2027), disabled in public builds.** Financial evolution shows planned against actual; not yet built: starting balance, month-end balance and savings targets (FM-07, FM-08). The calendar, formerly FM-04, is now FM-10.
 
 Companion documents: [data model](FM-01-DATA-MODEL.md), [user experience](FM-01-UX.md), [TEMVI interoperability](INT-01-TEMVI-INTEGRATION.md) (future, optional).
 

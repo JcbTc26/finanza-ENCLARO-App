@@ -672,3 +672,11 @@ p {
   border-color: var(--color-border);
   font-weight: var(--weight-bold);
 }
+
+/* Only present in builds with the financial manager. */
+.hero__manager {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+}

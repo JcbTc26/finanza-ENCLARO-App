@@ -85,8 +85,8 @@ for (const width of [320, 375, 768, 1280]) {
     await rent.getByLabel('Importe real').press('Enter');
     await expect(main).toContainText('Real: 662,50 €');
     // The row stays open after saving.
-    await rent.getByLabel('Previsto solo este mes').fill('700');
-    await rent.getByLabel('Previsto solo este mes').press('Enter');
+    await rent.getByLabel('Solo este mes').fill('700');
+    await rent.getByLabel('Solo este mes').press('Enter');
     await expect(main).toContainText('Cambiado solo este mes');
     await audit(page);
     await checkLayout(page);
@@ -112,6 +112,62 @@ for (const width of [320, 375, 768, 1280]) {
     await audit(page);
   });
 }
+
+test('primer presupuesto, categorías, importes reales y evolución', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await accept(page);
+  await button(page, 'Añadir ingreso').click();
+  // A new movement starts in the concept; Enter moves on and then saves.
+  await expect(page.getByLabel('Concepto')).toBeFocused();
+  await button(page, 'Nómina').click();
+  await page.keyboard.type('2.000');
+  await page.keyboard.press('Enter');
+  await button(page, 'Añadir').click();
+  await page.getByRole('radio', { name: 'Gasto', exact: true }).check();
+  await button(page, 'Comida').click();
+  await page.keyboard.type('300');
+  await page.keyboard.press('Enter');
+  const main = page.locator('main');
+  await expect(main.locator('.fm-big')).toHaveText('1.700 €');
+
+  await button(page, 'Presupuesto').click();
+  await expect(main).toContainText('Libre previsto');
+  await main.getByText('Gastos por categoría').click();
+  await expect(main.locator('.fm-categories')).toContainText('Alimentación');
+  await button(page, 'Apuntar importes reales').click();
+  await main.getByLabel('Comida (previsto 300 €)').fill('280');
+  await main.getByLabel('Comida (previsto 300 €)').press('Enter');
+  await expect(main).toContainText('1 de 2 apuntados');
+  await main.getByLabel('Nómina (previsto 2.000 €)').fill('2.000');
+  await main.getByLabel('Nómina (previsto 2.000 €)').press('Enter');
+  await expect(main).toContainText('Real: 1.720 €');
+  await button(page, 'Terminar').click();
+
+  // The usual amount changes from this month on.
+  const food = main.locator('details', { hasText: 'Comida' }).first();
+  await food.locator('summary').click();
+  await food.getByLabel('Importe habitual, desde ahora').fill('350');
+  await food.getByLabel('Importe habitual, desde ahora').press('Enter');
+  await expect(main.locator('.fm-summary')).toContainText('1.650 €');
+  await audit(page);
+  await checkLayout(page);
+
+  await button(page, 'Evolución').click();
+  await expect(title(page)).toHaveText('Evolución financiera');
+  await expect(main).toContainText('Meses cerrados: 1.');
+  await expect(main).toContainText('Real: 1.720 €');
+  await audit(page);
+  await checkLayout(page);
+
+  // Text at 200 %: nothing spills sideways.
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  for (const tab of ['Inicio', 'Presupuesto', 'Evolución', 'Ajustes']) {
+    await button(page, tab).click();
+    await checkLayout(page);
+  }
+});
 
 test('copia cifrada, borrado y restauración', async ({ page }) => {
   await accept(page);

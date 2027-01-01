@@ -23,7 +23,7 @@ import {
   tallyPayments,
   type Facts,
 } from '../questionnaire/totals';
-import type { Frequency, Kind } from './model';
+import { limits, type Frequency, type Kind } from './model';
 
 export interface Proposal {
   id: string;
@@ -33,6 +33,8 @@ export interface Proposal {
   amount: number | null;
   range?: Range;
   frequency: Frequency;
+  /** Only for the assessment's expense categories. */
+  category?: string;
 }
 
 const frequencyOf: Record<string, Frequency> = {
@@ -155,12 +157,10 @@ export function proposals(facts: Facts, perspective: Perspective): Proposal[] {
     );
   } else {
     for (const id of categories(facts)) {
+      const name = categoryName(id);
       list.push(
-        ...declared(
-          `exp:${id}`,
-          'expense',
-          categoryName(id),
-          facts.known(`exp_${id}`),
+        ...declared(`exp:${id}`, 'expense', name, facts.known(`exp_${id}`)).map(
+          (p) => ({ ...p, category: name.slice(0, limits.category) }),
         ),
       );
     }

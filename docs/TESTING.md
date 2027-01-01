@@ -468,3 +468,53 @@ Pestaña de Chrome, compilación con `PUBLIC_MANAGER_PREVIEW=true` en `localhost
 - Con el depurador conectado, Chrome daba la descarga por fallida; sin él, funciona.
 - La aplicación no puede saber si la descarga terminó: por eso ya no dice «Copia creada», sino que pide comprobar el archivo en las descargas.
 - Tras las correcciones: toda la batería repetida, `test:e2e` 103 de 103.
+
+## FM-04 y UX-09 (1 de enero de 2027)
+
+En local. Compilación con `PUBLIC_MANAGER_PREVIEW=true` para el teléfono.
+
+### Pixel 8 Pro (Android 17, Chrome 159, 395 px CSS), datos inventados
+
+| Comprobación                                                         | Resultado          |
+| -------------------------------------------------------------------- | ------------------ |
+| Crear el primer presupuesto                                          | PASS               |
+| Cambiar un gasto recurrente desde ahora                              | PASS               |
+| Cálculos del mes, del año y de la media                              | PASS               |
+| Importes reales, confirmar el mes, categorías y evolución            | PASS               |
+| Teclado: foco en concepto, numérico en importe, guardar con la tecla | PASS               |
+| Español e inglés                                                     | PASS               |
+| Texto al 200 % (inyectado)                                           | PASS tras corregir |
+| Instalación como aplicación (WebAPK)                                 | PASS               |
+| Modo avión en la app instalada: abrir y conservar los datos          | PASS               |
+| Copia, borrado y restauración en modo avión                          | PASS               |
+| Texto grande con el ajuste de letra de Android                       | NOT RUN (1)        |
+| TalkBack y horizontal                                                | NOT RUN            |
+
+1. Con la letra de Android al 200 % el texto web no cambió en este Chrome.
+
+- Corregido: «Presupuesto» se partía en la barra y el selector recortaba el mes con texto al 200 %.
+- Corregido: la app instalada no tenía ningún camino hasta el gestor (enlace en la portada).
+
+### Esfuerzo para un presupuesto sencillo
+
+Hogar con dos nóminas, alquiler, comida, luz y agua, internet y móvil, transporte, un seguro anual, un préstamo y ahorro mensual (10 movimientos), desde el consentimiento.
+
+| Medida                                             | Valor          |
+| -------------------------------------------------- | -------------- |
+| Toques (contando la tecla de guardar)              | 38             |
+| Cifras tecleadas                                   | 31             |
+| Tiempo con personas                                | NOT RUN        |
+| Estimación del tiempo, sin contar dudas ni lectura | unos 2 minutos |
+
+La estimación supone 1,1 s por toque, 0,4 s por cifra y 1,35 s por decisión (tres por movimiento). **No es una prueba de uso**: no demuestra que una persona lo consiga en menos de cinco minutos.
+
+### Comprobaciones automatizadas
+
+| Comprobación                             | Resultado            |
+| ---------------------------------------- | -------------------- |
+| `check`, `lint`, `format:check`, `build` | PASS                 |
+| `npm test`                               | PASS: 575, 1 omitida |
+| `test:e2e` (Chromium)                    | PASS: 104 de 104     |
+| Compilación pública sin gestor ni enlace | PASS                 |
+
+La primera pasada de `test:e2e` falló en 3 pruebas: el enlace «Mi presupuesto» de la portada no llegaba a 44 px de alto. Corregido y repetida entera.

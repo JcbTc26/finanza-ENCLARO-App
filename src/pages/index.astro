@@ -25,6 +25,14 @@ const steps = ['step1', 'step2', 'step3'] as const;
             <span data-i18n="site.start">{t('site.start')}</span>
           </Button>
           <p data-i18n="site.free">{t('site.free')}</p>
+          {
+            /* Only in builds with the manager: an installed app has no address bar. */
+            __MANAGER__ && (
+              <a class="hero__manager" href="/gestor" data-i18n="manager.title">
+                {t('manager.title')}
+              </a>
+            )
+          }
         </div>
       </div>
       <div class="hero__visual">

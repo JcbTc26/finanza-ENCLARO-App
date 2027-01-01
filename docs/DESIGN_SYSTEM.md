@@ -65,3 +65,13 @@ Objetivo WCAG 2.2 AA: salto al contenido, landmarks, etiquetas explícitas, erro
 - **Escritorio (64 rem o más):** cuatro indicadores en fila y el informe en dos columnas. El cuestionario mantiene su ancho de lectura.
 - **Teclado abierto:** la barra de «Continuar» se estrecha y, con muy poca altura, deja de ser fija.
 - **Vista para compartir:** no se presenta como segura ni anónima; avisa de que las otras pestañas siguen accesibles.
+
+## Gestor financiero (UX-09)
+
+- **Cuatro secciones** en una barra inferior: Inicio, Presupuesto, Evolución y Ajustes.
+- **Una cifra principal** por pantalla: lo que queda libre. «Previsto», «real» y «media mensual» se escriben con palabras; lo real incompleto no se suma como total.
+- **Listas**, no tarjetas por fila ni tablas: un bloque con separadores; el detalle se despliega en la propia fila.
+- **Alta:** tipo en cuatro segmentos, foco en el concepto, atajos de un toque y guardado desde el teclado.
+- **Teclado abierto:** en pantalla táctil la barra deja de ser fija mientras se escribe.
+- **Texto grande:** la barra y el selector de mes crecen solo hasta donde caben enteros; son los límites a la ampliación en estas pantallas.
+- **Escritorio (64 rem o más):** Inicio en dos columnas y botones de ancho contenido.

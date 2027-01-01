@@ -31,6 +31,22 @@ interface Props {
 
 const months = Array.from({ length: 12 }, (_, i) => i + 1);
 
+/** Everyday concepts, to type less. The category only applies to expenses. */
+const suggestions = {
+  income: [['salary'], ['pension'], ['other_income']],
+  expense: [
+    ['rent', 'home'],
+    ['food', 'food'],
+    ['utilities', 'utilities'],
+    ['phone', 'utilities'],
+    ['transport', 'transport'],
+    ['insurance', 'insurance'],
+    ['leisure', 'leisure'],
+  ],
+  saving: [['monthly_saving'], ['cushion']],
+  debt: [['mortgage'], ['loan'], ['card']],
+} as const;
+
 function MonthSelect(props: {
   label: string;
   value: string;
@@ -77,7 +93,10 @@ export function LineForm({ line, month, ...props }: Props) {
   const [error, setError] = useState('');
   const [removing, setRemoving] = useState(false);
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus(), []);
+  const conceptField = useRef<HTMLInputElement>(null);
+  const amountField = useRef<HTMLInputElement>(null);
+  // Adding starts at the first field to type; editing starts at the title.
+  useEffect(() => (line ? title : conceptField).current?.focus(), []);
 
   const optional = t('manager.form.unknown_month');
   const byNumber: [string, string][] = [
@@ -126,8 +145,9 @@ export function LineForm({ line, month, ...props }: Props) {
     setExtra(['', '']);
     setOnceIn(month);
     setEndsIn('');
+    setCategory('');
     setError('');
-    title.current?.focus();
+    conceptField.current?.focus();
   }
 
   const submit = (event: SyntheticEvent) => {
@@ -162,15 +182,45 @@ export function LineForm({ line, month, ...props }: Props) {
       <label className="fm-field">
         <span>{t('manager.form.concept')}</span>
         <input
+          ref={conceptField}
           value={concept}
+          enterKeyHint="next"
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            amountField.current?.focus();
+          }}
           maxLength={limits.concept}
           autoComplete="off"
           onChange={(e) => setConcept(e.target.value)}
         />
       </label>
+      {!line && !concept && (
+        <div
+          className="fm-chips"
+          role="group"
+          aria-label={t('manager.form.suggestions')}
+        >
+          {suggestions[kind].map(([name, group]) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => {
+                setConcept(t(`manager.suggest.${name}`));
+                setCategory(group ? t(`manager.category.${group}`) : '');
+                amountField.current?.focus();
+              }}
+            >
+              {t(`manager.suggest.${name}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <label className="fm-field">
         <span>{t('manager.form.amount')}</span>
         <input
+          ref={amountField}
+          enterKeyHint="done"
           inputMode="decimal"
           value={amount}
           disabled={unknown}

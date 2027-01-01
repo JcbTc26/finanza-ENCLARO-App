@@ -1,8 +1,22 @@
 # Estado
 
+## FM-04 y UX-09: presupuesto mensual y anual, experiencia móvil (1 de enero de 2027, en local)
+
+Commit local, sin push ni despliegue. **Gestor desactivado en las compilaciones públicas.**
+
+- **Inicio:** «Te queda libre este mes» (ingresos − gastos − deudas − ahorro), estado de lo real y botón Añadir.
+- **Presupuesto:** resumen del mes, selector de mes, importes reales de todo el mes de una vez (un total por línea), importe habitual editable en la propia fila, gastos por categoría y previsión de los 12 meses.
+- **Evolución financiera** (cuarta sección): previsto frente a real; solo suma como reales los meses cerrados. Sin saldo inicial ni objetivos.
+- **Alta:** empieza en el concepto, con conceptos habituales de un toque que asignan la categoría; se guarda con la tecla del teclado.
+- **App instalada:** la portada enlaza «Mi presupuesto», solo en compilaciones con el gestor.
+- **Copia:** ya no dice «Copia creada»; pide comprobar el archivo en las descargas.
+- **Interpretación:** «totales por categoría» se resuelve con un total real por línea; no hay un total de categoría que sustituya a sus líneas, porque habría que repartirlo.
+- **Pixel 8 Pro:** probado en pestaña y en la app instalada, también en modo avión. Detalle en [TESTING.md](TESTING.md#fm-04-y-ux-09-1-de-enero-de-2027).
+- **Pendiente (NOT RUN):** pruebas con personas, TalkBack, Safari, iOS, Firefox, horizontal en el móvil y revisión experta.
+
 ## FM-02 y FM-03: núcleo del gestor financiero (1 de enero de 2027, en local)
 
-Commit local, sin push ni despliegue. **Desactivado en las compilaciones públicas.**
+Commit local `78e3c7c`, sin push ni despliegue. **Desactivado en las compilaciones públicas.**
 
 - **Qué hace:** consentimiento, movimientos (ingresos, gastos, ahorro y deudas), importes fijos, variables y recurrentes, presupuesto mensual y anual, cambios de un solo mes, previsto frente a real, mes de pago opcional, copia cifrada, restauración, borrado y copia opcional desde el diagnóstico.
 - **Cómo verlo:** `npm run dev` y abrir `/gestor`.
