@@ -1,25 +1,154 @@
 ---
-import { t } from '../lib/i18n';
+/* ABOUT-01: the one About page, for the website and "Mis finanzas". */
+import { t, type MessageId } from '../lib/i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandLogo from '../components/BrandLogo.astro';
 import SupportProject from '../components/SupportProject.astro';
 import InstallApp from '../components/InstallApp.astro';
+import { developer, supportMail, thirdParty } from '../lib/about';
 import { version } from '../../package.json';
+import astroLicence from '../../node_modules/astro/LICENSE?raw';
+import astroReactLicence from '../../node_modules/@astrojs/react/LICENSE?raw';
+import reactLicence from '../../node_modules/react/LICENSE?raw';
+import reactDomLicence from '../../node_modules/react-dom/LICENSE?raw';
+import schedulerLicence from '../../node_modules/scheduler/LICENSE?raw';
+import zodLicence from '../../node_modules/zod/LICENSE?raw';
+import manropeLicence from '../../node_modules/@fontsource/manrope/LICENSE?raw';
+
+const licences: Record<(typeof thirdParty)[number]['id'], string> = {
+  astro: astroLicence,
+  '@astrojs/react': astroReactLicence,
+  react: reactLicence,
+  'react-dom': reactDomLicence,
+  scheduler: schedulerLicence,
+  zod: zodLicence,
+  '@fontsource/manrope': manropeLicence,
+};
+
+// What belongs to "Mis finanzas" is only said in builds that include it.
+const privacy: MessageId[] = [
+  'about.privacy_assessment',
+  'about.privacy_device',
+  'about.privacy_nothing_sent',
+  ...(__MANAGER__ ? (['about.privacy_manager'] as const) : []),
+  'about.privacy_files',
+  'about.privacy_hosting',
+  'about.privacy_mail',
+  'about.privacy_review',
+];
+const legal: MessageId[] = ['about.legal_education', 'about.legal_pending'];
+const notes: MessageId[] = [
+  'about.note_assessment',
+  'about.note_report',
+  'about.note_app',
+  'about.note_languages',
+  ...(__MANAGER__ ? (['about.note_manager'] as const) : []),
+];
+const links = [
+  { label: 'about.website', href: developer.website },
+  { label: 'about.github', href: developer.github },
+] as const;
+const mails = [
+  { label: 'about.report', href: supportMail(version, 'Bug') },
+  { label: 'about.suggest', href: supportMail(version, 'Idea') },
+] as const;
 ---
 
 <BaseLayout title="site.about_title" description="site.about_description">
   <div class="container about">
+    <BrandLogo variant="horizontal" />
     <h1 data-i18n="site.about">{t('site.about')}</h1>
-    <dl>
-      <dt data-i18n="site.project">{t('site.project')}</dt>
-      <dd>ENCLARO</dd>
-      <dt data-i18n="site.developer">{t('site.developer')}</dt>
-      <dd>Jose Carlos Dev</dd>
-      <dt data-i18n="site.version">{t('site.version')}</dt>
-      <dd>{version}</dd>
-    </dl>
     <p data-i18n="site.about_text">{t('site.about_text')}</p>
     <p data-i18n="site.reference">{t('site.reference')}</p>
+
+    <dl>
+      <dt data-i18n="site.version">{t('site.version')}</dt>
+      <dd>{version}</dd>
+      <dt data-i18n="site.developer">{t('site.developer')}</dt>
+      <dd>
+        {developer.name}
+        <span class="about__detail" data-i18n="about.role">
+          {t('about.role')}
+        </span>
+        <span class="about__detail" data-i18n="about.location">
+          {t('about.location')}
+        </span>
+      </dd>
+    </dl>
+    <ul class="about__links">
+      {links.map(({ label, href }) => (
+        <li>
+          <a href={href} target="_blank" rel="noopener noreferrer">
+            <span data-i18n={label}>{t(label)}</span>{' '}
+            <span class="about__hint" data-i18n="site.new_tab">
+              {t('site.new_tab')}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <section aria-labelledby="help-title">
+      <h2 id="help-title" data-i18n="about.help">
+        {t('about.help')}
+      </h2>
+      <p data-i18n="about.help_text">{t('about.help_text')}</p>
+      <ul class="about__links">
+        <li>
+          <a href={supportMail(version)}>{developer.email}</a>
+        </li>
+        {mails.map(({ label, href }) => (
+          <li>
+            <a href={href} data-i18n={label}>
+              {t(label)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
     <InstallApp />
     <SupportProject />
+
+    <section aria-labelledby="info-title">
+      <h2 id="info-title" data-i18n="about.information">
+        {t('about.information')}
+      </h2>
+      <details>
+        <summary data-i18n="about.privacy">{t('about.privacy')}</summary>
+        {privacy.map((id) => (
+          <p data-i18n={id}>{t(id)}</p>
+        ))}
+      </details>
+      <details>
+        <summary data-i18n="about.legal">{t('about.legal')}</summary>
+        {legal.map((id) => (
+          <p data-i18n={id}>{t(id)}</p>
+        ))}
+      </details>
+      <details>
+        <summary data-i18n="about.notes">{t('about.notes')}</summary>
+        <h3>{version}</h3>
+        <ul>
+          {notes.map((id) => (
+            <li data-i18n={id}>{t(id)}</li>
+          ))}
+        </ul>
+      </details>
+      <details>
+        <summary data-i18n="about.licences">{t('about.licences')}</summary>
+        <p data-i18n="about.licences_text">{t('about.licences_text')}</p>
+        {thirdParty.map(({ id, name, licence }) => (
+          <details>
+            <summary>
+              {name} · {licence}
+            </summary>
+            <pre lang="en" tabindex="0">
+                {licences[id]}
+              </pre>
+          </details>
+        ))}
+      </details>
+    </section>
   </div>
 </BaseLayout>

@@ -21,6 +21,12 @@ const steps = ['step1', 'step2', 'step3'] as const;
           {t('site.lead')}
         </p>
         <div class="hero__actions">
+          {__MANAGER__ && (
+            <div class="hero__area">
+              <h2 data-i18n="home.health">{t('home.health')}</h2>
+              <p data-i18n="home.health_text">{t('home.health_text')}</p>
+            </div>
+          )}
           <Button href="/evaluacion" class="hero__cta">
             <span data-i18n="site.start">{t('site.start')}</span>
           </Button>
@@ -28,9 +34,15 @@ const steps = ['step1', 'step2', 'step3'] as const;
           {
             /* Only in builds with the manager: an installed app has no address bar. */
             __MANAGER__ && (
-              <a class="hero__manager" href="/gestor" data-i18n="manager.title">
-                {t('manager.title')}
-              </a>
+              <div class="hero__area hero__area--finances">
+                <h2 data-i18n="home.finances">{t('home.finances')}</h2>
+                <p data-i18n="home.finances_text">{t('home.finances_text')}</p>
+                <Button href="/gestor" variant="light">
+                  <span data-i18n="home.finances_open">
+                    {t('home.finances_open')}
+                  </span>
+                </Button>
+              </div>
             )
           }
         </div>

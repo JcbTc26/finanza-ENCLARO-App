@@ -138,7 +138,7 @@ button.app-secondary.fm-danger {
   min-height: 2.75rem;
   cursor: pointer;
 }
-.app-main.fm ul.fm-lines {
+.fm ul.fm-lines {
   padding: 0;
   list-style: none;
 }

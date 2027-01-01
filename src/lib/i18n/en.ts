@@ -3995,7 +3995,7 @@ export const en: Record<MessageId, string> = {
   'manager.evolution.no_closed': 'No closed months',
   'manager.evolution.planned': 'Planned {0}',
   'manager.evolution.empty': 'Nothing here',
-  'manager.title': 'My budget',
+  'manager.title': 'My finances',
   'manager.nav': 'Budget sections',
   'manager.tab.home': 'Home',
   'manager.tab.budget': 'Budget',
@@ -4151,7 +4151,8 @@ export const en: Record<MessageId, string> = {
   'manager.import.review':
     'Review what to copy. Unknown figures are not copied and no payment month is assigned.',
   'manager.import.nothing': 'There are no figures to copy.',
-  'manager.import.existing': 'Already in your budget.',
+  'manager.import.existing':
+    'Already in your budget. To change it, edit it there.',
   'manager.import.amount_of': 'Amount of {0}',
   'manager.import.range': '(between {0} and {1}: enter one figure)',
   'manager.import.need_amounts': 'Enter an amount on every ticked line.',
@@ -4159,4 +4160,56 @@ export const en: Record<MessageId, string> = {
   'manager.import.confirm_store': 'Keep on this device and copy',
   'manager.import.done': 'Copied: {0}.',
   'manager.import.open': 'Open my budget (your answers are lost)',
+  'home.health': 'Financial health',
+  'home.health_text': 'Assessment, diagnosis and improvement plan.',
+  'home.finances': 'My finances',
+  'home.finances_text':
+    'Monthly and annual budget, stored on this device only if you agree.',
+  'home.finances_open': 'Open my finances',
+  'about.role': 'Independent software developer',
+  'about.location': 'Madrid, Spain',
+  'about.website': 'Developer website',
+  'about.github': 'GitHub profile',
+  'about.help': 'Contact and support',
+  'about.help_text':
+    'The email only has the application name and version in its subject: ENCLARO adds none of your answers, figures or logs. Do not include anything you do not want to share.',
+  'about.report': 'Report a problem',
+  'about.suggest': 'Suggest an improvement',
+  'about.information': 'Information',
+  'about.privacy': 'Privacy policy',
+  'about.privacy_assessment':
+    'The assessment asks for no account, email or phone number. Answers stay only in the page’s memory and are lost when you reload or close it.',
+  'about.privacy_device':
+    'The assessment only stores your language on this device, if you choose one. The browser also keeps the application’s files so that it opens offline.',
+  'about.privacy_nothing_sent':
+    'There are no cookies, analytics or advertising, and ENCLARO sends your figures to no server.',
+  'about.privacy_manager':
+    '“My finances” stores the budget in this browser only if you agree. It is not encrypted; the backups you download are. You can erase it in Settings.',
+  'about.privacy_files':
+    'Reports and backups you download stay wherever you save them, outside ENCLARO’s control.',
+  'about.privacy_hosting':
+    'The web host receives page requests and may record the IP address, browser and path visited.',
+  'about.privacy_mail':
+    'If you send an email, the developer receives your address and what you write.',
+  'about.privacy_review':
+    'This text describes how the application works. It has not yet been reviewed by a legal professional.',
+  'about.legal': 'Legal information',
+  'about.legal_education':
+    'ENCLARO offers educational information based on what you declare. It is not financial, legal or tax advice, and it recommends no products or investments.',
+  'about.legal_pending':
+    'No expert has reviewed the content yet. The legal notice is still to be prepared and reviewed.',
+  'about.notes': 'Release notes',
+  'about.note_assessment':
+    'Assessment of personal and household finances, with diagnosis and improvement plan.',
+  'about.note_report': 'PDF report created on your device.',
+  'about.note_app': 'Installable app that works offline.',
+  'about.note_languages': 'Spanish and English.',
+  'about.note_manager':
+    'My finances: monthly and annual budget, trends and encrypted backups.',
+  'about.licences': 'Licences and acknowledgements',
+  'about.licences_text':
+    'ENCLARO uses these open-source components, with thanks to those who maintain them. Each keeps its own licence, in its original language.',
+  'manager.import.intro':
+    'Optional. You choose which figures to copy; your answers are not stored.',
+  'legal.rights': 'All rights reserved.',
 };

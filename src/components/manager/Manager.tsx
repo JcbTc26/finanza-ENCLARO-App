@@ -267,6 +267,12 @@ export function Manager() {
             )}
           </>
         )}
+        {(status === 'consent' ||
+          (status === 'ready' && tab === 'settings' && !form)) && (
+          <a className="app-secondary" href="/acerca-de">
+            {t('site.about')}
+          </a>
+        )}
       </main>
       {status === 'ready' && (
         <nav className="fm-nav" aria-label={t('manager.nav')}>

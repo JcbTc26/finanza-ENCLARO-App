@@ -66,6 +66,23 @@ Objetivo WCAG 2.2 AA: salto al contenido, landmarks, etiquetas explícitas, erro
 - **Teclado abierto:** la barra de «Continuar» se estrecha y, con muy poca altura, deja de ser fija.
 - **Vista para compartir:** no se presenta como segura ni anónima; avisa de que las otras pestañas siguen accesibles.
 
+## Acerca de (ABOUT-01, norma permanente)
+
+Todo producto de ENCLARO tiene una página «Acerca de», única y compartida.
+
+- **Contenido, en este orden:** logotipo oficial, título, descripción breve, versión real (de `package.json`), desarrollo y web, contacto y ayuda, instalación, apoyo (solo si está permitido) e información plegada (privacidad, legal, novedades, y licencias y agradecimientos).
+- **Filas:** enlaces como filas de ajustes, de 48 px o más, con «›» o «↗» si abren otra pestaña. Solo hay tema claro.
+- **Aviso (IP-01):** en el pie de la web y al final del informe en PDF.
+- **Una sola fuente:** `src/lib/about.ts`. Ninguna pantalla escribe esos datos a mano.
+- **Soporte:** los enlaces de correo llevan como mucho la versión y el tipo de mensaje.
+- **No inventar:** sin aviso legal, licencia propia ni revisión que no existan; se dice lo que falta.
+- **Año del derecho de autor:** 2026 fijo como inicio y el actual calculado.
+- **Acceso:** menú de la web y, en el gestor, Ajustes y la pantalla de consentimiento. No se enlaza desde la evaluación en curso, porque salir borra las respuestas.
+
+## Dos funciones (UX-10)
+
+«Salud financiera» (evaluación) es la acción principal, con botón relleno; «Mis finanzas» va debajo, con botón de contorno. Con el gestor activo, la cabecera oculta los enlaces internos de la portada por debajo de 861 px para que quepa.
+
 ## Gestor financiero (UX-09)
 
 - **Cuatro secciones** en una barra inferior: Inicio, Presupuesto, Evolución y Ajustes.

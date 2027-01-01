@@ -3998,7 +3998,7 @@ export const es = {
   'manager.evolution.no_closed': 'Sin meses cerrados',
   'manager.evolution.planned': 'Previsto {0}',
   'manager.evolution.empty': 'Sin movimientos',
-  'manager.title': 'Mi presupuesto',
+  'manager.title': 'Mis finanzas',
   'manager.nav': 'Secciones del presupuesto',
   'manager.tab.home': 'Inicio',
   'manager.tab.budget': 'Presupuesto',
@@ -4156,7 +4156,8 @@ export const es = {
   'manager.import.review':
     'Revisa qué copiar. Lo desconocido no se copia y no se asigna ningún mes de pago.',
   'manager.import.nothing': 'No hay cifras que copiar.',
-  'manager.import.existing': 'Ya está en tu presupuesto.',
+  'manager.import.existing':
+    'Ya está en tu presupuesto. Para cambiarlo, edítalo allí.',
   'manager.import.amount_of': 'Importe de {0}',
   'manager.import.range': '(entre {0} y {1}: escribe una cifra)',
   'manager.import.need_amounts': 'Escribe un importe en cada línea marcada.',
@@ -4164,6 +4165,58 @@ export const es = {
   'manager.import.confirm_store': 'Guardar en este dispositivo y copiar',
   'manager.import.done': 'Copiados: {0}.',
   'manager.import.open': 'Abrir mi presupuesto (se pierden las respuestas)',
+  'home.health': 'Salud financiera',
+  'home.health_text': 'Evaluación, diagnóstico y plan de mejora.',
+  'home.finances': 'Mis finanzas',
+  'home.finances_text':
+    'Presupuesto mensual y anual, guardado en este dispositivo solo si lo aceptas.',
+  'home.finances_open': 'Abrir mis finanzas',
+  'about.role': 'Desarrollo de software independiente',
+  'about.location': 'Madrid, España',
+  'about.website': 'Web de quien lo desarrolla',
+  'about.github': 'Perfil de GitHub',
+  'about.help': 'Contacto y ayuda',
+  'about.help_text':
+    'El correo solo lleva en el asunto el nombre y la versión de la aplicación: ENCLARO no añade tus respuestas, cifras ni registros. No incluyas datos que no quieras compartir.',
+  'about.report': 'Informar de un problema',
+  'about.suggest': 'Proponer una mejora',
+  'about.information': 'Información',
+  'about.privacy': 'Política de privacidad',
+  'about.privacy_assessment':
+    'La evaluación no pide registro, correo ni teléfono. Las respuestas viven solo en la memoria de la página y se pierden al recargar o cerrar.',
+  'about.privacy_device':
+    'La evaluación solo guarda en este dispositivo el idioma, si lo eliges. El navegador conserva además los archivos de la aplicación para abrirla sin conexión.',
+  'about.privacy_nothing_sent':
+    'No hay cookies, analítica ni publicidad, y ENCLARO no envía tus cifras a ningún servidor.',
+  'about.privacy_manager':
+    '«Mis finanzas» guarda el presupuesto en este navegador solo si lo aceptas. No está cifrado; las copias que descargas sí. Puedes borrarlo en Ajustes.',
+  'about.privacy_files':
+    'Los informes y las copias que descargues quedan donde tú los guardes y fuera del control de ENCLARO.',
+  'about.privacy_hosting':
+    'El alojamiento de la web recibe las peticiones de las páginas y puede registrar la dirección IP, el navegador y la ruta visitada.',
+  'about.privacy_mail':
+    'Si escribes por correo, quien desarrolla ENCLARO recibe tu dirección y lo que escribas.',
+  'about.privacy_review':
+    'Este texto describe cómo funciona la aplicación. Todavía no lo ha revisado una persona profesional del derecho.',
+  'about.legal': 'Información legal',
+  'about.legal_education':
+    'ENCLARO ofrece información educativa a partir de lo que tú declaras. No es asesoramiento financiero, legal ni fiscal, y no recomienda productos ni inversiones.',
+  'about.legal_pending':
+    'Ninguna persona experta ha revisado todavía el contenido. El aviso legal está pendiente de preparación y revisión.',
+  'about.notes': 'Novedades de la versión',
+  'about.note_assessment':
+    'Evaluación de finanzas personales y familiares, con diagnóstico y plan de mejora.',
+  'about.note_report': 'Informe en PDF generado en el dispositivo.',
+  'about.note_app': 'Aplicación instalable que funciona sin conexión.',
+  'about.note_languages': 'Español e inglés.',
+  'about.note_manager':
+    'Mis finanzas: presupuesto mensual y anual, evolución y copias cifradas.',
+  'about.licences': 'Licencias y agradecimientos',
+  'about.licences_text':
+    'ENCLARO usa estos componentes de código abierto, con agradecimiento a quienes los mantienen. Cada uno conserva su licencia, en su idioma original.',
+  'manager.import.intro':
+    'Opcional. Eliges qué cifras copiar; las respuestas no se guardan.',
+  'legal.rights': 'Todos los derechos reservados.',
 } as const;
 
 export type MessageId = keyof typeof es;

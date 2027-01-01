@@ -518,3 +518,26 @@ La estimación supone 1,1 s por toque, 0,4 s por cifra y 1,35 s por decisión (t
 | Compilación pública sin gestor ni enlace | PASS                 |
 
 La primera pasada de `test:e2e` falló en 3 pruebas: el enlace «Mi presupuesto» de la portada no llegaba a 44 px de alto. Corregido y repetida entera.
+
+## UX-10, ABOUT-01, IP-01 y QA-07 (1 de enero de 2027)
+
+| Comprobación                              | Resultado                                                    |
+| ----------------------------------------- | ------------------------------------------------------------ |
+| `check`, `lint`, `format:check`, `build`  | PASS                                                         |
+| `npm test`                                | PASS: 583, 1 omitida                                         |
+| `test:e2e` (Chromium)                     | PASS: 109 de 109 (dos pasadas previas: 1 fallo, año del pie) |
+| Pixel 8 Pro: navegación entre funciones   | PASS                                                         |
+| Pixel: actualizar desde `560c787`         | PASS: el presupuesto se conserva                             |
+| Pixel: evaluación y copia                 | PASS: nada guardado antes de confirmar; sin duplicados       |
+| Pixel: «Acerca de», español e inglés      | PASS (destinos de correo comprobados, no abiertos)           |
+| Pixel: texto al 200 % inyectado y teclado | PASS                                                         |
+| Pixel: app instalada y sin red            | PASS: modo avión y sin túnel USB                             |
+| Pixel: compilación pública                | PASS: sin gestor, sin Ko-fi, `/gestor` 404                   |
+| Pixel: filas de «Acerca de» y pie finales | NOT RUN: el móvil se bloqueó                                 |
+| Informe PDF con el aviso, en el Pixel     | NOT RUN                                                      |
+| Enlaces web y GitHub                      | PASS: 200                                                    |
+| Enlace Ko-fi                              | BLOCKED: 403 antibots en la comprobación automática          |
+| Temas                                     | Solo existe el claro                                         |
+| TalkBack, Safari, iOS, Firefox, personas  | NOT RUN                                                      |
+
+El número de páginas del informe en PDF sigue dentro de lo que exige su prueba.

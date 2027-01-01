@@ -185,7 +185,9 @@ for (const size of [
 test('el año del pie es el de quien lee', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2031-06-01T12:00:00Z'));
   await page.goto('/');
-  await expect(page.getByRole('contentinfo')).toContainText('© 2031 ENCLARO');
+  await expect(page.getByRole('contentinfo')).toContainText(
+    '© 2026–2031 Jose Carlos Dev. Todos los derechos reservados.',
+  );
 });
 
 test('una versión nueva espera y no interrumpe la evaluación', async ({

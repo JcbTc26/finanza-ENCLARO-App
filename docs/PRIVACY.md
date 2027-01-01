@@ -59,7 +59,7 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 
 ## Gestor financiero (en local, desactivado en público)
 
-Solo existe en desarrollo (`/gestor`, enlazado entonces desde la portada); las compilaciones públicas no lo incluyen.
+Solo existe en desarrollo (`/gestor`, enlazado entonces desde la portada y el menú); las compilaciones públicas no lo incluyen.
 
 - **Consentimiento:** no se guarda nada hasta que la persona acepta «Guardar en este dispositivo». Rechazar no escribe nada.
 - **Dónde:** IndexedDB del navegador (`enclaro-manager`), en este dispositivo y en este dominio. Sin cookies, sin servidor y sin peticiones.
@@ -72,6 +72,11 @@ Solo existe en desarrollo (`/gestor`, enlazado entonces desde la portada); las c
 - **Restaurar:** comprueba y muestra un resumen antes de sustituir. Una contraseña errónea o un archivo alterado no cambian nada.
 - **Borrar todo:** elimina la base tras escribir la palabra de confirmación. No borra las copias descargadas ni los informes en PDF.
 - **Desde la evaluación:** la lista se revisa antes de copiar y, la primera vez, confirmar es también el consentimiento. No se copian el nombre, los hábitos, las respuestas personales de otras personas ni importes desconocidos.
+
+## Acerca de y soporte
+
+- La página muestra una política de privacidad resumida de este documento; no la ha revisado una persona profesional.
+- Los enlaces de correo solo llevan la dirección y un asunto con el nombre y la versión (y «Bug» o «Idea»). No adjuntan respuestas, presupuesto ni registros.
 
 ## Aplicación instalable
 

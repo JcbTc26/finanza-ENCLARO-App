@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildQuestionnaire } from '../questionnaire/engine';
 import type { Answers } from '../questionnaire/types';
-import { proposals } from './assessment';
+import { isImported, lineId, proposals } from './assessment';
 import { BackupError, createBackup, openBackup } from './backup';
 import {
   monthBudget,
@@ -273,5 +273,49 @@ describe('from the assessment', () => {
     expect(list.filter((p) => p.kind === 'debt')).toHaveLength(
       facts.debts.length,
     );
+  });
+});
+
+describe('UX-10: copying twice does not duplicate', () => {
+  const pay = {
+    id: 'income:a1',
+    kind: 'income',
+    concept: 'Ingresos',
+    amount: 150_000,
+    frequency: 'monthly',
+  } as const;
+  const debt = {
+    id: 'debt:d1',
+    kind: 'debt',
+    concept: 'Hipoteca',
+    amount: 60_000,
+    frequency: 'monthly',
+  } as const;
+  const has = (p: typeof pay | typeof debt, over: Partial<Line>) =>
+    isImported([line('x', { kind: p.kind, ...over })], p, '2027-03');
+
+  it('recognises the same kind and concept, however written', () => {
+    expect(has(pay, { concept: ' ingresos ', frequency: 'yearly' })).toBe(true);
+    expect(has(pay, { concept: 'Ingresos', kind: 'expense' })).toBe(false);
+  });
+
+  it('recognises an earlier copy after a rename or a language change', () => {
+    expect(has(pay, { id: lineId(pay), concept: 'Nómina' })).toBe(true);
+    expect(
+      has(debt, { id: lineId(debt), concept: 'Mortgage', amount: 60_000 }),
+    ).toBe(true);
+  });
+
+  it('does not take another debt or an ended line for the same one', () => {
+    expect(
+      has(debt, { id: lineId(debt), concept: 'Coche', amount: 20_000 }),
+    ).toBe(false);
+    expect(has(pay, { concept: 'Ingresos', endsIn: '2027-02' })).toBe(false);
+  });
+
+  it('keeps ids valid and unique per debt', () => {
+    expect(lineId(pay)).toBe('import:income:a1');
+    expect(lineId(debt)).not.toBe(lineId(debt));
+    expect(lineId(debt).length).toBeLessThanOrEqual(64);
   });
 });

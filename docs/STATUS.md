@@ -1,5 +1,16 @@
 # Estado
 
+## UX-10, ABOUT-01 y QA-07: producto integrado (1 de enero de 2027, en local)
+
+Commit local, sin push ni despliegue. **Gestor y apoyo voluntario desactivados en las compilaciones públicas.**
+
+- **Dos funciones:** con el gestor activo, la portada presenta «Salud financiera» y «Mis finanzas» (antes «Mi presupuesto»), y el menú enlaza «Mis finanzas». La compilación pública no cambia.
+- **De la evaluación al presupuesto:** opcional y explicado antes de empezar. Lo que ya está aparece bloqueado y no se vuelve a copiar, aunque se haya renombrado o se haya cambiado de idioma. Una deuda solo se reconoce tras cambiar de idioma si conserva el importe.
+- **Acerca de:** logotipo, descripción, versión, desarrollo, web y GitHub, correo, problema y mejora, privacidad, información legal, novedades y licencias de terceros. Enlazado desde Ajustes y el consentimiento del gestor.
+- **IP-01:** aviso de derechos de autor en pie, «Acerca de», README e informe; `COPYRIGHT.md` y `THIRD_PARTY_NOTICES.md`. El logotipo lleva metadatos de generación con IA: su protección está pendiente de decisión.
+- **Pendiente:** la política de privacidad y la información legal describen el código, pero no las ha revisado una persona profesional; no hay aviso legal con identificación del titular.
+- **Resultados:** en [TESTING.md](TESTING.md#ux-10-about-01-y-qa-07-1-de-enero-de-2027).
+
 ## FM-04 y UX-09: presupuesto mensual y anual, experiencia móvil (1 de enero de 2027, en local)
 
 Commit local, sin push ni despliegue. **Gestor desactivado en las compilaciones públicas.**

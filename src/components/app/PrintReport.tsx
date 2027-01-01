@@ -10,6 +10,7 @@ import {
   type View,
 } from '../../lib/diagnosis/types';
 import { intlTag } from '../../lib/i18n/locale';
+import { copyrightYears, developer } from '../../lib/about';
 import { t } from '../../lib/i18n';
 import { stageLabels, type PlanView, type Stage } from '../../lib/plan/types';
 import type {
@@ -382,6 +383,11 @@ function ReportDocument(props: PrintReportProps) {
           <li>{t('plan_report.no_recomienda_productos_financieros_ni')}</li>
           <li>{t('pdf.not_reviewed')}</li>
         </ul>
+        {/* IP-01: over ENCLARO and its texts, not over the person's figures. */}
+        <p>
+          ENCLARO © {copyrightYears(new Date().getFullYear())} {developer.name}.{' '}
+          {t('legal.rights')}
+        </p>
       </section>
     </>
   );

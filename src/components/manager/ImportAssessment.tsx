@@ -7,9 +7,14 @@
 import { useState } from 'react';
 import { t } from '../../lib/i18n';
 import type { Perspective } from '../../lib/assessment';
-import { proposals, type Proposal } from '../../lib/manager/assessment';
+import {
+  isImported,
+  lineId,
+  proposals,
+  type Proposal,
+} from '../../lib/manager/assessment';
 import { createDataset, saveLine } from '../../lib/manager/dataset';
-import { limits, type Line } from '../../lib/manager/model';
+import { limits } from '../../lib/manager/model';
 import { indexedDbStore as store, type Stored } from '../../lib/manager/store';
 import type { Facts } from '../../lib/questionnaire/totals';
 import {
@@ -28,11 +33,6 @@ interface Row extends Proposal {
   existing: boolean;
 }
 
-const same = (line: Line, p: Proposal) =>
-  line.kind === p.kind &&
-  line.frequency === p.frequency &&
-  line.concept === p.concept;
-
 export default function ImportAssessment(props: {
   facts: Facts;
   perspective: Perspective;
@@ -40,7 +40,7 @@ export default function ImportAssessment(props: {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [stored, setStored] = useState<Stored | null>(null);
   const [message, setMessage] = useState('');
-  const [done, setDone] = useState(0);
+  const [done, setDone] = useState<number | null>(null);
 
   async function start() {
     setMessage('');
@@ -49,7 +49,11 @@ export default function ImportAssessment(props: {
       setStored(found);
       setRows(
         proposals(props.facts, props.perspective).map((p) => {
-          const existing = !!found?.data.lines.some((l) => same(l, p));
+          const existing = isImported(
+            found?.data.lines ?? [],
+            p,
+            currentMonth(),
+          );
           return {
             ...p,
             existing,
@@ -73,17 +77,27 @@ export default function ImportAssessment(props: {
       return setMessage(t('manager.import.need_amounts'));
     }
     const month = currentMonth();
+    let found: Stored | null;
+    try {
+      // The budget may have changed since the list was shown.
+      found = await store.load();
+    } catch {
+      return setMessage(t('manager.load.unavailable'));
+    }
+    // Erased meanwhile: the consent must be shown again.
+    if (!found && stored) return void start();
     let data =
-      stored?.data ??
+      found?.data ??
       createDataset(
         props.perspective === 'household' ? 'household' : 'personal',
         new Date(),
       );
-    for (const r of chosen) {
+    const fresh = chosen.filter((r) => !isImported(data.lines, r, month));
+    for (const r of fresh) {
       data = saveLine(
         data,
         {
-          id: crypto.randomUUID(),
+          id: lineId(r),
           kind: r.kind,
           concept: r.concept.slice(0, limits.concept),
           amount: readAmount(r.text),
@@ -95,9 +109,9 @@ export default function ImportAssessment(props: {
       );
     }
     try {
-      await store.save(data, stored?.revision ?? 0);
+      await store.save(data, found?.revision ?? 0);
       void navigator.storage?.persist?.();
-      setDone(chosen.length);
+      setDone(fresh.length);
       setRows(null);
     } catch {
       setMessage(t('manager.error'));
@@ -107,7 +121,7 @@ export default function ImportAssessment(props: {
   return (
     <section className="fm fm-card" aria-labelledby="fm-import">
       <h2 id="fm-import">{t('manager.import.title')}</h2>
-      {done > 0 ? (
+      {done !== null ? (
         <>
           <p role="status">{t('manager.import.done', done)}</p>
           <a className="app-secondary" href="/gestor">
@@ -115,13 +129,16 @@ export default function ImportAssessment(props: {
           </a>
         </>
       ) : rows === null ? (
-        <button
-          type="button"
-          className="app-secondary"
-          onClick={() => void start()}
-        >
-          {t('manager.import.start')}
-        </button>
+        <>
+          <p className="app-muted">{t('manager.import.intro')}</p>
+          <button
+            type="button"
+            className="app-secondary"
+            onClick={() => void start()}
+          >
+            {t('manager.import.start')}
+          </button>
+        </>
       ) : (
         <>
           {!stored && (
@@ -139,6 +156,7 @@ export default function ImportAssessment(props: {
                   <input
                     type="checkbox"
                     checked={r.checked}
+                    disabled={r.existing}
                     onChange={(e) =>
                       change(r.id, { checked: e.target.checked })
                     }
@@ -161,6 +179,7 @@ export default function ImportAssessment(props: {
                     inputMode="decimal"
                     autoComplete="off"
                     value={r.text}
+                    disabled={r.existing}
                     onChange={(e) =>
                       change(r.id, { text: e.target.value, checked: true })
                     }

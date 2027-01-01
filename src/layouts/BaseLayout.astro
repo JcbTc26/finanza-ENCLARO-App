@@ -4,6 +4,7 @@ import BrandLogo from '../components/BrandLogo.astro';
 import Pwa from '../components/Pwa.astro';
 import LanguageSwitch from '../components/LanguageSwitch.astro';
 import { t, type MessageId } from '../lib/i18n';
+import { COPYRIGHT_SINCE, developer } from '../lib/about';
 
 interface Props {
   title?: MessageId;
@@ -42,7 +43,10 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
       <div class="container site-header__inner">
         <BrandLogo variant="compact" href="/" />
         <nav
-          class="site-header__nav"
+          class:list={[
+            'site-header__nav',
+            { 'site-header__nav--areas': __MANAGER__ },
+          ]}
           aria-label={t('site.nav_main')}
           data-i18n-attr="aria-label:site.nav_main"
         >
@@ -52,6 +56,11 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
           <a href="/#privacidad" data-i18n="site.privacy">
             {t('site.privacy')}
           </a>
+          {__MANAGER__ && (
+            <a href="/gestor" data-i18n="home.finances">
+              {t('home.finances')}
+            </a>
+          )}
           <a href="/acerca-de" aria-current={about} data-i18n="site.about">
             {t('site.about')}
           </a>
@@ -76,6 +85,11 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
             <a href="/evaluacion" data-i18n="site.start">
               {t('site.start')}
             </a>
+            {__MANAGER__ && (
+              <a href="/gestor" data-i18n="home.finances">
+                {t('home.finances')}
+              </a>
+            )}
             <a href="/#como-funciona" data-i18n="site.how">
               {t('site.how')}
             </a>
@@ -115,7 +129,9 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
           {t('site.install')}
         </a>
         <span>
-          © <span data-year>{new Date().getFullYear()}</span> ENCLARO
+          © {COPYRIGHT_SINCE}–<span data-year>{new Date().getFullYear()}</span>{' '}
+          {developer.name}.{' '}
+          <span data-i18n="legal.rights">{t('legal.rights')}</span>
         </span>
       </div>
     </footer>

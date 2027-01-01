@@ -247,6 +247,56 @@ test('copiar de la evaluación solo tras confirmarlo', async ({ page }) => {
   await expect(panel).toContainText('Copiados: 2.');
   await page.goto('/gestor');
   await expect(page.locator('main')).toContainText('1.250 €');
+
+  // The same figures again: nothing is offered twice (UX-10).
+  page.on('dialog', (dialog) => void dialog.accept());
+  await start(page, 'Finanzas personales');
+  await finish(page, alone);
+  await button(page, 'Copiar a mi presupuesto').click();
+  await expect(panel).toContainText('Ya está en tu presupuesto');
+  for (const box of await panel.getByRole('checkbox').all()) {
+    await expect(box).toBeDisabled();
+  }
+  await expect(button(page, 'Copiar lo marcado')).toBeDisabled();
+});
+
+for (const width of [320, 375, 768, 1280]) {
+  test(`las dos funciones se distinguen a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/');
+    const main = page.getByRole('main');
+    await expect(
+      main.getByRole('heading', { name: 'Salud financiera' }),
+    ).toBeVisible();
+    await expect(
+      main.getByRole('link', { name: 'Abrir mis finanzas' }),
+    ).toHaveAttribute('href', '/gestor');
+    await check(page);
+    await checkLayout(page);
+    expect(await stored(page)).toEqual({ databases: [], local: [], other: 0 });
+  });
+}
+
+test('«Acerca de» se alcanza desde Mis finanzas y se vuelve', async ({
+  page,
+}) => {
+  await accept(page);
+  await button(page, 'Ajustes').click();
+  await page.getByRole('link', { name: 'Acerca de' }).click();
+  await expect(title(page)).toHaveText('Acerca de');
+  await page.locator('summary', { hasText: 'Política de privacidad' }).click();
+  await expect(page.getByRole('main')).toContainText('No está cifrado');
+  await page
+    .locator('summary', { hasText: 'Licencias y agradecimientos' })
+    .click();
+  await page.locator('summary', { hasText: 'Zod · MIT' }).click();
+  await expect(page.getByRole('main')).toContainText('Colin McDonnell');
+  await check(page);
+  await page
+    .getByRole('navigation', { name: 'Navegación principal' })
+    .getByRole('link', { name: 'Mis finanzas' })
+    .click();
+  await expect(title(page)).toHaveText('Mi presupuesto');
 });
 
 test.describe('compilación pública', () => {
@@ -255,6 +305,11 @@ test.describe('compilación pública', () => {
   test('no contiene el gestor', async ({ page }) => {
     const response = await page.goto('/gestor');
     expect(response?.status()).toBe(404);
+    for (const path of ['/', '/acerca-de']) {
+      await page.goto(path);
+      await expect(page.locator('a[href="/gestor"]')).toHaveCount(0);
+      await expect(page.getByText(/mis finanzas/i)).toHaveCount(0);
+    }
     await start(page, 'Finanzas personales');
     await finish(page, alone);
     await expect(page.locator('[aria-labelledby="fm-import"]')).toHaveCount(0);

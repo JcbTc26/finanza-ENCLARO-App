@@ -50,6 +50,10 @@ Implementado y guardado en local, sin publicar: informe A4 generado en el dispos
 
 ## Apoyo voluntario
 
+**ABOUT-01:** «Acerca de» profesional, norma permanente del producto. Implementado en local el 1 de enero de 2027; el aviso legal y la revisión profesional de los textos siguen pendientes.
+
+**IP-01:** derechos de autor y licencias, norma permanente. Implementado en local el 1 de enero de 2027. Pendiente de decisión: protección del logotipo generado con IA, marca «ENCLARO» y revisión legal ([COPYRIGHT.md](../COPYRIGHT.md)).
+
 **MON-01 y MON-01B:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas, SDK ni seguimiento, en «Acerca de» y en el README. Commits `f804875` y `a70d02f`. Aprobado por la persona propietaria para la web (31 de diciembre de 2026).
 
 | Situación                       | Estado                                             |
@@ -145,6 +149,7 @@ Cuatro secciones (Inicio, Presupuesto, Evolución y Ajustes); un movimiento pide
 | Primera  | FM-06 | Previsto frente a real                                                   | COMPLETE       |
 | Primera  | FM-04 | Presupuesto mensual y anual: resumen, categorías, importes reales        | COMPLETE       |
 | Primera  | UX-09 | Experiencia móvil con cuatro secciones                                   | COMPLETE       |
+| Primera  | UX-10 | «Salud financiera» y «Mis finanzas» integradas                           | COMPLETE       |
 | Segunda  | FM-07 | Objetivos de ahorro                                                      | NOT STARTED    |
 | Segunda  | FM-08 | Evolución: previsto y real hechos; falta el saldo a fin de mes           | PARTIAL        |
 | Aplazada | FM-10 | Calendario y vencimientos                                                | NOT STARTED    |

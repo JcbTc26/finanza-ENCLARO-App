@@ -466,6 +466,65 @@ p {
   color: var(--color-deep);
   font-size: var(--text-h2-card);
 }
+.about .brand-logo {
+  margin-bottom: 1.5rem;
+}
+.about h2 {
+  color: var(--color-primary);
+  font-size: var(--text-h2-card);
+}
+.about__detail {
+  display: block;
+  color: var(--color-text-muted);
+  font-weight: normal;
+}
+/* ABOUT-01: settings-like rows, one action each. */
+.about__links {
+  margin-block: 1rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  list-style: none;
+}
+.about__links li + li {
+  border-top: 1px solid var(--color-border);
+}
+.about__links a,
+.about summary {
+  min-height: 3rem;
+  padding-block: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.about__links a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  padding-inline: 0.875rem;
+  text-decoration: none;
+}
+.about__links a::after {
+  content: '›' / '';
+  margin-left: auto;
+}
+.about__links a[target='_blank']::after {
+  content: '↗' / '';
+}
+.about__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+}
+.about summary {
+  cursor: pointer;
+}
+.about pre {
+  max-height: 20rem;
+  overflow: auto;
+  font-size: var(--text-label);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .about dt {
   color: var(--color-text-muted);
   font-size: var(--text-label);
@@ -562,6 +621,10 @@ p {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
+  /* With two functions the header has no room for the in-page links too. */
+  .site-header__nav--areas a[href^='/#'] {
+    display: none;
+  }
 }
 
 @media (max-width: 600px) {
@@ -622,6 +685,9 @@ p {
     justify-items: stretch;
     text-align: center;
   }
+  .hero__area--finances {
+    justify-items: stretch;
+  }
   .how,
   .privacy-section,
   .closing-section {
@@ -674,9 +740,23 @@ p {
 }
 
 /* Only present in builds with the financial manager. */
-.hero__manager {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
+.hero__area h2 {
+  margin: 0;
+  color: var(--color-deep);
+  font-size: var(--text-h2-card);
+}
+.hero__actions .hero__area p {
+  margin: 0.25rem 0 0;
+}
+.hero__area--finances {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+.hero__area--finances .button {
+  border: 1px solid var(--color-primary);
 }

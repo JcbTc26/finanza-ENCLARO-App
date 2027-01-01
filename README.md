@@ -66,3 +66,11 @@ ENCLARO es un proyecto independiente. Si te resulta útil y quieres contribuir v
 Tu aportación es completamente opcional y no condiciona el acceso a ninguna funcionalidad. No hay recompensas ni ventajas. Ko-fi y PayPal tratan tus datos según sus propias políticas.
 
 En la web está en «Acerca de» (`/acerca-de`). Está autorizado, pero staging y producción no lo muestran hasta cerrar los [requisitos legales, fiscales y de privacidad](docs/ROADMAP.md) (`SUPPORT_COMPLIANCE_VERIFIED` en `src/lib/support.ts`). No hay enlaces de pago en aplicaciones nativas.
+
+## Autoría y licencia
+
+Jose Carlos Dev · desarrollo de software independiente · Madrid, España · [web](https://jcsosamedinadev.netlify.app/) · [GitHub](https://github.com/JcbTc26) · josec.devop@gmail.com
+
+© 2026–2027 Jose Carlos Dev. Todos los derechos reservados. / All rights reserved.
+
+Software propietario, sin licencia de código abierto. Alcance y limitaciones en [COPYRIGHT.md](COPYRIGHT.md); componentes de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
