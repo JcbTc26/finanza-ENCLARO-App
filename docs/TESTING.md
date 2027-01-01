@@ -330,3 +330,26 @@ Vista previa: `PUBLIC_READINESS_PREVIEW=true` al arrancar `npm run dev` (las pru
 | P07.3 en los tres modos y «Acerca de» (servidor de desarrollo)          | PASS      |
 
 No probado: modo avión, orientación horizontal en el móvil (solo en Playwright, 844×390), HTTPS de staging, iOS, Safari, Firefox y TalkBack.
+
+## RELEASE-04 (1 de enero de 2027)
+
+Antes del commit `b926f30`: `check`, `lint`, `format:check` y `build` correctos; `npm test` 526 (1 omitida); `test:e2e` 83. La corrección `8b18534` (saludo con nombre en modo hogar) repitió solo `check`, `lint`, formato, `build` y `questionnaire.spec` (21).
+
+Staging: los 16 archivos comparados coinciden con la compilación del commit; `noindex`, política de contenido, HSTS y resto de cabeceras; 404; sin puntuación, P07.3 ni apoyo. A 1280, 768, 375 y 320 px, sin desbordamiento ni errores de consola en portada, evaluación y «Acerca de».
+
+Pixel 8 Pro, instalación desde staging por HTTPS:
+
+| Comprobación                                                   | Resultado |
+| -------------------------------------------------------------- | --------- |
+| Instalación limpia y apertura sin barra del navegador          | PASS      |
+| Versión 0.1.0, desarrollo y © 2027; sin Ko-fi                  | PASS      |
+| Personal, hogar y combinado: diagnóstico y plan                | PASS      |
+| Barra inferior, cifras enteras y texto al 200 % (inyectado)    | PASS      |
+| Teclado numérico y paso entre campos                           | PASS      |
+| Total por partes, incompleto y completo                        | PASS      |
+| Sin red (emulada por depuración) y reconexión                  | PASS      |
+| Actualización real: espera sin recargar y se activa al reabrir | PASS      |
+| Caché solo con archivos de la aplicación; sin almacenamiento   | PASS      |
+| Vista para compartir sin nombre ni respuestas                  | PASS      |
+
+No probado: modo avión, horizontal en el móvil, iOS, Safari, Firefox, TalkBack y personas.

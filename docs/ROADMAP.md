@@ -8,35 +8,36 @@ Conciliada el 1 de enero de 2027 con el código, el historial de Git, las prueba
 
 ## Producto
 
-| Fase           | Contenido                                            | Implementación | Disponibilidad             | Verificación                        | Commit               | Pendiente                                                     |
-| -------------- | ---------------------------------------------------- | -------------- | -------------------------- | ----------------------------------- | -------------------- | ------------------------------------------------------------- |
-| P00            | Base: Astro, React, TypeScript, dominios y pruebas   | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            |                                                               |
-| BRAND-01       | Nombre, logotipos, paleta, Manrope y tokens          | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            | Confirmar el logotipo frente al styleboard                    |
-| MF-01          | Modos personal, hogar y combinado                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`            |                                                               |
-| P01            | Cuestionario adaptativo                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`, `db550b3` | Revisión de producto y metodología                            |
-| P02            | Motor de cálculo                                     | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`            | Criterios abiertos en METHODOLOGY.md                          |
-| P02.1          | Correcciones de cálculo                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `6a3d8a1`, `e553ac8` |                                                               |
-| P03            | Detección de problemas                               | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`            | Seis decisiones abiertas y revisión experta                   |
-| UX-01 a UX-04  | Portada, móvil, menos esfuerzo y jerarquía           | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`, `61b63e9` |                                                               |
-| UX-05A, B y C  | Lectura, agrupación y privacidad de hábitos          | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`, `db550b3` |                                                               |
-| UX-06          | Lenguaje financiero                                  | COMPLETE       | STAGING                    | PASS, Pixel                         | `af72da9`            | Comprensión con personas                                      |
-| P04.1          | Metodología de diagnóstico (D1–D11)                  | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `f93396e`            | Revisión experta                                              |
-| P04.2          | Motor de diagnóstico                                 | COMPLETE       | STAGING                    | PASS                                | `f93396e`            | Revisión de textos                                            |
-| P04.3          | Informe de diagnóstico                               | COMPLETE       | STAGING                    | PASS, Pixel                         | `604b915`            | Informe largo; revisar con personas                           |
-| P05.1          | Metodología del plan (M1–M9)                         | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `af72da9`            | Revisión experta                                              |
-| P05.2          | Motor del plan                                       | COMPLETE       | STAGING                    | PASS                                | `af72da9`            |                                                               |
-| P05.2A         | Gasto según el contexto                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión experta                                              |
-| P05.2B         | Optimización del gasto                               | COMPLETE       | STAGING                    | PASS; Pixel sin registro específico | `24423bb`            | Probar las preguntas opcionales en móvil                      |
-| P05.3          | Interfaz del plan                                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión de textos                                            |
-| P06.1          | Metodología de puntuación (S1–S8)                    | COMPLETE       | NOT APPLICABLE             | BLOCKED (validación experta)        | `24423bb`, `108952f` | Validación profesional                                        |
-| P06.2 y P06.2A | Motor experimental 0.3                               | COMPLETE       | DISABLED                   | PASS                                | `f804875`, `108952f` | Validación profesional                                        |
-| P06.3          | Puntuación visual                                    | COMPLETE       | DISABLED (solo desarrollo) | PASS, Pixel                         | `f804875`            | Validación y autorización                                     |
-| P07.1          | Metodología de preparación (R1–R7)                   | COMPLETE       | NOT APPLICABLE             | BLOCKED (revisión experta y legal)  | `108952f`            | Revisión experta y legal                                      |
-| P07.2          | Motor de preparación                                 | COMPLETE       | DISABLED                   | PASS                                | `a70d02f`            | Revisión experta y legal                                      |
-| P07.3          | «Planificación y futuro financiero»                  | COMPLETE       | LOCAL, DISABLED            | PASS, Pixel                         | `8e71ec9` (sin push) | Revisión financiera y legal                                   |
-| P08            | PWA instalable                                       | COMPLETE       | LOCAL                      | PASS en `localhost`, Pixel          | Sin commit           | HTTPS, iOS, Safari, Firefox, horizontal en móvil              |
-| UX-07          | Acabado: año, formatos y versión                     | PARTIAL        | LOCAL                      | PASS (año y formato); resto NOT RUN | Sin commit           | No se muestra la versión; revisar estados vacíos y duplicados |
-| UX-08          | Informe más claro y compacto, secciones y escritorio | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Las diez capturas del encargo no llegaron; revisar con ellas  |
+| Fase           | Contenido                                                      | Implementación | Disponibilidad             | Verificación                        | Commit               | Pendiente                                                     |
+| -------------- | -------------------------------------------------------------- | -------------- | -------------------------- | ----------------------------------- | -------------------- | ------------------------------------------------------------- |
+| P00            | Base: Astro, React, TypeScript, dominios y pruebas             | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            |                                                               |
+| BRAND-01       | Nombre, logotipos, paleta, Manrope y tokens                    | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            | Confirmar el logotipo frente al styleboard                    |
+| MF-01          | Modos personal, hogar y combinado                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`            |                                                               |
+| P01            | Cuestionario adaptativo                                        | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`, `db550b3` | Revisión de producto y metodología                            |
+| P02            | Motor de cálculo                                               | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`            | Criterios abiertos en METHODOLOGY.md                          |
+| P02.1          | Correcciones de cálculo                                        | COMPLETE       | STAGING                    | PASS, Pixel                         | `6a3d8a1`, `e553ac8` |                                                               |
+| P03            | Detección de problemas                                         | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`            | Seis decisiones abiertas y revisión experta                   |
+| UX-01 a UX-04  | Portada, móvil, menos esfuerzo y jerarquía                     | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`, `61b63e9` |                                                               |
+| UX-05A, B y C  | Lectura, agrupación y privacidad de hábitos                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`, `db550b3` |                                                               |
+| UX-06          | Lenguaje financiero                                            | COMPLETE       | STAGING                    | PASS, Pixel                         | `af72da9`            | Comprensión con personas                                      |
+| P04.1          | Metodología de diagnóstico (D1–D11)                            | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `f93396e`            | Revisión experta                                              |
+| P04.2          | Motor de diagnóstico                                           | COMPLETE       | STAGING                    | PASS                                | `f93396e`            | Revisión de textos                                            |
+| P04.3          | Informe de diagnóstico                                         | COMPLETE       | STAGING                    | PASS, Pixel                         | `604b915`            | Informe largo; revisar con personas                           |
+| P05.1          | Metodología del plan (M1–M9)                                   | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `af72da9`            | Revisión experta                                              |
+| P05.2          | Motor del plan                                                 | COMPLETE       | STAGING                    | PASS                                | `af72da9`            |                                                               |
+| P05.2A         | Gasto según el contexto                                        | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión experta                                              |
+| P05.2B         | Optimización del gasto                                         | COMPLETE       | STAGING                    | PASS; Pixel sin registro específico | `24423bb`            | Probar las preguntas opcionales en móvil                      |
+| P05.3          | Interfaz del plan                                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión de textos                                            |
+| P06.1          | Metodología de puntuación (S1–S8)                              | COMPLETE       | NOT APPLICABLE             | BLOCKED (validación experta)        | `24423bb`, `108952f` | Validación profesional                                        |
+| P06.2 y P06.2A | Motor experimental 0.3                                         | COMPLETE       | DISABLED                   | PASS                                | `f804875`, `108952f` | Validación profesional                                        |
+| P06.3          | Puntuación visual                                              | COMPLETE       | DISABLED (solo desarrollo) | PASS, Pixel                         | `f804875`            | Validación y autorización                                     |
+| P07.1          | Metodología de preparación (R1–R7)                             | COMPLETE       | NOT APPLICABLE             | BLOCKED (revisión experta y legal)  | `108952f`            | Revisión experta y legal                                      |
+| P07.2          | Motor de preparación                                           | COMPLETE       | DISABLED                   | PASS                                | `a70d02f`            | Revisión experta y legal                                      |
+| P07.3          | «Planificación y futuro financiero»                            | COMPLETE       | DISABLED                   | PASS, Pixel                         | `8e71ec9`            | Revisión financiera y legal                                   |
+| P08            | PWA instalable                                                 | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`            | iOS, Safari, Firefox, horizontal en móvil                     |
+| UX-07          | Acabado: año, versión, desarrollo, README y totales por partes | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` |                                                               |
+| UX-08          | Informe más claro y compacto, secciones y escritorio           | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` | Contrastar con las diez capturas del encargo, que no llegaron |
+| CODE-DOC-01    | Documentación técnica del código                               | PARTIAL        | LOCAL                      | NOT RUN                             | Sin commit           | Verificar en el siguiente bloque                              |
 
 ## Apoyo voluntario
 
@@ -67,25 +68,15 @@ Implementación COMPLETE; disponibilidad DISABLED; cumplimiento y destino BLOCKE
 | RELEASE-02             | Plan de mejora (`d9f47b2`)                                                           | COMPLETE           | STAGING        | PASS                                     |
 | RELEASE-03             | Coherencia financiera; puntuación y apoyo desactivados (`f804875`)                   | COMPLETE           | STAGING        | PASS                                     |
 | Tras RELEASE-03        | S1–S8, P07.2 y «Acerca de» (`108952f`, `a70d02f`)                                    | COMPLETE           | STAGING        | PASS                                     |
-| RELEASE-04             | P07.3 (desactivada), P08, UX-08 y año del pie                                        | NOT STARTED        | LOCAL          | PASS en local; NOT RUN en staging        |
+| RELEASE-04             | P07.3 (desactivada), P08, UX-07, UX-08 (`b926f30`, `8b18534`)                        | COMPLETE           | STAGING        | PASS                                     |
+| SEC-01                 | Seguridad de dependencias                                                            | COMPLETE           | NOT APPLICABLE | PASS, con riesgo documentado             |
+| LEGAL-01               | Revisión legal: crédito al consumo, aviso legal y apoyo                              | NOT STARTED        | NOT APPLICABLE | NOT RUN                                  |
+| FIN-01                 | Validación financiera experta                                                        | NOT STARTED        | NOT APPLICABLE | NOT RUN                                  |
 | FINAL-RELEASE          | Publicación final                                                                    | BLOCKED            | NOT APPLICABLE | NOT RUN                                  |
 
 ### Verificación de RELEASE-04
 
-En local, 1 de enero de 2027:
-
-| Comprobación                                                                                | Resultado |
-| ------------------------------------------------------------------------------------------- | --------- |
-| `check`, `lint`, `format:check`, `build`                                                    | PASS      |
-| `npm test` (520, 1 omitida) y `test:e2e` (81)                                               | PASS      |
-| `dist` sin P07.3, puntuación ni Ko-fi                                                       | PASS      |
-| P08 en el Pixel 8 Pro: instalación, sin conexión, actualización y reinicio (antes de UX-08) | PASS      |
-| UX-08 en la app instalada: barra inferior, cifras, teclado numérico y tabulador             | PASS      |
-| UX-08 en la app instalada: texto al 200 % (inyectado en la página, no el ajuste de Android) | PASS      |
-| UX-08 en la app instalada: modo combinado y vista para compartir                            | PASS      |
-| UX-08 en Chrome del teléfono: secciones arriba                                              | PASS      |
-| UX-08 en Chromium: 1280, 375 y 320 px al 200 %                                              | PASS      |
-| HTTPS de staging, iOS, Safari, Firefox, TalkBack y personas                                 | NOT RUN   |
+1 de enero de 2027, <https://enclaro-staging.netlify.app>, commit `8b18534`. Detalle en [TESTING.md](TESTING.md#release-04-1-de-enero-de-2027).
 
 ### Requisitos de FINAL-RELEASE
 

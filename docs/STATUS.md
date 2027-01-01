@@ -1,21 +1,22 @@
 # Estado
 
-## Estado consolidado (1 de enero de 2027)
+## Estado consolidado (1 de enero de 2027, tras RELEASE-04)
 
 Tabla completa en [ROADMAP.md](ROADMAP.md). Los apartados siguientes son un historial: cada uno refleja su fecha y algunos «pendiente» o «sin publicar» ya están resueltos.
 
-| Referencia                 | Commit     | Contenido                                    |
-| -------------------------- | ---------- | -------------------------------------------- |
-| `main` y `origin/main`     | `61b63e9`  | 15 commits por detrás de `staging` en GitHub |
-| `origin/staging` y Netlify | `a70d02f`  | Hasta P07.2 y «Acerca de»                    |
-| `staging` local            | `8e71ec9`  | Añade P07.3 (sin push)                       |
-| Árbol de trabajo           | Sin commit | P08, UX-08, año del pie y documentación      |
+- **Publicado en staging:** <https://enclaro-staging.netlify.app>, commit `8b18534`. `main` sigue en `61b63e9`. No hay producción.
+- **Incluye:** PWA, informe en tres secciones, totales por partes, versión 0.1.0 y año automático.
+- **Desactivado:** puntuación, «Planificación y futuro financiero» y enlace de apoyo.
+- **Pendiente:** QA-FINAL, LEGAL-01, FIN-01 y FINAL-RELEASE. CODE-DOC-01 en local, sin verificar.
+- **Decisión:** NO-GO para la publicación final.
 
-**Comprobado hoy en <https://enclaro-staging.netlify.app>:** portada, `/evaluacion/`, «Acerca de» y manifiesto responden; `/sw.js`, el prototipo y una ruta inexistente dan 404; `noindex`, política de contenido, HSTS y resto de cabeceras presentes. El pie publicado dice **2026** (corregido solo en local). La identidad con `a70d02f` se apoya en la comprobación hecha al publicarlo; hoy no se compararon archivos.
+### SEC-01: dependencias
 
-**Desactivado:** puntuación (P06), «Planificación y futuro financiero» (P07.3), motor de preparación sin pantallas en staging (P07.2) y enlace de apoyo en la web (MON-01).
+`npm audit` avisa de 6 vulnerabilidades (2 altas, 4 moderadas). Todas son una cadena: `astro 7.5.3 → svgo 4.1.0 → css-select 6 → domutils 3.2.2` (y `css-what`); `@astrojs/react` aparece por depender de `astro`.
 
-**Decisión:** GO para publicar en staging con autorización (commit y push de P08). NO-GO para la publicación final.
+- **Exposición:** solo al compilar. `svgo` optimiza SVG durante la compilación, el proyecto no importa SVG en los componentes y `domutils` no está en `dist`. El sitio es estático, sin servidor ni contenido de terceros.
+- **Sin parche compatible:** `svgo` está en su última versión y pide `css-select 6`; la corrección de `domutils` está en la 4.1. La propuesta de `npm audit fix --force` rebaja Astro a la 5 y no se aplica.
+- **Riesgo aceptado hasta** que `svgo` o Astro actualicen la cadena. No bloquea staging. Revisar antes de FINAL-RELEASE.
 
 ## P08: PWA instalable (1 de enero de 2027)
 
