@@ -43,7 +43,9 @@ const preview = (page: Page) =>
   });
 
 async function open(page: Page) {
-  await page.getByRole('button', { name: 'Ver tu plan de mejora' }).click();
+  await page
+    .getByRole('button', { name: 'Plan de mejora', exact: true })
+    .click();
   await page.getByRole('button', { name: 'Abrir esta sección' }).click();
   await expect(title(page)).toContainText(SECTION);
 }
@@ -59,7 +61,9 @@ const pick = (page: Page, id: string, label: string) =>
 test('la sección no aparece si no se pide expresamente', async ({ page }) => {
   await start(page, 'Finanzas personales');
   await finish(page, stable);
-  await page.getByRole('button', { name: 'Ver tu plan de mejora' }).click();
+  await page
+    .getByRole('button', { name: 'Plan de mejora', exact: true })
+    .click();
   await expect(title(page)).toContainText('plan de mejora');
   await expect(page.getByText(SECTION)).toHaveCount(0);
 });
@@ -135,7 +139,9 @@ for (const width of [320, 375, 768, 1280]) {
     await audit(page);
 
     // Leaving and coming back keeps the answers; the plan is untouched.
-    await page.getByRole('button', { name: 'Volver al plan' }).click();
+    await page
+      .getByRole('button', { name: 'Plan de mejora', exact: true })
+      .click();
     await expect(title(page)).toContainText('plan de mejora');
     await page.getByRole('button', { name: 'Abrir esta sección' }).click();
     await expect(capacity).toContainText('Sin limitaciones observadas');

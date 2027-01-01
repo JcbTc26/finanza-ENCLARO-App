@@ -322,6 +322,9 @@ export function validate(
   switch (question.type) {
     case 'money': {
       const money = typeof raw === 'object' && !Array.isArray(raw) ? raw : null;
+      if (money?.parts && !money.min) {
+        return 'Completa cada parte (0 si no la pagas), indica el total o elige «No lo sé».';
+      }
       if (!money || parseAmount(money.min) === null) {
         return 'Escribe una cantidad válida, por ejemplo 1.250,50.';
       }

@@ -740,7 +740,7 @@ export function situation(
                     : short
                       ? 'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.'
                       : found.length
-                        ? 'Los ingresos cubren el mes, con aspectos que conviene revisar.'
+                        ? `Los ingresos cubren el mes. Lo primero a revisar: ${found[0]!.title.replace(/\.$/, '').toLowerCase()}.`
                         : ctx.limited
                           ? 'Los ingresos cubren el mes. Esta vista no permite descartar otros problemas.'
                           : list.find((d) => d.id === 'sustainability')!

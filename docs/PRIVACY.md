@@ -32,7 +32,7 @@ Antes de afirmar en la interfaz que los datos no salen del dispositivo, habrá q
 
 ## Staging en Netlify
 
-- Las respuestas no se envían: la aplicación no hace peticiones con ellas y la cabecera `connect-src 'none'` impide `fetch`, XHR y balizas. No impide una navegación normal, así que no es una garantía absoluta.
+- Las respuestas no se envían: la aplicación no hace peticiones con ellas y la política `connect-src 'none'` de cada página impide `fetch`, XHR y balizas. La cabecera permite `'self'` solo para que el service worker descargue los archivos de la aplicación. No impide una navegación normal, así que no es una garantía absoluta.
 - Netlify, como alojamiento, recibe las peticiones de las páginas y puede registrar IP, navegador y ruta. Sus plazos y condiciones no se han revisado.
 - No se activa analítica. `noindex` no es control de acceso: quien tenga la URL puede entrar.
 - Quien pruebe puede usar cifras inventadas.
@@ -49,3 +49,9 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 
 - El motor P07.2 no tiene interfaz. Sus respuestas opcionales vivirán solo en memoria; horizonte, tolerancia y conocimientos son de quien responde y no entran en vistas del hogar ni compartidas.
 - El apoyo voluntario es un enlace a Ko-fi en «Acerca de»: sin scripts, sin peticiones previas y sin enviar datos de ENCLARO. Aún no se publica.
+
+## Aplicación instalable
+
+- El navegador guarda en caché solo archivos de la aplicación (páginas vacías, estilos, código, fuentes e iconos), para abrirla sin conexión. Nunca respuestas, nombres, resultados ni informes.
+- Cerrar o recargar borra la evaluación, también en la aplicación instalada.
+- Instalarla no añade permisos, analítica ni peticiones a terceros.

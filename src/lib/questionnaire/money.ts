@@ -18,6 +18,18 @@ export interface MoneyInput {
   max?: string;
   period?: Period;
   timesPerYear?: string;
+  /**
+   * How a total was added up, kept only to edit it again. Calculations read
+   * the total above and never these, so nothing is counted twice.
+   */
+  parts?: MoneyPart[];
+}
+
+export interface MoneyPart {
+  id: string;
+  min: string;
+  max?: string;
+  period: Period;
 }
 
 /** Payments a year, or null when the period is not usable. */
@@ -89,6 +101,17 @@ const euros = new Intl.NumberFormat('es-ES', {
 });
 export const formatEuros = (cents: number) => euros.format(cents / 100);
 
+const wholeEuros = new Intl.NumberFormat('es-ES', {
+  style: 'currency',
+  currency: 'EUR',
+  useGrouping: 'always',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
+});
+/** Headline figures: no ",00", and the cents stay whenever there are any. */
+export const formatSummary = (cents: number) =>
+  cents % 100 === 0 ? wholeEuros.format(cents / 100) : formatEuros(cents);
+
 export function describeMoney(input: MoneyInput): string {
   const show = (text: string) => {
     const cents = parseAmount(text);
@@ -102,4 +125,38 @@ export function describeMoney(input: MoneyInput): string {
     return `${amount} por paga, ${input.timesPerYear} al año`;
   }
   return input.period ? `${amount} ${periods[input.period].label}` : amount;
+}
+
+/** Comma decimals and no grouping: exactly what `parseAmount` reads. */
+const asText = (cents: number) => (cents / 100).toFixed(2).replace('.', ',');
+
+/**
+ * Adds up a breakdown. A part left blank is unknown, never zero: then there is
+ * no `total`, only the lower bound of what is known.
+ */
+export function sumParts(parts: MoneyPart[]) {
+  const annual = { min: 0, max: 0 };
+  const missing: string[] = [];
+  for (const part of parts) {
+    const year = annualRange(part);
+    if (year) {
+      annual.min += year.min;
+      annual.max += year.max;
+    } else missing.push(part.id);
+  }
+  if (missing.length || !parts.length) {
+    return { annual, missing, total: null };
+  }
+  // One shared periodicity is kept; a mix is stated by the year.
+  const first = parts[0]!.period;
+  const period = parts.every((p) => p.period === first) ? first : 'annual';
+  const times = periods[period].perYear;
+  const total: MoneyInput = {
+    min: asText(annual.min / times),
+    ...(parts.some((p) => p.max !== undefined) && {
+      max: asText(annual.max / times),
+    }),
+    period,
+  };
+  return { annual, missing, total };
 }

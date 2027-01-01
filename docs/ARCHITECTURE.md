@@ -47,11 +47,21 @@ No existe código. La propuesta es una capa pura sobre la salida de `detect()` y
 
 ## Flujo de datos
 
-La portada es estática y no recoge datos. El único script cierra el menú móvil. Las respuestas del cuestionario viven en el estado de React: sin cookies, almacenamiento, URL ni peticiones. El historial del navegador guarda solo un número de paso.
+La portada es estática y no recoge datos. Sus scripts cierran el menú móvil y gestionan la instalación y el service worker. Las respuestas del cuestionario viven en el estado de React: sin cookies, almacenamiento, URL ni peticiones. El historial del navegador guarda solo un número de paso.
+
+## PWA (P08)
+
+- `scripts/pwa.mjs` es una integración de Astro que, al compilar, escribe `dist/sw.js` a partir de `src/lib/pwa/sw.js`. La versión es un hash del contenido.
+- El service worker precarga páginas, manifiesto, `_astro/` y `brand/` al instalarse. No escribe en la caché durante el uso, así que no puede guardar respuestas ni informes.
+- Páginas: red primero (5 s) y caché de reserva. `_astro/`: caché primero.
+- Sin `skipWaiting`: la versión nueva se activa al cerrar todas las ventanas y borra las cachés anteriores.
+- `src/lib/pwa/client.ts` registra el service worker (solo en producción), ofrece la instalación y actualiza el año del pie. Si el navegador restaura `/evaluacion` desde su caché de historial, la recarga.
+- La aplicación instalada no activa ninguna función restringida: usa la misma compilación que la web.
+- `scripts/serve-dist.mjs` sirve `dist` con las cabeceras de `netlify.toml` para las pruebas.
 
 ## Staging en Netlify
 
-`netlify.toml` compila con `npm run build` y Node 24, publica `dist` y añade cabeceras: `noindex`, política de contenido (con `connect-src 'none'`), protección frente a marcos y caché larga para `/_astro`. Es un sitio estático de varias páginas, sin reglas de SPA ni variables de entorno. `404.astro` genera la página de error. El prototipo se inyecta solo en `npm run dev` desde `astro.config.mjs`.
+`netlify.toml` compila con `npm run build` y Node 24, publica `dist` y añade cabeceras: `noindex`, política de contenido (con `connect-src 'self'` en la cabecera, para que el service worker pueda precargar, y `connect-src 'none'` en una etiqueta `meta` de cada página compilada), protección frente a marcos y caché larga para `/_astro`. Es un sitio estático de varias páginas, sin reglas de SPA ni variables de entorno. `404.astro` genera la página de error. El prototipo se inyecta solo en `npm run dev` desde `astro.config.mjs`.
 
 La configuración es **solo para staging**: antes de publicar en producción hay que quitar `X-Robots-Tag`. La política admite scripts en línea porque Astro los usa para iniciar React.
 

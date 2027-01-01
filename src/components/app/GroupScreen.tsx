@@ -19,6 +19,7 @@ import type {
   Step,
 } from '../../lib/questionnaire/types';
 import { BottomActionArea } from './BottomActionArea';
+import { Breakdown } from './Breakdown';
 import { FormField } from './FormField';
 import { PrimaryAction } from './PrimaryAction';
 import { useRevealOnResize } from './useRevealOnResize';
@@ -120,7 +121,9 @@ export function GroupScreen(props: Props) {
     const following = inputs[inputs.indexOf(event.currentTarget) + 1];
     if (!following) return;
     event.preventDefault();
-    following.focus();
+    following.focus({ preventScroll: true });
+    // Centred, so neither the keyboard nor the bottom bar covers it.
+    following.scrollIntoView({ block: 'center' });
   }
 
   function choice(step: Step) {
@@ -274,59 +277,106 @@ export function GroupScreen(props: Props) {
         data-label={step.text}
       >
         <legend className="app-sr-only">{label}</legend>
-        <div className="app-item__row">
-          <FormField
-            {...inputProps}
-            id={id}
-            label={
-              type === 'percent' && max !== 100 ? `${label} (en %)` : label
-            }
-            hint={draft.status ? statusLabels[draft.status] : help}
-            error={errors[step.id] ?? ''}
-            type={type === 'month' ? 'month' : 'text'}
-            inputMode={
-              money || type === 'percent'
-                ? 'decimal'
-                : type === 'count'
-                  ? 'numeric'
-                  : 'text'
-            }
-            value={draft.text}
-            onChange={(e) =>
-              change(step, { status: null, text: e.target.value })
-            }
-            suffix={money ? '€' : type === 'percent' ? '%' : undefined}
-            after={
-              offered.length > 1 && (
-                <select
-                  aria-label={`Cada cuánto: ${label}`}
-                  value={draft.period}
-                  onChange={(e) =>
-                    change(step, { period: e.target.value as Period })
-                  }
-                >
-                  {offered.map((p) => (
-                    <option key={p} value={p}>
-                      {periods[p].label}
-                    </option>
-                  ))}
-                </select>
-              )
-            }
-          />
-          {draft.period === 'custom' && (
+        {step.question.breakdown && (
+          <div
+            className="app-statuses app-breakdown__mode"
+            role="group"
+            aria-label={`Cómo indicarlo: ${label}`}
+          >
+            {[
+              [false, 'Sé el total'],
+              [true, 'Calcularlo por partes'],
+            ].map(([split, text]) => (
+              <button
+                key={String(text)}
+                type="button"
+                className="app-chip"
+                aria-pressed={Boolean(draft.split) === split}
+                onClick={() =>
+                  change(step, { split: Boolean(split), status: null })
+                }
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        )}
+        {draft.split ? (
+          <>
+            <p className="app-breakdown__title" aria-hidden="true">
+              {label}
+            </p>
+            <Breakdown
+              id={id}
+              question={step.question}
+              draft={draft}
+              onChange={(part) => change(step, part)}
+              onKeyDown={nextField}
+            />
+            {draft.status && (
+              <p className="app-field__hint">{statusLabels[draft.status]}</p>
+            )}
+            {errors[step.id] && (
+              <p className="app-error" role="alert">
+                <span aria-hidden="true">!</span> {errors[step.id]}
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="app-item__row">
             <FormField
               {...inputProps}
-              id={`${id}-times`}
-              label="Pagas al año"
-              hint="Por ejemplo: 15"
-              error=""
-              inputMode="numeric"
-              value={draft.times}
-              onChange={(e) => change(step, { times: e.target.value })}
+              id={id}
+              label={
+                type === 'percent' && max !== 100 ? `${label} (en %)` : label
+              }
+              hint={draft.status ? statusLabels[draft.status] : help}
+              error={errors[step.id] ?? ''}
+              type={type === 'month' ? 'month' : 'text'}
+              inputMode={
+                money || type === 'percent'
+                  ? 'decimal'
+                  : type === 'count'
+                    ? 'numeric'
+                    : 'text'
+              }
+              value={draft.text}
+              onChange={(e) =>
+                change(step, { status: null, text: e.target.value })
+              }
+              suffix={money ? '€' : type === 'percent' ? '%' : undefined}
+              after={
+                offered.length > 1 && (
+                  <select
+                    aria-label={`Cada cuánto: ${label}`}
+                    value={draft.period}
+                    onChange={(e) =>
+                      change(step, { period: e.target.value as Period })
+                    }
+                  >
+                    {offered.map((p) => (
+                      <option key={p} value={p}>
+                        {periods[p].label}
+                      </option>
+                    ))}
+                  </select>
+                )
+              }
             />
-          )}
-        </div>
+            {draft.period === 'custom' && (
+              <FormField
+                {...inputProps}
+                id={`${id}-times`}
+                label="Pagas al año"
+                hint="Por ejemplo: 15"
+                error=""
+                inputMode="numeric"
+                value={draft.times}
+                onChange={(e) => change(step, { times: e.target.value })}
+              />
+            )}
+          </div>
+        )}
         {(money || step.question.allow) && (
           <details
             className="app-item__more"
@@ -346,7 +396,7 @@ export function GroupScreen(props: Props) {
                 Dar un intervalo
               </label>
             )}
-            {draft.range && (
+            {draft.range && !draft.split && (
               <FormField
                 {...inputProps}
                 id={`${id}-max`}

@@ -308,3 +308,25 @@ Vista previa: `PUBLIC_READINESS_PREVIEW=true` al arrancar `npm run dev` (las pru
 | `npm test` (516, 1 omitida) y `test:e2e` (71)         | PASS      |
 | `dist` sin sección, motor, puntuación ni Ko-fi        | PASS      |
 | Pixel 8 Pro físico (Chrome, tres modos y «Acerca de») | PASS      |
+
+## P08: PWA instalable (1 de enero de 2027)
+
+`check`, `lint`, `format:check`, `test` (520 correctas, 1 omitida), `build` y `test:e2e` (81 correctas). `tests/e2e/pwa.spec.ts` prueba la compilación de producción con sus cabeceras; para eso `test:e2e` compila y la sirve en el puerto 4322.
+
+### En el Pixel 8 Pro (Chrome, compilación de producción en `localhost` por ADB)
+
+| Comprobación                                                            | Resultado |
+| ----------------------------------------------------------------------- | --------- |
+| Instalación limpia desde el diálogo nativo (WebAPK) e icono de inicio   | PASS      |
+| Apertura sin barra del navegador                                        | PASS      |
+| Diagnóstico y plan en los tres modos                                    | PASS      |
+| Vista para compartir sin datos individuales ni nombre                   | PASS      |
+| «Atrás», teclado virtual, objetivos táctiles y ancho                    | PASS      |
+| Servidor inaccesible: abre y completa la evaluación; reconexión         | PASS      |
+| Versión nueva en espera sin recargar; activa al reabrir                 | PASS      |
+| Reabrir o salir y volver atrás no recupera datos                        | PASS      |
+| Caché solo con archivos de la aplicación; sin almacenamiento ni cookies | PASS      |
+| Sin puntuación, P07.3 ni apoyo en la aplicación instalada               | PASS      |
+| P07.3 en los tres modos y «Acerca de» (servidor de desarrollo)          | PASS      |
+
+No probado: modo avión, orientación horizontal en el móvil (solo en Playwright, 844×390), HTTPS de staging, iOS, Safari, Firefox y TalkBack.

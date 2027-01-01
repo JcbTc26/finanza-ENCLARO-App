@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SupportProject from '../components/SupportProject.astro';
+import InstallApp from '../components/InstallApp.astro';
+import { version } from '../../package.json';
 ---
 
 <BaseLayout
@@ -14,6 +16,8 @@ import SupportProject from '../components/SupportProject.astro';
       <dd>ENCLARO</dd>
       <dt>Desarrollo</dt>
       <dd>Jose Carlos Dev</dd>
+      <dt>Versión</dt>
+      <dd>{version}</dd>
     </dl>
     <p>
       ENCLARO ayuda a mirar con tus propias cifras cómo están tus finanzas
@@ -21,6 +25,7 @@ import SupportProject from '../components/SupportProject.astro';
       lo que respondes no se guarda ni se envía. Es educativo: no es
       asesoramiento financiero.
     </p>
+    <InstallApp />
     <SupportProject />
   </div>
 </BaseLayout>

@@ -137,6 +137,8 @@ export type GroupId =
 
 export interface Question {
   id: string;
+  /** Optional parts the person may add up instead of giving the total. */
+  breakdown?: { id: string; label: string }[];
   section: SectionId;
   type: AnswerType;
   text: Text;

@@ -1,6 +1,15 @@
 # ENCLARO
 
-**Tus finanzas, sin filtros.** Evaluación financiera personal y del hogar, clara y privada. Incluye portada, cuestionario adaptativo, cálculos y detección de problemas, sin puntuación ni recomendaciones. Estado en [docs/STATUS.md](docs/STATUS.md).
+**Tus finanzas, sin filtros.** Evaluación financiera personal y del hogar, clara y privada. Web instalable, sin registro ni conexión bancaria. Lo que respondes vive solo en memoria. Desarrollo: Jose Carlos Dev.
+
+## Qué hace
+
+- **Evaluación** personal, del hogar o combinada, con un cuestionario adaptativo. Los gastos no mensuales y los fijos del vehículo se pueden dar como total o sumar por partes.
+- **Diagnóstico:** situación, margen mensual, cobertura, prioridades con su evidencia, puntos fuertes y simulaciones.
+- **Plan de mejora:** opciones educativas por etapas. No es asesoramiento ni recomienda productos.
+- **Aplicación instalable (PWA):** funciona sin conexión tras la primera visita. La caché guarda solo archivos de la aplicación.
+
+La puntuación y «Planificación y futuro financiero» no están publicadas: requieren revisión experta. Estado en [docs/STATUS.md](docs/STATUS.md) y pendientes en [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Requisitos
 
@@ -34,8 +43,8 @@ Ejecuta las pruebas unitarias con `npm test`, no con `npx vitest`: en Windows, u
 
 - `src/pages`: rutas estáticas de Astro.
 - `src/layouts`: estructura común y metadatos.
-- `src/components`: componentes reutilizables; React reservado para la futura evaluación.
-- `src/lib`: validación y lógica pequeña comprobada con Vitest.
+- `src/components`: componentes; React para la evaluación y el informe (`app/`).
+- `src/lib`: dominio (cuestionario, cálculos, detección, diagnóstico, plan), comprobado con Vitest.
 - `src/styles`: tokens, tipografía y estilos globales.
 - `public/brand`: logotipos vectoriales e iconos; ver [BRAND_GUIDELINES.md](docs/BRAND_GUIDELINES.md).
 - `tests/e2e`: recorridos de Playwright.

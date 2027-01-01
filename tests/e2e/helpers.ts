@@ -9,6 +9,12 @@ export const back = (page: Page) =>
 export const done =
   /(tu diagnóstico|Diagnóstico de tu hogar|Diagnóstico del hogar)/i;
 
+/** Report sections: diagnosis, plan and one's answers. */
+export const section = (
+  page: Page,
+  name: 'Diagnóstico' | 'Plan de mejora' | 'Respuestas',
+) => page.getByRole('button', { name, exact: true }).click();
+
 export type Reply = [RegExp, string | { fill: string } | { check: string[] }];
 
 export async function start(page: Page, mode: string) {

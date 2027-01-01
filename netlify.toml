@@ -14,9 +14,11 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "no-referrer"
     Permissions-Policy = "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
-    # connect-src 'none': the pages cannot send data with fetch, XHR or beacons.
+    # P08: 'self' only so the service worker can store the application's own
+    # files. Every page also carries a connect-src 'none' policy of its own, and
+    # both apply, so pages still cannot send data with fetch, XHR or beacons.
     # 'unsafe-inline' is required by the scripts Astro inlines to start React.
-    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
+    Content-Security-Policy = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'"
 
 [[headers]]
   for = "/_astro/*"

@@ -7,6 +7,7 @@ import {
   type Reply,
   start,
   overview,
+  section,
   answer,
   finish,
   audit,
@@ -60,6 +61,7 @@ test('personal sin deudas: omite el detalle y permite corregir', async ({
   ).toHaveCount(0);
 
   // Adding a debt while editing opens only its questions.
+  await section(page, 'Respuestas');
   await page.getByText(/^Deudas \(/).click();
   await page.getByRole('button', { name: /^Cambiar: ¿Qué deudas/ }).click();
   await page.getByRole('checkbox', { name: 'Tarjeta de crédito' }).check();
@@ -120,10 +122,13 @@ test('combinado: termina sin importes, sin guardar ni enviar nada', async ({
   expect(seen.filter((t) => /^Alimentación/.test(t))).toHaveLength(1);
   expect(seen.join('\n')).toMatch(/Cuánto aportas tú/);
   expect(seen.join('\n')).toMatch(/Dependiente 1/);
+  await expect(page.locator('main')).toContainText('Faltan datos');
+  // No figure is invented as zero, with or without decimals.
+  await expect(page.locator('main')).not.toContainText(/(^|\D)0(,00)?\s€/);
+  await section(page, 'Respuestas');
   await expect(
     page.getByText('Información importante que falta'),
   ).toBeVisible();
-  await expect(page.locator('main')).toContainText('Faltan datos');
   await expect(page.locator('main')).toContainText('No lo sé:');
   await expect(page.locator('main')).not.toContainText(/0,00/);
 
@@ -232,6 +237,7 @@ for (const width of [320, 375, 390, 430, 768, 1280]) {
       await answer(page, [[/personas adultas/, { fill: '2' }]]);
     }
     expect(money && group).toBe(true);
+    await section(page, 'Respuestas');
     await page.getByText(/^Ingresos \(/).click();
     await checkLayout(page);
     await audit(page);
@@ -358,6 +364,7 @@ test('el resumen provisional no inventa cifras y permite parar', async ({
 
   await page.getByRole('button', { name: 'Terminar aquí y revisar' }).click();
   await expect(title(page)).toContainText('Tu diagnóstico');
+  await section(page, 'Respuestas');
   await expect(page.getByText('Preguntas pendientes')).toBeVisible();
   await page.goBack();
   await expect(title(page)).toHaveText(overview);
@@ -448,7 +455,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
   );
   await expect(main).toContainText('Prioridad 1 · Atender ya');
   await expect(main).toContainText('Por qué importa:');
-  await expect(main).toContainText('2.760,00 € al año');
+  await expect(main).toContainText('2.760 € al año');
 
   const others = main.getByText(/^Otros asuntos/);
   if (await others.count()) await others.click();
@@ -462,7 +469,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
     }
   }
   await expect(main).toContainText(
-    'Ahorro posible estimado, solo si se cambia: 12,00 € al mes, 144,00 € al año.',
+    'Ahorro posible estimado, solo si se cambia: 12 € al mes, 144 € al año.',
   );
   await checkLayout(page);
   await audit(page);
@@ -549,11 +556,13 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
   const main = page.locator('main');
   await expect(title(page)).toContainText('Ana, este es tu diagnóstico');
   const figures = main.locator('.report-figures');
-  await expect(figures).toContainText('1.000,00');
+  await expect(figures).toContainText('1.000 €');
+  await expect(figures).not.toContainText(',00');
   await expect(main.getByText('Distribución del gasto')).toBeVisible();
   await checkLayout(page);
   await audit(page);
 
+  await section(page, 'Respuestas');
   await main
     .getByText(/^Gastos/)
     .filter({ hasText: /\(\d+\)/ })
@@ -562,6 +571,7 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
   await page.getByRole('textbox', { name: 'Vivienda' }).fill('2.500');
   await next(page).click();
   await finish(page);
+  await section(page, 'Diagnóstico');
   await expect(title(page)).toContainText('Los gastos superan a los ingresos');
   await expect(main.locator('.report-problem').first()).toContainText(
     'Prioridad 1',
@@ -571,4 +581,36 @@ test('el informe usa el nombre solo si se da y se recalcula al corregir', async 
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),
   ).toBe(0);
+});
+
+test('los gastos no mensuales se pueden sumar por partes', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await start(page, 'Finanzas personales');
+  const unit = page.locator('[data-step="exp_annual"]');
+  for (let i = 0; i < 60 && !(await unit.count()); i++) {
+    await answer(page, [
+      [/Con quién vives/, 'Sin nadie más'],
+      [/dependen/, { fill: '0' }],
+    ]);
+  }
+  await unit.getByRole('button', { name: 'Calcularlo por partes' }).click();
+  await unit.getByRole('textbox', { name: 'Seguros' }).fill('300');
+  await expect(unit.getByRole('status')).toContainText('Suma incompleta');
+  await next(page).click();
+  await expect(unit.getByRole('alert')).toContainText('Completa cada parte');
+  for (const [name, value] of [
+    ['Impuestos', '200'],
+    ['Reparaciones', '0'],
+    ['Vacaciones', '700'],
+    ['Otros gastos no mensuales', '0'],
+  ]) {
+    await unit.getByRole('textbox', { name: name! }).fill(value!);
+  }
+  await expect(unit.getByRole('status')).toContainText(
+    'Total: 1.200 € al año · 100 € al mes.',
+  );
+  await checkLayout(page);
+  await audit(page);
+  await next(page).click();
+  await expect(unit).toHaveCount(0);
 });

@@ -1,0 +1,14 @@
+---
+/* P08: head and script shared by every page. */
+---
+
+{import.meta.env.PROD && (
+  // Pages still cannot send anything. The host's header allows 'self' only so
+  // that the service worker, which has no page policy, can store the app.
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'" />
+)}
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+<script>
+  import '../lib/pwa/client';
+</script>

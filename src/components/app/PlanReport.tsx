@@ -13,6 +13,7 @@ import {
   type Stage,
 } from '../../lib/plan/types';
 import { formatEuros, type Range } from '../../lib/questionnaire/money';
+import { Amount } from './Amount';
 import { Simulations } from './PlanSimulations';
 
 /*
@@ -165,15 +166,19 @@ function Situation({ view }: { view: View }) {
   const covered = figure('emergency_coverage');
   return (
     <section aria-labelledby="plan-now">
-      <h2 id="plan-now">Tu situación actual</h2>
-      <p>{view.situation.headline}</p>
+      <h2 id="plan-now" className="app-sr-only">
+        Tu situación actual
+      </h2>
+      <p className="plan-goal">{view.situation.headline}</p>
       {(margin?.amount || covered?.months) && (
-        <dl className="report-figures">
+        <dl className="report-figures report-tiles">
           {margin?.amount && (
             <div className="report-figure">
-              <dt>Margen mensual real</dt>
+              <dt>Margen al mes</dt>
               <dd>
-                <strong>{euros(margin.amount)}</strong>
+                <strong>
+                  <Amount range={margin.amount} />
+                </strong>
               </dd>
             </div>
           )}
@@ -181,7 +186,11 @@ function Situation({ view }: { view: View }) {
             <div className="report-figure">
               <dt>El dinero disponible cubre</dt>
               <dd>
-                <strong>{monthsText(covered.months)}</strong>
+                <strong>
+                  <span className="app-amount">
+                    {monthsText(covered.months)}
+                  </span>
+                </strong>
               </dd>
             </div>
           )}
@@ -211,7 +220,9 @@ export function PlanReport({
 
   return (
     <>
-      <p className="app-muted">{plan.notices[0]}</p>
+      <p className="app-muted">
+        {plan.notices[0]} No la ha revisado un profesional.
+      </p>
       <Situation view={view} />
 
       <section aria-labelledby="plan-goal">
@@ -290,8 +301,7 @@ export function PlanReport({
       <section aria-labelledby="plan-limits">
         <h2 id="plan-limits">Alcance y límites</h2>
         <ul className="app-muted">
-          <li>Es orientación educativa; no la ha revisado un profesional.</li>
-          <li>Se basa solo en lo que has contado y en la fecha de hoy.</li>
+          <li>Es orientación educativa, calculada a fecha de hoy.</li>
           <li>No recomienda productos financieros ni inversiones.</li>
           {plan.notices.slice(1).map((n) => (
             <li key={n}>{n}</li>

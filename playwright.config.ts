@@ -22,10 +22,19 @@ export default defineConfig({
     trace: 'on-first-retry',
     ...devices['Desktop Chrome'],
   },
-  webServer: {
-    command: `${npm} run dev -- --host 127.0.0.1`,
-    url: 'http://127.0.0.1:4321',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: `${npm} run dev -- --host 127.0.0.1`,
+      url: 'http://127.0.0.1:4321',
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+    // The production build with the staging headers, for the PWA tests.
+    {
+      command: `${npm} run build && node scripts/serve-dist.mjs 4322`,
+      url: 'http://127.0.0.1:4322',
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

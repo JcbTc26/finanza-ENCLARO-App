@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { detect } from '../../lib/detection/detect';
 import { diagnose } from '../../lib/diagnosis/diagnose';
-import type { View } from '../../lib/diagnosis/types';
+import type { Statement, View } from '../../lib/diagnosis/types';
 import { planImprovement } from '../../lib/plan/plan';
 import type { OptionalAnswers } from '../../lib/readiness/types';
 import { calculate } from '../../lib/questionnaire/calculations';
@@ -42,7 +42,7 @@ const futurePreview = () =>
   (window as { enclaroReadinessPreview?: boolean }).enclaroReadinessPreview ===
     true;
 
-export type ReportPage = 'diagnosis' | 'plan' | 'future';
+export type ReportPage = 'diagnosis' | 'plan' | 'answers' | 'future';
 
 /** Even in development the unapproved score has to be asked for. */
 const scorePreview = () =>
@@ -112,7 +112,8 @@ export function DiagnosisScreen(props: Props) {
     import.meta.env.DEV && futurePreview() ? FuturePlanning : null;
   const showFuture =
     import.meta.env.DEV && page === 'future' && FuturePlanningSection !== null;
-  const planOpen = page !== 'diagnosis';
+  const planOpen = page === 'plan' || page === 'future';
+  const section = page === 'future' ? 'plan' : page;
   const plan = planOpen
     ? planImprovement({ ...input, diagnosis }).views.find(
         (p) => `${p.audience}-${p.perspective}` === viewId(view),
@@ -149,36 +150,41 @@ export function DiagnosisScreen(props: Props) {
             ))}
           </div>
         )}
+        <nav className="report-nav" aria-label="Secciones del informe">
+          {pages.map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={section === id ? 'page' : undefined}
+              onClick={() => open(id)}
+            >
+              {label}
+              {/* Short enough for one row; the full name is still read. */}
+              {id === 'plan' && <span className="app-sr-only"> de mejora</span>}
+            </button>
+          ))}
+        </nav>
         {several && (
           <p className="report-privacy">
             {safe
-              ? 'Esta vista no muestra tus respuestas. Si pasas el móvil, otra persona podría cambiar de pestaña y verlas.'
-              : 'Si otras personas usan o miran este móvil, podrían ver lo que hay en pantalla.'}
+              ? 'Esta vista no muestra tus respuestas. Quien use este dispositivo puede cambiar de pestaña y verlas.'
+              : 'Si otras personas usan o miran este dispositivo, podrían ver lo que hay en pantalla.'}
           </p>
         )}
         <h1 ref={heading} tabIndex={-1}>
-          <span className="report-kicker">
-            {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
-          </span>
+          {section !== 'plan' && (
+            <span className="report-kicker">
+              {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
+            </span>
+          )}
           {import.meta.env.DEV && showFuture
             ? 'Planificación y futuro financiero'
-            : plan
+            : section === 'plan'
               ? 'Tu plan de mejora financiera'
-              : view.situation.headline}
+              : section === 'answers'
+                ? 'Revisar y completar'
+                : view.situation.headline}
         </h1>
-        <button
-          type="button"
-          className={plan ? 'app-secondary' : 'app-primary'}
-          onClick={() =>
-            open(showFuture ? 'plan' : plan ? 'diagnosis' : 'plan')
-          }
-        >
-          {showFuture
-            ? 'Volver al plan'
-            : plan
-              ? 'Volver al diagnóstico'
-              : 'Ver tu plan de mejora'}
-        </button>
         {import.meta.env.DEV && showFuture && FuturePlanningSection ? (
           <Suspense fallback={null}>
             <FuturePlanningSection
@@ -200,9 +206,6 @@ export function DiagnosisScreen(props: Props) {
               view={view}
               hide={several}
             />
-            {answering && (
-              <Answers questionnaire={questionnaire} onOpen={onOpen} />
-            )}
             {import.meta.env.DEV && FuturePlanningSection && (
               <section aria-labelledby="future-entry">
                 <h2 id="future-entry">Planificación y futuro financiero</h2>
@@ -220,10 +223,27 @@ export function DiagnosisScreen(props: Props) {
               </section>
             )}
           </>
+        ) : section === 'answers' ? (
+          <>
+            {answering ? (
+              <Answers questionnaire={questionnaire} onOpen={onOpen} />
+            ) : (
+              <p className="app-muted">
+                Para completar o cambiar respuestas, vuelve a «Tú».
+              </p>
+            )}
+            <button
+              type="button"
+              className="app-secondary"
+              onClick={onOverview}
+            >
+              Ver resumen provisional
+            </button>
+          </>
         ) : (
           <>
             {view.situation.statements
-              .filter((s) => s.role !== 'missing')
+              .filter((s) => s.role !== 'missing' && !repeated(view, s))
               .map((s) => (
                 <p key={s.text}>{s.text}</p>
               ))}
@@ -246,26 +266,33 @@ export function DiagnosisScreen(props: Props) {
             <Report key={viewId(view)} view={view} hide={several} />
 
             <Limits view={view} />
-            {answering ? (
-              <Answers questionnaire={questionnaire} onOpen={onOpen} />
-            ) : (
-              <p className="app-muted">
-                Para completar o cambiar respuestas, vuelve a «Tú».
-              </p>
-            )}
           </>
         )}
         {/* At the end, not pinned: a long reading needs the whole screen. */}
         <div className="report-actions">
-          <button type="button" className="app-primary" onClick={onOverview}>
-            Ver resumen provisional
-          </button>
           <a className="app-secondary" href="/">
             Salir y borrar
           </a>
         </div>
       </main>
     </>
+  );
+}
+
+const pages = [
+  ['diagnosis', 'Diagnóstico'],
+  ['plan', 'Plan'],
+  ['answers', 'Respuestas'],
+] as const;
+
+/** Margin and coverage are already shown as figures right below. */
+function repeated(view: View, statement: Statement) {
+  const shown = (id: string) => view.figures.find((f) => f.id === id);
+  return statement.refs.some(
+    (ref) =>
+      (ref.endsWith('.cashFlow') && Boolean(shown('monthly_margin')?.amount)) ||
+      (ref.endsWith('.essentialAndDebtCoverage') &&
+        Boolean(shown('emergency_coverage')?.months)),
   );
 }
 

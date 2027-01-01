@@ -78,3 +78,11 @@ El modo `combined` usa las dos columnas, por separado.
 - Cada una admite «no lo sé», «prefiero no responder» y «no me corresponde» cuando proceda ([METHODOLOGY.md](METHODOLOGY.md)).
 - Lenguaje directo, sin tecnicismos ni juicios. No se pide el nombre.
 - Sobre otras personas del hogar se pide lo mínimo y se las identifica como «Adulto B» o «Dependiente 1».
+
+## Totales por partes (UX-07)
+
+«Gastos anuales o imprevistos» y «seguro, impuestos y taller» admiten el total o un desglose opcional, en la misma pantalla.
+
+- La aplicación suma y muestra el equivalente al año y al mes, también con intervalos y periodicidades distintas.
+- Una parte en blanco no vale cero: la suma se marca como incompleta y no se acepta como total. Se completa, se escribe el total o se elige «No lo sé».
+- Se guarda un importe como cualquier otro. Las partes solo sirven para volver a editarlo y los cálculos no las leen.

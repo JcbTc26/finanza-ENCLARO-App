@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { euros, percent } from '../../lib/detection/base';
 import { monthsText } from '../../lib/diagnosis/insights';
 import {
@@ -11,6 +12,7 @@ import {
   type View,
 } from '../../lib/diagnosis/types';
 import { formatEuros, type Range } from '../../lib/questionnaire/money';
+import { Amount } from './Amount';
 
 /*
  * One view of a P04.2 diagnosis, in reading order. It only formats: every
@@ -57,25 +59,27 @@ function Personal({ items, hide }: { items: Statement[]; hide: boolean }) {
   );
 }
 
-function Big(props: {
+function Tile(props: {
   label: string;
   flow: Flow | null;
-  signedValue?: boolean;
   note?: string | undefined;
   tone?: 'bad' | undefined;
 }) {
-  const { label, flow, tone } = props;
+  const { label, flow, note, tone } = props;
   return (
     <div className="report-figure" data-tone={tone}>
       <dt>{label}</dt>
       <dd>
         {flow ? (
           <>
-            <strong>{(props.signedValue ? signed : euros)(flow.amount)}</strong>
-            <span>
-              {(props.signedValue ? signed : euros)(flow.annual)} al año
+            <strong>
+              <Amount range={flow.amount} />
+            </strong>
+            <span>al mes</span>
+            <span className="report-figure__more">
+              <Amount range={flow.annual} /> al año
             </span>
-            {props.note && <span> · {props.note}</span>}
+            {note && <span className="report-figure__more">{note}</span>}
           </>
         ) : (
           <strong className="report-figure__none">Faltan datos</strong>
@@ -85,19 +89,19 @@ function Big(props: {
   );
 }
 
+/** Margin and coverage first: they answer "how am I doing". */
 function KeyFigures({ view }: { view: View }) {
   const { income, out } = view.distribution;
   const margin = view.figures.find((f) => f.id === 'monthly_margin');
   const covered = view.figures.find((f) => f.id === 'emergency_coverage');
   return (
     <section aria-labelledby="report-figures">
-      <h2 id="report-figures">Resumen mensual</h2>
-      <dl className="report-figures">
-        <Big label="Ingresos netos" flow={income} />
-        <Big label="Gastos y cuotas" flow={out} />
-        <Big
+      <h2 id="report-figures" className="app-sr-only">
+        Resumen mensual
+      </h2>
+      <dl className="report-figures report-tiles">
+        <Tile
           label="Margen mensual"
-          signedValue
           note={margin?.ratio && `${share(margin.ratio)} de los ingresos`}
           tone={margin?.amount && margin.amount.min < 0 ? 'bad' : undefined}
           flow={
@@ -106,15 +110,27 @@ function KeyFigures({ view }: { view: View }) {
               : null
           }
         />
-        {covered?.months && (
-          <div className="report-figure report-figure--wide">
-            <dt>El dinero disponible cubre</dt>
-            <dd>
-              <strong>{monthsText(covered.months)}</strong>
-              <span>de gastos esenciales y cuotas</span>
-            </dd>
-          </div>
-        )}
+        <div className="report-figure">
+          <dt>El dinero disponible cubre</dt>
+          <dd>
+            {covered?.months ? (
+              <>
+                <strong>
+                  <span className="app-amount">
+                    {monthsText(covered.months)}
+                  </span>
+                </strong>
+                <span className="report-figure__more">
+                  de gastos esenciales y cuotas
+                </span>
+              </>
+            ) : (
+              <strong className="report-figure__none">Faltan datos</strong>
+            )}
+          </dd>
+        </div>
+        <Tile label="Ingresos netos" flow={income} />
+        <Tile label="Gastos y cuotas" flow={out} />
       </dl>
       {margin?.note && <p className="app-muted">{margin.note}</p>}
     </section>
@@ -144,9 +160,11 @@ function Holdings({ view }: { view: View }) {
             <div className="report-figure" key={id}>
               <dt>{f.label}</dt>
               <dd>
-                <strong>{signed(f.amount)}</strong>
-                {note && <span>{note}</span>}
+                <strong>
+                  <Amount range={f.amount} />
+                </strong>
               </dd>
+              {note && <dd className="report-figure__note">{note}</dd>}
             </div>
           );
         })}
@@ -177,8 +195,10 @@ function Distribution({ view }: { view: View }) {
           {income && (
             <li data-kind="income">
               <p>
-                <span>Ingresos</span>
-                <strong>{euros(income.amount)}</strong>
+                <span>Ingresos al mes</span>
+                <strong>
+                  <Amount range={income.amount} />
+                </strong>
               </p>
               {bar(income.amount)}
             </li>
@@ -187,7 +207,9 @@ function Distribution({ view }: { view: View }) {
             <li key={s.id} data-kind={s.id}>
               <p>
                 <span>{s.label}</span>
-                <strong>{euros(s.amount)}</strong>
+                <strong>
+                  <Amount range={s.amount} />
+                </strong>
               </p>
               {bar(s.amount)}
               {s.share && (
@@ -201,44 +223,51 @@ function Distribution({ view }: { view: View }) {
   );
 }
 
+/** The box under a problem: headline figures, each marked month or year. */
 function Impact({ problem }: { problem: Problem }) {
   const { monthlyGap, annualGap, essentialGap, periodGap } = problem.impact;
-  const lines: [string, string][] = [];
+  const lines: [string, string, ReactNode][] = [];
+  const both = (monthly: Range, annual: Range) => (
+    <>
+      <Amount range={monthly} /> al mes, <Amount range={annual} /> al año
+    </>
+  );
   if (essentialGap && essentialGap.max > 0) {
     lines.push([
+      'essential',
       'Falta para los gastos esenciales y las cuotas',
-      `${euros(essentialGap)} al mes`,
+      <>
+        <Amount range={essentialGap} /> al mes
+      </>,
     ]);
   }
   if (monthlyGap && annualGap) {
-    lines.push([
-      'Falta en total',
-      `${euros(monthlyGap)} al mes, ${euros(annualGap)} al año`,
-    ]);
+    lines.push(['total', 'Falta en total', both(monthlyGap, annualGap)]);
   }
   if (periodGap && periodGap.max > 0) {
     lines.push([
+      'period',
       'En tres meses podrían faltar',
-      `hasta ${formatEuros(periodGap.max)}`,
+      <>
+        hasta <Amount range={{ min: periodGap.max, max: periodGap.max }} />
+      </>,
     ]);
   }
-  for (const i of problem.impact.cost) {
+  problem.impact.cost.forEach((i, at) =>
+    lines.push([`cost${at}`, 'Coste estimado', both(i.monthly, i.annual)]),
+  );
+  problem.impact.possibleSaving.forEach((i, at) =>
     lines.push([
-      'Coste estimado',
-      `${euros(i.monthly)} al mes, ${euros(i.annual)} al año`,
-    ]);
-  }
-  for (const i of problem.impact.possibleSaving) {
-    lines.push([
+      `saving${at}`,
       'Ahorro posible estimado, solo si se cambia',
-      `${euros(i.monthly)} al mes, ${euros(i.annual)} al año`,
-    ]);
-  }
+      both(i.monthly, i.annual),
+    ]),
+  );
   if (!lines.length) return null;
   return (
     <ul className="report-impact">
-      {lines.map(([label, value]) => (
-        <li key={label + value}>
+      {lines.map(([key, label, value]) => (
+        <li key={key}>
           {label}: <strong>{value}.</strong>
         </li>
       ))}
@@ -516,45 +545,60 @@ export function Report({ view, hide }: { view: View; hide: boolean }) {
   return (
     <>
       <KeyFigures view={view} />
-      <Holdings view={view} />
-      <Distribution view={view} />
-      <Problems view={view} hide={hide} />
-      <Help view={view} />
-      {view.strengths.length > 0 && (
-        <section aria-labelledby="report-strengths">
-          <h2 id="report-strengths">Puntos fuertes</h2>
-          <ul className="report-strengths">
-            {view.strengths.map((s) => (
-              <li key={s.id}>{s.text}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {view.scenarios.length > 0 && (
-        <section aria-labelledby="report-scenarios">
-          <h2 id="report-scenarios">Simulaciones</h2>
-          <p className="app-muted">
-            Son cálculos orientativos, no predicciones.
-          </p>
-          <ul className="report-scenarios">
-            {view.scenarios.map((s) => (
-              <li key={s.id}>
-                <h3>{s.title}</h3>
-                <p>{s.text.replace(/^Simulación: /, '')}</p>
-                <details>
-                  <summary>
-                    Qué se supone
-                    <span className="app-sr-only">: {s.title}</span>
-                  </summary>
-                  <p>{s.assumption}</p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <Areas view={view} />
-      <Details view={view} hide={hide} />
+      {/* One column on a phone, in this order; two on a wide screen. */}
+      <div className="report-columns">
+        <div>
+          <Problems view={view} hide={hide} />
+          <Help view={view} />
+          <Strengths view={view} />
+          <Scenarios view={view} />
+        </div>
+        <div>
+          <Holdings view={view} />
+          <Distribution view={view} />
+          <Areas view={view} />
+          <Details view={view} hide={hide} />
+        </div>
+      </div>
     </>
+  );
+}
+
+function Strengths({ view }: { view: View }) {
+  if (!view.strengths.length) return null;
+  return (
+    <section aria-labelledby="report-strengths">
+      <h2 id="report-strengths">Puntos fuertes</h2>
+      <ul className="report-strengths">
+        {view.strengths.map((s) => (
+          <li key={s.id}>{s.text}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Scenarios({ view }: { view: View }) {
+  if (!view.scenarios.length) return null;
+  return (
+    <section aria-labelledby="report-scenarios">
+      <h2 id="report-scenarios">Simulaciones</h2>
+      <p className="app-muted">Son cálculos orientativos, no predicciones.</p>
+      <ul className="report-scenarios">
+        {view.scenarios.map((s) => (
+          <li key={s.id}>
+            <h3>{s.title}</h3>
+            <p>{s.text.replace(/^Simulación: /, '')}</p>
+            <details>
+              <summary>
+                Qué se supone
+                <span className="app-sr-only">: {s.title}</span>
+              </summary>
+              <p>{s.assumption}</p>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

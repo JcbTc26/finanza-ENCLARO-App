@@ -1,6 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { checkLayout, finish, next, start, title, type Reply } from './helpers';
+import {
+  checkLayout,
+  finish,
+  next,
+  start,
+  title,
+  type Reply,
+  section,
+} from './helpers';
 
 /*
  * P05.3: the plan screen. Figures are invented.
@@ -28,7 +36,7 @@ async function audit(page: Page) {
 }
 
 const openPlan = (page: Page) =>
-  page.getByRole('button', { name: 'Ver tu plan de mejora' }).click();
+  page.getByRole('button', { name: 'Plan de mejora', exact: true }).click();
 
 test('personal: prioridades, simulación y cambio de una respuesta', async ({
   page,
@@ -98,16 +106,18 @@ test('personal: prioridades, simulación y cambio de una respuesta', async ({
   await audit(page);
 
   // Editing an answer recalculates and comes back to the plan.
+  await section(page, 'Respuestas');
   await main.getByText(/^Gastos \(\d+\)/).click();
   await main.getByRole('button', { name: /^Cambiar: .*en vivienda/i }).click();
   await page.getByRole('textbox', { name: 'Vivienda' }).fill('300');
   await next(page).click();
   await finish(page);
+  await openPlan(page);
   await expect(title(page)).toContainText('Tu plan de mejora financiera');
   await expect(main.getByRole('heading', { name: 'Protección' })).toHaveCount(
     0,
   );
-  await page.getByRole('button', { name: 'Volver al diagnóstico' }).click();
+  await page.getByRole('button', { name: 'Diagnóstico', exact: true }).click();
   await expect(title(page)).toContainText('Tu diagnóstico');
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),

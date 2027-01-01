@@ -67,3 +67,15 @@ test('desde «Acerca de» el menú vuelve a las secciones de la portada', async 
     .click();
   await expect(page).toHaveURL(/\/#privacidad$/);
 });
+
+test('«Acerca de» muestra la versión, quién lo desarrolla y el año', async ({
+  page,
+}) => {
+  await page.goto('/acerca-de');
+  const main = page.locator('main');
+  await expect(main).toContainText('Jose Carlos Dev');
+  await expect(main).toContainText(/Versión\s*\d+\.\d+\.\d+/);
+  await expect(page.locator('[data-year]')).toHaveText(
+    String(new Date().getFullYear()),
+  );
+});

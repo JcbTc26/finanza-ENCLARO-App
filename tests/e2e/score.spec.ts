@@ -7,6 +7,7 @@ import {
   start,
   title,
   type Reply,
+  section,
 } from './helpers';
 
 /* P06.3 and MON-01, on the development server. */
@@ -67,12 +68,14 @@ test('vista previa: se recalcula al cambiar una respuesta', async ({
   await audit(page);
 
   const main = page.locator('main');
+  await section(page, 'Respuestas');
   await main.getByText(/^Gastos \(\d+\)/).click();
   await main.getByRole('button', { name: /^Cambiar: .*en vivienda/i }).click();
   await page.getByRole('textbox', { name: 'Vivienda' }).fill('2.600');
   await next(page).click();
   // A shortfall brings one question of its own.
   await finish(page, [[/superan a los ingresos/, { check: ['Con ahorros'] }]]);
+  await section(page, 'Diagnóstico');
   await expect(value).not.toHaveText('100');
   await expect(panel).toContainText('Cada mes sale más dinero del que entra');
   // Savings cover it for now: said next to the band and above the number.

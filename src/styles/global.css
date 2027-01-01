@@ -474,6 +474,50 @@ p {
   margin: 0 0 0.75rem;
   font-weight: var(--weight-bold);
 }
+.site-footer__install {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-on-dark);
+  font-size: var(--text-label);
+}
+.install {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 6rem;
+}
+.install h2 {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: var(--text-h2-card);
+}
+.install__button {
+  min-height: 2.75rem;
+  margin-bottom: 0.75rem;
+  padding: 0.67rem 1.15rem;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  color: var(--color-white);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.install__button[hidden] {
+  display: none;
+}
+.install summary {
+  min-height: 2.75rem;
+  padding-block: 0.6rem;
+  cursor: pointer;
+}
+/* Already running as an app: nothing to offer. */
+@media (display-mode: standalone) {
+  [data-install-entry] {
+    display: none !important;
+  }
+}
 .site-support {
   margin-top: 2.5rem;
   padding-top: 1.5rem;

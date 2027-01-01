@@ -186,7 +186,7 @@ h1:focus {
   pointer-events: none;
 }
 .app-field__control > select {
-  flex: 1 1 8rem;
+  flex: 1 1 10rem;
   width: auto;
 }
 .app-field__hint {
@@ -619,6 +619,19 @@ button.app-secondary {
   }
 }
 
+/* Keyboard open or landscape: a slimmer bar leaves room for the fields */
+@media (max-height: 32rem) {
+  .app-actions {
+    padding-block: 0.375rem;
+  }
+  .app-actions .app-primary {
+    min-height: 2.75rem;
+  }
+  html:has(.app-actions) {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
 /* Little height (landscape or large zoom with keyboard): free the whole page */
 @media (max-height: 20rem) {
   .app-actions {
@@ -749,7 +762,8 @@ button.app-secondary {
   --text-small: var(--text-body);
 }
 .app-main.report h1 {
-  font-size: 1.75rem;
+  margin-top: 0.875rem;
+  font-size: 1.5rem;
 }
 .app-main.report .app-alert h2 {
   margin-top: 0;
@@ -762,8 +776,8 @@ button.app-secondary {
   letter-spacing: 0;
 }
 .app-main.report h2 {
-  margin-top: 2.25rem;
-  font-size: 1.3125rem;
+  margin-top: 1.75rem;
+  font-size: 1.25rem;
 }
 .app-main.report h3 {
   margin: 0.75rem 0 0.25rem;
@@ -828,7 +842,8 @@ button.app-secondary {
 .report-figure strong {
   display: block;
   color: var(--color-deep);
-  font-size: 1.75rem;
+  /* The viewport cap keeps a long amount whole with very large text. */
+  font-size: min(1.5rem, 9vw);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -991,11 +1006,6 @@ button.app-secondary {
 }
 
 /* Improvement plan (P05.3) */
-.report > button.app-primary,
-.report > button.app-secondary {
-  width: 100%;
-  margin-top: 0.75rem;
-}
 .plan-goal {
   color: var(--color-deep);
   font-size: var(--text-lead);
@@ -1036,5 +1046,140 @@ button.app-secondary {
 }
 .plan-result__tag {
   margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+/* UX-08: amounts never split, indicators as tiles, sections one tap away. */
+.app-amount {
+  white-space: nowrap;
+}
+.report-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.5rem;
+}
+.report-tiles .report-figure {
+  display: block;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+.report-tiles .report-figure dd {
+  margin: 0;
+  text-align: left;
+}
+.report-tiles .report-figure__more {
+  display: block;
+}
+.report-figure .app-amount {
+  color: inherit;
+  font-size: inherit;
+}
+.report-figure dd.report-figure__note {
+  width: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: left;
+}
+.report-nav {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--color-border);
+}
+.report-switch + .report-nav {
+  margin-top: 0.5rem;
+}
+.report-nav button {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--weight-bold);
+  cursor: pointer;
+}
+.report-nav button[aria-current='page'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.app-main ul.report-strengths {
+  padding: 0.75rem 0.75rem 0.4rem 2rem;
+  border: 1px solid var(--color-border);
+  border-left: 0.3rem solid var(--color-primary);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+
+/* Installed on a phone: the sections move within reach of the thumb. */
+@media (display-mode: standalone) and (max-width: 47.99rem) and (min-height: 32.01rem) {
+  .report-nav {
+    position: fixed;
+    z-index: 1;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 0;
+    background: var(--color-background);
+    flex-wrap: nowrap;
+  }
+  /* One row always: labels grow with the text size as far as they fit. */
+  .report-nav button {
+    padding-inline: 0.25rem;
+    font-size: min(1.0625rem, 5.4vw);
+  }
+  .app-main.report {
+    padding-bottom: 5rem;
+  }
+  html:has(.report-nav) {
+    scroll-padding-bottom: 5rem;
+  }
+}
+
+/* Wide screens: the report uses the room; reading columns stay comfortable. */
+@media (min-width: 64rem) {
+  .app-screen:has(.report) {
+    width: min(100%, 64rem);
+  }
+  .app-main.report {
+    --app-gutter: 2rem;
+  }
+  .report-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0 2.5rem;
+  }
+  .app-main.report :is(.report-nav, .report-switch, .report-actions) {
+    max-width: 32rem;
+    margin-inline: auto;
+  }
+  .app-main.report:not(:has(.report-columns)) {
+    width: min(100%, 44rem);
+    margin-inline: auto;
+  }
+}
+
+/* Adding a total up by parts. */
+.app-breakdown__mode {
+  margin: 0 0 0.75rem;
+}
+.app-breakdown__title {
+  margin: 0 0 0.25rem;
+  font-weight: var(--weight-bold);
+}
+.app-breakdown > div {
+  margin-bottom: 0.75rem;
+}
+.app-breakdown__total {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--color-support-soft);
   font-weight: var(--weight-bold);
 }

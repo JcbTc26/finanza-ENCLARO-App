@@ -205,7 +205,7 @@ export function QuestionScreen(props: Props) {
                   error={error}
                   inputMode="decimal"
                   autoComplete="off"
-                  enterKeyHint="next"
+                  enterKeyHint={range ? 'next' : 'done'}
                   suffix="€"
                   value={text}
                   onChange={typed(setText)}

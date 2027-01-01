@@ -1,8 +1,36 @@
 # Estado
 
+## Estado consolidado (1 de enero de 2027)
+
+Tabla completa en [ROADMAP.md](ROADMAP.md). Los apartados siguientes son un historial: cada uno refleja su fecha y algunos «pendiente» o «sin publicar» ya están resueltos.
+
+| Referencia                 | Commit     | Contenido                                    |
+| -------------------------- | ---------- | -------------------------------------------- |
+| `main` y `origin/main`     | `61b63e9`  | 15 commits por detrás de `staging` en GitHub |
+| `origin/staging` y Netlify | `a70d02f`  | Hasta P07.2 y «Acerca de»                    |
+| `staging` local            | `8e71ec9`  | Añade P07.3 (sin push)                       |
+| Árbol de trabajo           | Sin commit | P08, UX-08, año del pie y documentación      |
+
+**Comprobado hoy en <https://enclaro-staging.netlify.app>:** portada, `/evaluacion/`, «Acerca de» y manifiesto responden; `/sw.js`, el prototipo y una ruta inexistente dan 404; `noindex`, política de contenido, HSTS y resto de cabeceras presentes. El pie publicado dice **2026** (corregido solo en local). La identidad con `a70d02f` se apoya en la comprobación hecha al publicarlo; hoy no se compararon archivos.
+
+**Desactivado:** puntuación (P06), «Planificación y futuro financiero» (P07.3), motor de preparación sin pantallas en staging (P07.2) y enlace de apoyo en la web (MON-01).
+
+**Decisión:** GO para publicar en staging con autorización (commit y push de P08). NO-GO para la publicación final.
+
+## P08: PWA instalable (1 de enero de 2027)
+
+En local, sin commit, push ni despliegue.
+
+- Instalable: manifiesto, iconos, service worker propio y opción «Instalar ENCLARO» en el menú, el pie y «Acerca de».
+- La evaluación funciona sin conexión tras la primera visita. La caché guarda solo archivos de la aplicación.
+- Una versión nueva espera a que se cierre la aplicación; no se recarga durante una evaluación.
+- El año del pie se genera solo.
+- Probado en un Pixel 8 Pro físico (ver [TESTING.md](TESTING.md)), desde `localhost` y no desde staging.
+- Pendiente: repetir la instalación sobre HTTPS en staging; Safari, iOS, Firefox, TalkBack y horizontal en un móvil real.
+
 ## P07.3 (1 de enero de 2027)
 
-En local, sin commit ni despliegue.
+Commit local `8e71ec9`, sin push ni despliegue.
 
 - Sección opcional «Planificación y futuro financiero» tras el plan: cuatro áreas independientes, diez preguntas opcionales y siete temas en orden fijo.
 - Solo en desarrollo, con `PUBLIC_READINESS_PREVIEW=true`; la compilación de producción no la incluye.

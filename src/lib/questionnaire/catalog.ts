@@ -910,10 +910,17 @@ export const blocks: Block[] = [
         periods: ['annual', 'quarterly', 'monthly'],
         required: true,
         allow: [...withNA],
+        breakdown: [
+          { id: 'insurance', label: 'Seguros' },
+          { id: 'taxes', label: 'Impuestos' },
+          { id: 'repairs', label: 'Reparaciones' },
+          { id: 'holidays', label: 'Vacaciones' },
+          { id: 'rest', label: 'Otros gastos no mensuales' },
+        ],
         text: (c) =>
           household(c)
-            ? '¿Cuánto suman los gastos anuales o imprevistos del hogar?'
-            : '¿Cuánto suman tus gastos anuales o imprevistos?',
+            ? '¿Cuánto paga el hogar en gastos anuales o imprevistos?'
+            : '¿Cuánto pagas en gastos anuales o imprevistos?',
         help: `Seguros, impuestos, reparaciones o vacaciones. ${noDebts}`,
         relevance: 'Gastos que suelen olvidarse en el presupuesto mensual.',
         missing: 'El gasto real puede ser mayor que el declarado.',
@@ -1862,7 +1869,12 @@ export const blocks: Block[] = [
         allow: [...all],
         appliesText: 'Hay algún vehículo',
         applies: hasVehicle,
-        text: '¿Cuánto suman el seguro, los impuestos y el taller?',
+        breakdown: [
+          { id: 'insurance', label: 'Seguro' },
+          { id: 'taxes', label: 'Impuestos' },
+          { id: 'garage', label: 'Taller y reparaciones' },
+        ],
+        text: '¿Cuánto pagas de seguro, impuestos y taller?',
         help: 'Incluye reparaciones. No se suma otra vez.',
         relevance: 'Coste fijo del vehículo.',
         missing: 'El coste del vehículo queda incompleto.',

@@ -1,49 +1,114 @@
 # Hoja de ruta
 
-1. **P00 — Base inicial:** portada, identidad, privacidad de base, estructura, calidad y pruebas. _Hecho._
+Conciliada el 1 de enero de 2027 con el código, el historial de Git, las pruebas registradas y el staging desplegado. Detalle de cada entrega en [STATUS.md](STATUS.md) y de cada prueba en [TESTING.md](TESTING.md).
 
-   **MF-01 — Selección del modo:** pantalla y modelo de dominio para personal, hogar y combinado. _Hecho._
+**Implementación:** COMPLETE, PARTIAL, NOT STARTED, BLOCKED. **Disponibilidad:** LOCAL, STAGING, PRODUCTION, DISABLED, NOT APPLICABLE. **Verificación:** PASS, FAIL, BLOCKED, NOT RUN. Son independientes. No hay nada en PRODUCTION.
 
-2. **P01 — Cuestionario adaptativo:** preguntas para los tres modos, motor de ramas, modelo de datos y comprobaciones de calidad. _Implementado; pendiente de revisión de producto y metodología._
-3. **P02 — Motor de cálculo:** ingresos, gastos, deuda, liquidez y patrimonio con atribución real. _Implementado._
+«PASS» cubre las pruebas automatizadas y, donde se indica, el Pixel 8 Pro. No equivale a validación financiera, legal ni de accesibilidad: TalkBack, Safari, Firefox y las pruebas con personas están NOT RUN en todas las fases.
 
-   **UX-03 — Cuestionario en dos etapas:** esencial, resumen provisional y detalle; importes agrupados. _Implementado y probado en un Pixel 8 Pro; pendiente de TalkBack, Safari, Firefox y prueba con personas._
+## Producto
 
-4. **P03 — Detección de problemas:** hallazgos deterministas con evidencia, gravedad y confianza. _Implementado; pendiente de revisión metodológica y prueba con personas._ Sin puntuación ni clasificación global.
-   **DEPLOY-01 y DEPLOY-02 — Staging:** tamaño de producción reducido y despliegue continuo en Netlify desde la rama `staging`. _Hecho._
+| Fase           | Contenido                                            | Implementación | Disponibilidad             | Verificación                        | Commit               | Pendiente                                                     |
+| -------------- | ---------------------------------------------------- | -------------- | -------------------------- | ----------------------------------- | -------------------- | ------------------------------------------------------------- |
+| P00            | Base: Astro, React, TypeScript, dominios y pruebas   | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            |                                                               |
+| BRAND-01       | Nombre, logotipos, paleta, Manrope y tokens          | COMPLETE       | STAGING                    | PASS                                | `408ae9f`            | Confirmar el logotipo frente al styleboard                    |
+| MF-01          | Modos personal, hogar y combinado                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`            |                                                               |
+| P01            | Cuestionario adaptativo                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`, `db550b3` | Revisión de producto y metodología                            |
+| P02            | Motor de cálculo                                     | COMPLETE       | STAGING                    | PASS, Pixel                         | `273e723`            | Criterios abiertos en METHODOLOGY.md                          |
+| P02.1          | Correcciones de cálculo                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `6a3d8a1`, `e553ac8` |                                                               |
+| P03            | Detección de problemas                               | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`            | Seis decisiones abiertas y revisión experta                   |
+| UX-01 a UX-04  | Portada, móvil, menos esfuerzo y jerarquía           | COMPLETE       | STAGING                    | PASS, Pixel                         | `408ae9f`, `61b63e9` |                                                               |
+| UX-05A, B y C  | Lectura, agrupación y privacidad de hábitos          | COMPLETE       | STAGING                    | PASS, Pixel                         | `61b63e9`, `db550b3` |                                                               |
+| UX-06          | Lenguaje financiero                                  | COMPLETE       | STAGING                    | PASS, Pixel                         | `af72da9`            | Comprensión con personas                                      |
+| P04.1          | Metodología de diagnóstico (D1–D11)                  | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `f93396e`            | Revisión experta                                              |
+| P04.2          | Motor de diagnóstico                                 | COMPLETE       | STAGING                    | PASS                                | `f93396e`            | Revisión de textos                                            |
+| P04.3          | Informe de diagnóstico                               | COMPLETE       | STAGING                    | PASS, Pixel                         | `604b915`            | Informe largo; revisar con personas                           |
+| P05.1          | Metodología del plan (M1–M9)                         | COMPLETE       | NOT APPLICABLE             | NOT RUN (revisión experta)          | `af72da9`            | Revisión experta                                              |
+| P05.2          | Motor del plan                                       | COMPLETE       | STAGING                    | PASS                                | `af72da9`            |                                                               |
+| P05.2A         | Gasto según el contexto                              | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión experta                                              |
+| P05.2B         | Optimización del gasto                               | COMPLETE       | STAGING                    | PASS; Pixel sin registro específico | `24423bb`            | Probar las preguntas opcionales en móvil                      |
+| P05.3          | Interfaz del plan                                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `d9f47b2`            | Revisión de textos                                            |
+| P06.1          | Metodología de puntuación (S1–S8)                    | COMPLETE       | NOT APPLICABLE             | BLOCKED (validación experta)        | `24423bb`, `108952f` | Validación profesional                                        |
+| P06.2 y P06.2A | Motor experimental 0.3                               | COMPLETE       | DISABLED                   | PASS                                | `f804875`, `108952f` | Validación profesional                                        |
+| P06.3          | Puntuación visual                                    | COMPLETE       | DISABLED (solo desarrollo) | PASS, Pixel                         | `f804875`            | Validación y autorización                                     |
+| P07.1          | Metodología de preparación (R1–R7)                   | COMPLETE       | NOT APPLICABLE             | BLOCKED (revisión experta y legal)  | `108952f`            | Revisión experta y legal                                      |
+| P07.2          | Motor de preparación                                 | COMPLETE       | DISABLED                   | PASS                                | `a70d02f`            | Revisión experta y legal                                      |
+| P07.3          | «Planificación y futuro financiero»                  | COMPLETE       | LOCAL, DISABLED            | PASS, Pixel                         | `8e71ec9` (sin push) | Revisión financiera y legal                                   |
+| P08            | PWA instalable                                       | COMPLETE       | LOCAL                      | PASS en `localhost`, Pixel          | Sin commit           | HTTPS, iOS, Safari, Firefox, horizontal en móvil              |
+| UX-07          | Acabado: año, formatos y versión                     | PARTIAL        | LOCAL                      | PASS (año y formato); resto NOT RUN | Sin commit           | No se muestra la versión; revisar estados vacíos y duplicados |
+| UX-08          | Informe más claro y compacto, secciones y escritorio | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Las diez capturas del encargo no llegaron; revisar con ellas  |
 
-   - **UX-05 — Menos esfuerzo en el cuestionario** (A: textos y lectura; B: pantallas compartidas; C: privacidad de hábitos y pantallas más cortas). _Implementado en local; pendiente de Pixel 8 Pro y prueba con personas._
+## Apoyo voluntario
 
-5. **P04 — Resultados y orientación:** presentar resultados comprensibles, con revisión de contenido financiero y privacidad.
-   - **P04.1 — Metodología de diagnóstico:** [documento](P04-DIAGNOSTIC-METHODOLOGY.md). _Aprobada con condiciones (D1–D11)._
-   - **P04.2 — Capa de diagnóstico:** [especificación](P04.2-IMPLEMENTATION-SPEC.md). _Implementada en local; pendiente de revisión metodológica y textos._ Sin cambios en los cálculos de P02; sin interfaz, recomendaciones ni puntuación.
-   - **P04.3 — Informe de diagnóstico:** pantalla final con situación, cifras, problemas, fortalezas, simulaciones y límites, en los tres modos. _Publicado en staging; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
+**MON-01 y MON-01B:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas, SDK ni seguimiento, en «Acerca de» y en el README. Commits `f804875` y `a70d02f`. Aprobado por la persona propietaria para la web (31 de diciembre de 2026).
 
-6. **P05 — Plan de mejora:** convertir el diagnóstico en un plan priorizado.
-   - **P05.1 — Metodología:** [documento](P05.1-IMPROVEMENT-METHODOLOGY.md). _Aprobada con condiciones (M1–M9)._
-   - **P05.2 — Motor del plan:** escrito y probado.
-   - **P05.2A — Gasto según el contexto:** clasificación, hallazgo de asequibilidad y reducciones por categoría. _Publicado en staging; pendiente de revisión metodológica._
-   - **P05.2B — Optimización del gasto:** detalle opcional de ocio, comida a domicilio, compras, electrónica y vacaciones; oportunidades sin doble cuenta. _Implementado en local; pendiente de revisión metodológica y prueba en móvil._
-   - **P05.3 — Interfaz del plan:** etapas, prioridades, simulaciones y privacidad en los tres modos. _Publicado en staging; pendiente de revisión de textos, TalkBack, Safari, Firefox y prueba con personas._
+| Situación                       | Estado                                             |
+| ------------------------------- | -------------------------------------------------- |
+| Implementado                    | Sí                                                 |
+| Visible en desarrollo           | Sí                                                 |
+| Activado en staging             | No (la página «Acerca de» sí se ve, sin enlace)    |
+| Activado públicamente en la web | No. El enlace del README, en GitHub, sí es público |
+| Aplicaciones nativas            | No; requiere revisar las políticas de cada tienda  |
 
-   La puntuación sigue aplazada (D11). La revisión por una persona experta es obligatoria antes del lanzamiento público.
+Implementación COMPLETE; disponibilidad DISABLED; cumplimiento y destino BLOCKED.
 
-   **QA-04 — Coherencia de extremo a extremo:** matriz de escenarios sobre cuestionario, cálculos, hallazgos, diagnóstico, plan y simulaciones. _Hecha._
+## Calidad, privacidad y publicación
 
-7. **P06 — Puntuación de salud financiera:** [metodología](P06-FINANCIAL-SCORING-METHODOLOGY.md).
-   - **P06.1 y P06.2 — Metodología y prototipo interno:** _Escritos; sin aprobar. No se muestran._
-   - **P06.2A — Correcciones y refinamiento:** tarjetas sin doble cuenta, prioridad de los pagos próximos y motor 0.3 (sin saltos por cifras). _Hecho; sin aprobar._
-   - **P06.3 — Puntuación en la interfaz:** _Vista previa de desarrollo. S1–S8 decididas; publicarla requiere revisión experta y autorización._
+| Fase                   | Contenido                                                                            | Implementación     | Disponibilidad | Verificación                             |
+| ---------------------- | ------------------------------------------------------------------------------------ | ------------------ | -------------- | ---------------------------------------- |
+| QA-01                  | Fallo intermitente de `npm test`                                                     | COMPLETE           | NOT APPLICABLE | PASS                                     |
+| QA-02                  | Dispositivo real                                                                     | COMPLETE           | NOT APPLICABLE | PASS (un fallo corregido)                |
+| QA-03A                 | Precisión del diagnóstico                                                            | COMPLETE           | STAGING        | PASS                                     |
+| QA-04                  | Coherencia de extremo a extremo                                                      | COMPLETE           | STAGING        | PASS                                     |
+| QA-FINAL               | Pixel, TalkBack, Safari, Firefox, escalado, PWA, personas y escenarios               | PARTIAL            | NOT APPLICABLE | Pixel y PWA local PASS; el resto NOT RUN |
+| Privacidad y seguridad | Sin registro, almacenamiento, peticiones externas ni secretos; cabeceras y `noindex` | COMPLETE (técnica) | STAGING        | PASS técnico; revisión legal BLOCKED     |
+| DEPLOY-01 y DEPLOY-02  | Repositorio conectado a Netlify y despliegue continuo                                | COMPLETE           | STAGING        | PASS                                     |
+| RELEASE-01             | Informe de diagnóstico (`604b915`)                                                   | COMPLETE           | STAGING        | PASS                                     |
+| RELEASE-02             | Plan de mejora (`d9f47b2`)                                                           | COMPLETE           | STAGING        | PASS                                     |
+| RELEASE-03             | Coherencia financiera; puntuación y apoyo desactivados (`f804875`)                   | COMPLETE           | STAGING        | PASS                                     |
+| Tras RELEASE-03        | S1–S8, P07.2 y «Acerca de» (`108952f`, `a70d02f`)                                    | COMPLETE           | STAGING        | PASS                                     |
+| RELEASE-04             | P07.3 (desactivada), P08, UX-08 y año del pie                                        | NOT STARTED        | LOCAL          | PASS en local; NOT RUN en staging        |
+| FINAL-RELEASE          | Publicación final                                                                    | BLOCKED            | NOT APPLICABLE | NOT RUN                                  |
 
-8. **P07 — Preparación financiera y riesgo para el largo plazo** (opcional para quien usa la app):
-   - **P07.1 — Metodología:** [documento](P07.1-RISK-AND-FINANCIAL-READINESS.md). _R1–R7 aprobadas con condiciones; pendiente de revisión experta y legal._
-   - **P07.2 — Motor de preparación:** `src/lib/readiness`. _Implementado; sin interfaz ni activación pública._
-   - **P07.3 — Interfaz opcional:** «Planificación y futuro financiero», tras el plan. _Implementada; solo vista previa de desarrollo. Publicarla requiere revisión experta y legal y autorización._
+### Verificación de RELEASE-04
 
-9. **P08 — Preparación de despliegue** (antes numerada P05, P06 y P07): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
+En local, 1 de enero de 2027:
 
-10. **MON-01 — Apoyo voluntario:** enlace a [Ko-fi](https://ko-fi.com/josecarlosdev) (PayPal), sin recompensas.
-    - **MON-01B — Sección «Acerca de»:** _Hecha._ El apoyo sale del pie y pasa a `/acerca-de`. La persona propietaria autorizó activarlo en la web (31 de diciembre de 2026); la publicación sigue bloqueada por cumplimiento (`SUPPORT_COMPLIANCE_VERIFIED = false`).
+| Comprobación                                                                                | Resultado |
+| ------------------------------------------------------------------------------------------- | --------- |
+| `check`, `lint`, `format:check`, `build`                                                    | PASS      |
+| `npm test` (520, 1 omitida) y `test:e2e` (81)                                               | PASS      |
+| `dist` sin P07.3, puntuación ni Ko-fi                                                       | PASS      |
+| P08 en el Pixel 8 Pro: instalación, sin conexión, actualización y reinicio (antes de UX-08) | PASS      |
+| UX-08 en la app instalada: barra inferior, cifras, teclado numérico y tabulador             | PASS      |
+| UX-08 en la app instalada: texto al 200 % (inyectado en la página, no el ajuste de Android) | PASS      |
+| UX-08 en la app instalada: modo combinado y vista para compartir                            | PASS      |
+| UX-08 en Chrome del teléfono: secciones arriba                                              | PASS      |
+| UX-08 en Chromium: 1280, 375 y 320 px al 200 %                                              | PASS      |
+| HTTPS de staging, iOS, Safari, Firefox, TalkBack y personas                                 | NOT RUN   |
+
+### Requisitos de FINAL-RELEASE
+
+- Validación financiera experta y revisión legal, incluido el crédito al consumo: según lo registrado el 29 de diciembre de 2026, el Real Decreto-ley 44/2026 deroga la Ley 16/2011 con efectos del **25 de enero de 2027**. Su contenido no se ha verificado.
+- Pruebas con personas, TalkBack, Safari, Firefox y texto ampliado.
+- Configuración de producción: dominio, rama, `noindex` e indexación.
+- Decisión expresa sobre cada función desactivada.
+- Auditoría de dependencias: `npm audit --omit=dev` avisa de 6 vulnerabilidades (2 altas) en herramientas de compilación.
+- Documentación al día, incluido el README.
+
+### Identificadores y alias
+
+Se conservan los existentes; no se renumera.
+
+| Identificador | Alias o aclaración                                                   |
+| ------------- | -------------------------------------------------------------------- |
+| BRAND-01      | El encargo de marca también se llamó «P01»; no es la fase P01        |
+| P08           | Desde ahora, la PWA                                                  |
+| FINAL-RELEASE | Antes «preparación de despliegue», numerada P05, P06, P07, P08 y P09 |
+| DEPLOY-02     | Lo que algunos encargos llaman «RELEASE-01» (conexión con Netlify)   |
+| QA-03A        | No existe otra QA-03                                                 |
+
+## Apoyo voluntario: requisitos pendientes
 
 **Qué falta para publicarlo** (consultas del 31 de diciembre de 2026):
 
@@ -57,8 +122,6 @@ Resuelto todo, poner `SUPPORT_COMPLIANCE_VERIFIED = true` en `src/lib/support.ts
 
 **Aplicaciones nativas (no existen):** es otra decisión y el enlace web no se traslada. [Google Play](https://support.google.com/googleplay/android-developer/answer/10281818) no exige su facturación para propinas que llegan íntegras y no desbloquean nada, pero también prohíbe llevar desde la app a otros métodos de pago fuera de sus excepciones. [Apple](https://developer.apple.com/app-store/review/guidelines/) (3.1.1, 3.2.1 y 3.2.2; lectura parcial) trata las propinas con compra integrada. Hasta aclararlo, sin enlace en apps: una compilación nativa debe definir `PUBLIC_APP_PLATFORM=android` o `ios`, que lo oculta siempre.
 
-Las fases posteriores son propuestas, no funciones implementadas.
+## Alcance futuro (fuera de la primera versión web/PWA)
 
-## Backlog (prioridad baja)
-
-- **Experiencia PWA similar a una app nativa** (aprobada, sin planificar): instalación e iconos. No debe guardar respuestas financieras. Ver [MOBILE_UX.md](MOBILE_UX.md).
+NOT STARTED: aplicación Android y Google Play, aplicación iOS y App Store, localización financiera internacional y más idiomas y monedas.

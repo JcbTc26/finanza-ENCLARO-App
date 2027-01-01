@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import pwa from './scripts/pwa.mjs';
 
 // A page under src/pages would ship its script even without a route.
 const devPrototype = {
@@ -16,7 +17,7 @@ const devPrototype = {
 };
 
 export default defineConfig({
-  integrations: [react(), devPrototype],
+  integrations: [react(), devPrototype, pwa],
   output: 'static',
   devToolbar: { enabled: false },
 });

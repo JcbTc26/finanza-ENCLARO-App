@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
+import Pwa from '../components/Pwa.astro';
 
 interface Props {
   title?: string;
@@ -26,8 +27,7 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
     <meta name="theme-color" content="#0F5D4F" />
     <link rel="icon" href="/brand/enclaro-favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <Pwa />
     <meta name="referrer" content="no-referrer" />
     <title>{title}</title>
   </head>
@@ -61,6 +61,9 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
             <a href="/acerca-de" aria-current={about}>
               Acerca de
             </a>
+            <a href="/acerca-de#instalar" data-install-entry>
+              Instalar ENCLARO
+            </a>
           </nav>
         </details>
       </div>
@@ -74,7 +77,16 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
           <BrandLogo variant="horizontal" href="/" inverse />
         </div>
         <p>Una mirada más clara empieza contigo.</p>
-        <span>© {new Date().getFullYear()} ENCLARO</span>
+        <a
+          class="site-footer__install"
+          href="/acerca-de#instalar"
+          data-install-entry
+        >
+          Instalar ENCLARO
+        </a>
+        <span>
+          © <span data-year>{new Date().getFullYear()}</span> ENCLARO
+        </span>
       </div>
     </footer>
     <script>
