@@ -1,5 +1,16 @@
 # Estado
 
+## Preparación consolidada de la versión (1 de enero de 2027)
+
+En local. Sin push ni despliegue: staging sigue en `8b18534`.
+
+- **Guardado:** `0d50858` (I18N-01, CODE-DOC-01 y QA-05) y el commit de esta preparación.
+- **QA-FINAL (parte local):** Firefox, WebKit y Pixel 8 Pro, con modo avión. Sin defectos de la aplicación. Detalle en [TESTING.md](TESTING.md#preparación-consolidada-1-de-enero-de-2027).
+- **LEGAL-01:** [preparado](LEGAL-01-PREPARATION.md), sin revisión jurídica. Duda principal: si el plan de mejora entra en el asesoramiento reservado del RDL 44/2026 (en vigor el 25 de enero de 2027).
+- **FIN-01:** [dosier preparado](FIN-01-EXPERT-REVIEW.md), sin revisión experta.
+- **Pendiente externo:** TalkBack a mano, Safari e iOS reales, pruebas con personas, inglés nativo, revisión financiera y legal.
+- **Decisión:** GO para un staging consolidado, con aprobación expresa; NO-GO para la publicación final.
+
 ## I18N-01, CODE-DOC-01 y QA-05 (1 de enero de 2027)
 
 En local, sin commit, push ni despliegue.

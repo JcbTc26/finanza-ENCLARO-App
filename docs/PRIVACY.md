@@ -47,7 +47,7 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 
 ## Preparación financiera y apoyo voluntario
 
-- El motor P07.2 no tiene interfaz. Sus respuestas opcionales vivirán solo en memoria; horizonte, tolerancia y conocimientos son de quien responde y no entran en vistas del hogar ni compartidas.
+- La preparación financiera (P07) solo existe como vista previa de desarrollo. Sus respuestas opcionales viven solo en memoria; horizonte, tolerancia y conocimientos son de quien responde y no entran en vistas del hogar ni compartidas.
 - El apoyo voluntario es un enlace a Ko-fi en «Acerca de»: sin scripts, sin peticiones previas y sin enviar datos de ENCLARO. Aún no se publica.
 
 ## Aplicación instalable

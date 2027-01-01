@@ -1,6 +1,6 @@
 # Metodología
 
-Describe las reglas de recogida de datos y de la futura evaluación. **Hay cuestionario, comprobaciones de coherencia, cálculos y detección de problemas; no hay puntuación, clasificación de riesgo global ni recomendaciones. El resumen provisional muestra cifras solo cuando están completas.** Detalle en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md), que incluye las decisiones pendientes de aprobación.
+Describe las reglas de recogida de datos y de la futura evaluación. **Hay cuestionario, comprobaciones de coherencia, cálculos, detección, diagnóstico y un plan con opciones educativas; no hay puntuación publicada, clasificación de riesgo global ni recomendaciones de productos o inversiones. El resumen provisional muestra cifras solo cuando están completas.** Detalle en [P01-QUESTIONNAIRE-SPEC.md](P01-QUESTIONNAIRE-SPEC.md), que incluye las decisiones pendientes de aprobación.
 
 ## Modos de evaluación
 

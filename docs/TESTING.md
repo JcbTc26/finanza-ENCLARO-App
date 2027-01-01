@@ -354,6 +354,38 @@ Pixel 8 Pro, instalación desde staging por HTTPS:
 
 No probado: modo avión, horizontal en el móvil, iOS, Safari, Firefox, TalkBack y personas.
 
+## Preparación consolidada (1 de enero de 2027)
+
+| Comprobación                                                      | Resultado                                     |
+| ----------------------------------------------------------------- | --------------------------------------------- |
+| `check`, `lint`, `format:check`, `build`                          | PASS                                          |
+| `npm test`                                                        | PASS: 559, 1 omitida                          |
+| `test:e2e` (Chromium)                                             | 83 de 90; las 7 restantes pasan al repetirlas |
+| Misma suite en Firefox y WebKit (180 ejecuciones)                 | 176 correctas; 4 explicadas abajo             |
+| Pixel 8 Pro: tres modos, producción local, Chrome 159, Android 17 | PASS                                          |
+| Pixel 8 Pro: sin conexión con modo avión y sin servidor           | PASS                                          |
+| TalkBack                                                          | NOT RUN: no se puede manejar por ADB          |
+
+**Las siete de Chromium** eran `future.spec.ts` (vista previa de desarrollo): la isla de React no llegó a activarse en el servidor de desarrollo recién arrancado. Repetido solo ese archivo, 7 de 7. La causa, un arranque en frío, es una suposición sin confirmar.
+
+**Los cuatro fallos de Firefox y WebKit** no son de la aplicación: dos son la prueba de zona segura, que usa una API solo de Chromium; dos son de WebKit, que como Safari no enfoca enlaces con Tab. Con teclado se llega a las opciones, las flechas eligen y «Continuar» recibe el foco. WebKit en Windows no es Safari.
+
+Para repetirlo: `npx playwright install firefox webkit` (en `.playwright-browsers`) y una configuración temporal con los proyectos `Desktop Firefox` y `Desktop Safari`.
+
+**En el Pixel** (guiones temporales, fuera del repositorio):
+
+- 24, 29 y 27 pantallas; cada una comprobada en español e inglés sin desbordamiento, textos sin traducir ni objetivos menores de 44 px.
+- Informe, plan y respuestas en los dos idiomas con las mismas cifras y axe sin avisos.
+- Editar una respuesta, responder las preguntas que abre y volver deja las cifras iniciales; una simulación no cambia el informe.
+- Horizontal real y texto al 200 % (inyectado) sin desbordamiento.
+- Almacenamiento: solo el idioma. Caché: 30 archivos de la aplicación. Sin errores ni peticiones externas.
+- Manifiesto sin errores e instalable según Chrome. La instalación y la actualización se reutilizan de RELEASE-04.
+- Sin conexión: abre portada, «Acerca de» y evaluación, la completa, cambia de idioma y no recupera datos al recargar.
+
+**TalkBack, guion para una persona (unos 15 minutos):** elegir modo; contestar dos pantallas con importes; provocar un error de validación; llegar al informe; recorrer encabezados; abrir un detalle; cambiar de sección y de idioma. Anotar lo que no se anuncie, se lea dos veces o atrape el foco.
+
+No probado: iOS, Safari real, Firefox para Android, TalkBack, personas e inglés por una persona nativa.
+
 ## I18N-01, CODE-DOC-01 y QA-05 (1 de enero de 2027)
 
 | Comprobación                                                         | Resultado                                                                                                 |

@@ -4,7 +4,7 @@ Conciliada el 1 de enero de 2027 con el código, el historial de Git, las prueba
 
 **Implementación:** COMPLETE, PARTIAL, NOT STARTED, BLOCKED. **Disponibilidad:** LOCAL, STAGING, PRODUCTION, DISABLED, NOT APPLICABLE. **Verificación:** PASS, FAIL, BLOCKED, NOT RUN. Son independientes. No hay nada en PRODUCTION.
 
-«PASS» cubre las pruebas automatizadas y, donde se indica, el Pixel 8 Pro. No equivale a validación financiera, legal ni de accesibilidad: TalkBack, Safari, Firefox y las pruebas con personas están NOT RUN en todas las fases.
+«PASS» cubre las pruebas automatizadas y, donde se indica, el Pixel 8 Pro. No equivale a validación financiera, legal ni de accesibilidad: TalkBack, Safari real y las pruebas con personas están NOT RUN en todas las fases; Firefox y WebKit de escritorio se probaron el 1 de enero de 2027.
 
 ## Producto
 
@@ -37,9 +37,9 @@ Conciliada el 1 de enero de 2027 con el código, el historial de Git, las prueba
 | P08            | PWA instalable                                                 | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`            | iOS, Safari, Firefox, horizontal en móvil                     |
 | UX-07          | Acabado: año, versión, desarrollo, README y totales por partes | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` |                                                               |
 | UX-08          | Informe más claro y compacto, secciones y escritorio           | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` | Contrastar con las diez capturas del encargo, que no llegaron |
-| CODE-DOC-01    | Documentación técnica del código                               | COMPLETE       | LOCAL                      | PASS                                | Sin commit           |                                                               |
-| I18N-01        | Español e inglés (en-GB)                                       | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Revisar el inglés con una persona nativa                      |
-| QA-05          | Correcciones de la evaluación independiente                    | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Revisión experta del nuevo orden por meses bajos              |
+| CODE-DOC-01    | Documentación técnica del código                               | COMPLETE       | LOCAL                      | PASS                                | `0d50858`            |                                                               |
+| I18N-01        | Español e inglés (en-GB)                                       | COMPLETE       | LOCAL                      | PASS, Pixel                         | `0d50858`            | Revisar el inglés con una persona nativa                      |
+| QA-05          | Correcciones de la evaluación independiente                    | COMPLETE       | LOCAL                      | PASS, Pixel                         | `0d50858`            | Revisión experta del nuevo orden por meses bajos              |
 
 ## Apoyo voluntario
 
@@ -57,24 +57,24 @@ Implementación COMPLETE; disponibilidad DISABLED; cumplimiento y destino BLOCKE
 
 ## Calidad, privacidad y publicación
 
-| Fase                   | Contenido                                                                            | Implementación     | Disponibilidad | Verificación                             |
-| ---------------------- | ------------------------------------------------------------------------------------ | ------------------ | -------------- | ---------------------------------------- |
-| QA-01                  | Fallo intermitente de `npm test`                                                     | COMPLETE           | NOT APPLICABLE | PASS                                     |
-| QA-02                  | Dispositivo real                                                                     | COMPLETE           | NOT APPLICABLE | PASS (un fallo corregido)                |
-| QA-03A                 | Precisión del diagnóstico                                                            | COMPLETE           | STAGING        | PASS                                     |
-| QA-04                  | Coherencia de extremo a extremo                                                      | COMPLETE           | STAGING        | PASS                                     |
-| QA-FINAL               | Pixel, TalkBack, Safari, Firefox, escalado, PWA, personas y escenarios               | PARTIAL            | NOT APPLICABLE | Pixel y PWA local PASS; el resto NOT RUN |
-| Privacidad y seguridad | Sin registro, almacenamiento, peticiones externas ni secretos; cabeceras y `noindex` | COMPLETE (técnica) | STAGING        | PASS técnico; revisión legal BLOCKED     |
-| DEPLOY-01 y DEPLOY-02  | Repositorio conectado a Netlify y despliegue continuo                                | COMPLETE           | STAGING        | PASS                                     |
-| RELEASE-01             | Informe de diagnóstico (`604b915`)                                                   | COMPLETE           | STAGING        | PASS                                     |
-| RELEASE-02             | Plan de mejora (`d9f47b2`)                                                           | COMPLETE           | STAGING        | PASS                                     |
-| RELEASE-03             | Coherencia financiera; puntuación y apoyo desactivados (`f804875`)                   | COMPLETE           | STAGING        | PASS                                     |
-| Tras RELEASE-03        | S1–S8, P07.2 y «Acerca de» (`108952f`, `a70d02f`)                                    | COMPLETE           | STAGING        | PASS                                     |
-| RELEASE-04             | P07.3 (desactivada), P08, UX-07, UX-08 (`b926f30`, `8b18534`)                        | COMPLETE           | STAGING        | PASS                                     |
-| SEC-01                 | Seguridad de dependencias                                                            | COMPLETE           | NOT APPLICABLE | PASS, con riesgo documentado             |
-| LEGAL-01               | Revisión legal: crédito al consumo, aviso legal y apoyo                              | NOT STARTED        | NOT APPLICABLE | NOT RUN                                  |
-| FIN-01                 | Validación financiera experta                                                        | NOT STARTED        | NOT APPLICABLE | NOT RUN                                  |
-| FINAL-RELEASE          | Publicación final                                                                    | BLOCKED            | NOT APPLICABLE | NOT RUN                                  |
+| Fase                   | Contenido                                                                            | Implementación     | Disponibilidad | Verificación                                               |
+| ---------------------- | ------------------------------------------------------------------------------------ | ------------------ | -------------- | ---------------------------------------------------------- |
+| QA-01                  | Fallo intermitente de `npm test`                                                     | COMPLETE           | NOT APPLICABLE | PASS                                                       |
+| QA-02                  | Dispositivo real                                                                     | COMPLETE           | NOT APPLICABLE | PASS (un fallo corregido)                                  |
+| QA-03A                 | Precisión del diagnóstico                                                            | COMPLETE           | STAGING        | PASS                                                       |
+| QA-04                  | Coherencia de extremo a extremo                                                      | COMPLETE           | STAGING        | PASS                                                       |
+| QA-FINAL               | Pixel, TalkBack, Safari, Firefox, escalado, PWA, personas y escenarios               | PARTIAL            | NOT APPLICABLE | Parte local PASS; TalkBack, Safari real y personas NOT RUN |
+| Privacidad y seguridad | Sin registro, almacenamiento, peticiones externas ni secretos; cabeceras y `noindex` | COMPLETE (técnica) | STAGING        | PASS técnico; revisión legal BLOCKED                       |
+| DEPLOY-01 y DEPLOY-02  | Repositorio conectado a Netlify y despliegue continuo                                | COMPLETE           | STAGING        | PASS                                                       |
+| RELEASE-01             | Informe de diagnóstico (`604b915`)                                                   | COMPLETE           | STAGING        | PASS                                                       |
+| RELEASE-02             | Plan de mejora (`d9f47b2`)                                                           | COMPLETE           | STAGING        | PASS                                                       |
+| RELEASE-03             | Coherencia financiera; puntuación y apoyo desactivados (`f804875`)                   | COMPLETE           | STAGING        | PASS                                                       |
+| Tras RELEASE-03        | S1–S8, P07.2 y «Acerca de» (`108952f`, `a70d02f`)                                    | COMPLETE           | STAGING        | PASS                                                       |
+| RELEASE-04             | P07.3 (desactivada), P08, UX-07, UX-08 (`b926f30`, `8b18534`)                        | COMPLETE           | STAGING        | PASS                                                       |
+| SEC-01                 | Seguridad de dependencias                                                            | COMPLETE           | NOT APPLICABLE | PASS, con riesgo documentado                               |
+| LEGAL-01               | Revisión legal: crédito al consumo, aviso legal y apoyo                              | PARTIAL            | NOT APPLICABLE | Preparada; revisión jurídica NOT RUN                       |
+| FIN-01                 | Validación financiera experta                                                        | PARTIAL            | NOT APPLICABLE | Dosier preparado; revisión NOT RUN                         |
+| FINAL-RELEASE          | Publicación final                                                                    | BLOCKED            | NOT APPLICABLE | NOT RUN                                                    |
 
 ### Verificación de RELEASE-04
 
@@ -82,7 +82,7 @@ Implementación COMPLETE; disponibilidad DISABLED; cumplimiento y destino BLOCKE
 
 ### Requisitos de FINAL-RELEASE
 
-- Validación financiera experta y revisión legal, incluido el crédito al consumo: según lo registrado el 29 de diciembre de 2026, el Real Decreto-ley 44/2026 deroga la Ley 16/2011 con efectos del **25 de enero de 2027**. Su contenido no se ha verificado.
+- Validación financiera experta y revisión legal, incluido el crédito al consumo: el Real Decreto-ley 44/2026 deroga la Ley 16/2011 con efectos del **25 de enero de 2027**. Ver [LEGAL-01](LEGAL-01-PREPARATION.md), incluida la duda sobre el asesoramiento reservado.
 - Pruebas con personas, TalkBack, Safari, Firefox y texto ampliado.
 - Configuración de producción: dominio, rama, `noindex` e indexación.
 - Decisión expresa sobre cada función desactivada.
