@@ -10,6 +10,7 @@ import { detect } from '../../lib/detection/detect';
 import { diagnose } from '../../lib/diagnosis/diagnose';
 import type { View } from '../../lib/diagnosis/types';
 import { planImprovement } from '../../lib/plan/plan';
+import type { OptionalAnswers } from '../../lib/readiness/types';
 import { calculate } from '../../lib/questionnaire/calculations';
 import {
   completeness,
@@ -31,6 +32,18 @@ const ScorePanel = import.meta.env.DEV
   ? lazy(() => import('./ScorePanel'))
   : null;
 
+// P07.3 waits for legal and financial review: development only, too.
+const FuturePlanning = import.meta.env.DEV
+  ? lazy(() => import('./FuturePlanning'))
+  : null;
+
+const futurePreview = () =>
+  import.meta.env.PUBLIC_READINESS_PREVIEW === 'true' ||
+  (window as { enclaroReadinessPreview?: boolean }).enclaroReadinessPreview ===
+    true;
+
+export type ReportPage = 'diagnosis' | 'plan' | 'future';
+
 /** Even in development the unapproved score has to be asked for. */
 const scorePreview = () =>
   import.meta.env.PUBLIC_SCORE_PREVIEW === 'true' ||
@@ -42,8 +55,11 @@ interface Props {
   name: string;
   heading: RefObject<HTMLHeadingElement | null>;
   /** Held above, so editing an answer returns to the same screen. */
-  planOpen: boolean;
-  onPlan: (open: boolean) => void;
+  page: ReportPage;
+  onPage: (page: ReportPage) => void;
+  /** Optional P07.3 answers: memory only, and never part of the assessment. */
+  future: OptionalAnswers;
+  onFuture: (answers: OptionalAnswers) => void;
   onOpen: (stepId: string) => void;
   onOverview: () => void;
 }
@@ -68,7 +84,7 @@ const about = (step: Step) =>
 
 export function DiagnosisScreen(props: Props) {
   const { questionnaire, name, heading, onOpen, onOverview } = props;
-  const { planOpen, onPlan } = props;
+  const { page, onPage, future, onFuture } = props;
   // Recalculated from the answers on every change; nothing is cached.
   const input = {
     questionnaire,
@@ -92,6 +108,11 @@ export function DiagnosisScreen(props: Props) {
         ? 'Diagnóstico del hogar'
         : 'Diagnóstico de tu hogar';
 
+  const FuturePlanningSection =
+    import.meta.env.DEV && futurePreview() ? FuturePlanning : null;
+  const showFuture =
+    import.meta.env.DEV && page === 'future' && FuturePlanningSection !== null;
+  const planOpen = page !== 'diagnosis';
   const plan = planOpen
     ? planImprovement({ ...input, diagnosis }).views.find(
         (p) => `${p.audience}-${p.perspective}` === viewId(view),
@@ -105,10 +126,10 @@ export function DiagnosisScreen(props: Props) {
     moved.current = false;
     window.scrollTo(0, 0);
     heading.current?.focus();
-  }, [planOpen, heading]);
-  const open = (next: boolean) => {
+  }, [page, heading]);
+  const open = (next: ReportPage) => {
     moved.current = true;
-    onPlan(next);
+    onPage(next);
   };
 
   return (
@@ -139,16 +160,38 @@ export function DiagnosisScreen(props: Props) {
           <span className="report-kicker">
             {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
           </span>
-          {plan ? 'Tu plan de mejora financiera' : view.situation.headline}
+          {import.meta.env.DEV && showFuture
+            ? 'Planificación y futuro financiero'
+            : plan
+              ? 'Tu plan de mejora financiera'
+              : view.situation.headline}
         </h1>
         <button
           type="button"
           className={plan ? 'app-secondary' : 'app-primary'}
-          onClick={() => open(!plan)}
+          onClick={() =>
+            open(showFuture ? 'plan' : plan ? 'diagnosis' : 'plan')
+          }
         >
-          {plan ? 'Volver al diagnóstico' : 'Ver tu plan de mejora'}
+          {showFuture
+            ? 'Volver al plan'
+            : plan
+              ? 'Volver al diagnóstico'
+              : 'Ver tu plan de mejora'}
         </button>
-        {plan ? (
+        {import.meta.env.DEV && showFuture && FuturePlanningSection ? (
+          <Suspense fallback={null}>
+            <FuturePlanningSection
+              key={viewId(view)}
+              input={{ ...input, diagnosis }}
+              view={view}
+              answers={future}
+              onAnswers={onFuture}
+              personal={answering}
+              several={several}
+            />
+          </Suspense>
+        ) : plan ? (
           <>
             {/* A fresh tree per view: simulations do not carry over. */}
             <PlanReport
@@ -159,6 +202,22 @@ export function DiagnosisScreen(props: Props) {
             />
             {answering && (
               <Answers questionnaire={questionnaire} onOpen={onOpen} />
+            )}
+            {import.meta.env.DEV && FuturePlanningSection && (
+              <section aria-labelledby="future-entry">
+                <h2 id="future-entry">Planificación y futuro financiero</h2>
+                <p>
+                  Opcional y educativo. Lo primero sigue siendo tu plan de
+                  mejora.
+                </p>
+                <button
+                  type="button"
+                  className="app-link"
+                  onClick={() => open('future')}
+                >
+                  Abrir esta sección
+                </button>
+              </section>
             )}
           </>
         ) : (
@@ -178,7 +237,7 @@ export function DiagnosisScreen(props: Props) {
                   key={viewId(view)}
                   {...input}
                   perspective={view.perspective}
-                  onPlan={() => open(true)}
+                  onPlan={() => open('plan')}
                 />
               </Suspense>
             )}

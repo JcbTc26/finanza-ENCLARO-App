@@ -8,7 +8,13 @@ import {
   TOLERANCE_CONTRADICTION,
   TOLERANCE_WARNING,
 } from './assess';
-import { explanations, pathways, publicExplanations, sources } from './content';
+import {
+  explanations,
+  pathways,
+  publicExplanations,
+  publicPathways,
+  sources,
+} from './content';
 import { questions } from './questions';
 import type { OptionalAnswers, Readiness } from './types';
 
@@ -296,6 +302,22 @@ describe('contrato y contenido', () => {
     expect(
       publicExplanations([{ ...explanations[0]!, verified: false }]),
     ).toEqual([]);
+  });
+
+  it('el aprendizaje tiene un orden fijo, con fuentes europeas', () => {
+    expect(pathways.map((p) => p.id)).toEqual([
+      'stability',
+      'objectives',
+      'inflation',
+      'risk_return',
+      'diversification',
+      'liquidity',
+      'costs_loss',
+    ]);
+    expect(publicPathways()).toEqual(pathways);
+    for (const source of sources) {
+      expect(new URL(source.url).hostname).toMatch(/(\.es|europa\.eu)$/);
+    }
   });
 
   it('no habla de idoneidad, productos ni repartos, y el orden es fijo', () => {

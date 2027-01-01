@@ -38,7 +38,7 @@
 8. **P07 — Preparación financiera y riesgo para el largo plazo** (opcional para quien usa la app):
    - **P07.1 — Metodología:** [documento](P07.1-RISK-AND-FINANCIAL-READINESS.md). _R1–R7 aprobadas con condiciones; pendiente de revisión experta y legal._
    - **P07.2 — Motor de preparación:** `src/lib/readiness`. _Implementado; sin interfaz ni activación pública._
-   - **P07.3 — Interfaz opcional:** _No iniciada: requiere revisión experta y legal y autorización._
+   - **P07.3 — Interfaz opcional:** «Planificación y futuro financiero», tras el plan. _Implementada; solo vista previa de desarrollo. Publicarla requiere revisión experta y legal y autorización._
 
 9. **P08 — Preparación de despliegue** (antes numerada P05, P06 y P07): auditoría de accesibilidad, seguridad, rendimiento y políticas del alojamiento.
 

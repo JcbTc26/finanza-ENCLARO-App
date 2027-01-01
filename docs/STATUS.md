@@ -1,5 +1,15 @@
 # Estado
 
+## P07.3 (1 de enero de 2027)
+
+En local, sin commit ni despliegue.
+
+- Sección opcional «Planificación y futuro financiero» tras el plan: cuatro áreas independientes, diez preguntas opcionales y siete temas en orden fijo.
+- Solo en desarrollo, con `PUBLIC_READINESS_PREVIEW=true`; la compilación de producción no la incluye.
+- La fuente de costes de EE. UU. se sustituye por Finanzas para Todos y el Reglamento (UE) 2017/565.
+- Probado en un Pixel 8 Pro físico (Chrome), incluido «Acerca de».
+- Pendiente: revisión experta, financiera y legal; TalkBack, Safari, Firefox y personas.
+
 ## P07.2 y MON-01B (31 de diciembre de 2026)
 
 Publicado en `staging`; el motor no tiene pantallas y el apoyo no se muestra.

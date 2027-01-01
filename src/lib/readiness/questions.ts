@@ -31,7 +31,7 @@ export const questions: Question[] = [
   {
     id: 'rk_drop_reaction',
     group: 'tolerance',
-    text: 'Apartas 1.000 € y un año después valen 800 €. ¿Qué harías?',
+    text: 'Apartas 1.000\u00a0€ y un año después valen 800\u00a0€. ¿Qué harías?',
     options: opts(
       ['all', 'Sacarlo todo'],
       ['part', 'Sacar una parte'],
@@ -42,13 +42,13 @@ export const questions: Question[] = [
   {
     id: 'rk_drop_bearable',
     group: 'tolerance',
-    text: 'De 1.000 €, ¿qué bajada en un año podrías sobrellevar sin cambiar de planes?',
+    text: 'De 1.000\u00a0€, ¿qué bajada en un año podrías sobrellevar sin cambiar de planes?',
     options: opts(
       ['0', 'Ninguna'],
-      ['50', '50 €'],
-      ['100', '100 €'],
-      ['200', '200 €'],
-      ['more', 'Más de 200 €'],
+      ['50', '50\u00a0€'],
+      ['100', '100\u00a0€'],
+      ['200', '200\u00a0€'],
+      ['more', 'Más de 200\u00a0€'],
       unsure,
     ),
   },

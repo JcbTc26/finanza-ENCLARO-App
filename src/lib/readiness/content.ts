@@ -31,11 +31,10 @@ export const sources: Source[] = [
     read: '2026-12-31',
   },
   {
-    id: 'sec_fees',
-    title:
-      'SEC (EE. UU.): How Fees and Expenses Affect Your Investment Portfolio (en inglés)',
-    url: 'https://www.sec.gov/investor/alerts/ib_fees_expenses.pdf',
-    read: '2026-12-31',
+    id: 'eu_costs',
+    title: 'Reglamento Delegado (UE) 2017/565, artículo 50.10',
+    url: 'https://www.boe.es/doue/2017/087/L00001-00083.pdf',
+    read: '2027-01-01',
   },
 ];
 
@@ -71,9 +70,9 @@ export const explanations: Explanation[] = [
   {
     concept: 'costs',
     title: 'Gastos y comisiones',
-    text: 'Con el mismo resultado antes de gastos, cuanto más se paga cada año, menos queda. El efecto aumenta con el tiempo.',
+    text: 'Los gastos y comisiones reducen lo que se obtiene, y su efecto se acumula. Antes de decidir, conviene conocer su importe total.',
     verified: true,
-    sources: ['sec_fees'],
+    sources: ['fpt_steps', 'eu_costs'],
   },
   {
     concept: 'capital_loss',
@@ -88,48 +87,74 @@ export const explanations: Explanation[] = [
 export const pathways: Pathway[] = [
   {
     id: 'stability',
-    title: 'Estabilidad y protección',
-    explains: 'Cubrir lo básico, atrasos, deuda cara y colchón.',
+    title: 'Estabilidad financiera',
+    explains:
+      'Antes que el largo plazo van lo básico, los pagos al día, la deuda y un fondo para imprevistos. Como referencia, suele aconsejarse guardar entre 3 y 6 meses de gastos.',
     limit: 'Lleva tiempo y no siempre depende de uno mismo.',
     concepts: [],
+    verified: true,
+    sources: ['fpt_steps', 'fpt_2027'],
   },
   {
-    id: 'short_term',
-    title: 'Ahorrar para objetivos a corto plazo',
-    explains: 'Plazos, separar el dinero y tenerlo disponible.',
+    id: 'objectives',
+    title: 'Ahorro y objetivos',
+    explains:
+      'Cada objetivo tiene una cantidad y un plazo. El dinero que pueda hacer falta pronto conviene tenerlo disponible.',
     limit: 'Puede rendir menos que la subida de precios.',
-    concepts: ['liquidity'],
+    concepts: [],
+    verified: true,
+    sources: ['fpt_steps', 'fpt_invest'],
   },
   {
-    id: 'purchasing_power',
-    title: 'Conservar poder de compra',
-    explains: 'Qué es la inflación y qué efecto tiene.',
+    id: 'inflation',
+    title: 'Inflación y poder de compra',
+    explains: '',
     limit: 'Buscar más rendimiento exige asumir riesgo, sin garantía.',
     concepts: ['inflation'],
+    verified: true,
+    sources: ['ecb_inflation', 'fpt_invest'],
   },
   {
-    id: 'long_term',
-    title: 'Planificar a largo plazo',
-    explains: 'Objetivos, horizonte y constancia.',
-    limit: 'El plazo largo reduce la urgencia, pero no elimina el riesgo.',
-    concepts: [],
+    id: 'risk_return',
+    title: 'Riesgo y rentabilidad',
+    explains: '',
+    limit: 'Nadie puede asegurar un resultado.',
+    concepts: ['risk_return'],
+    verified: true,
+    sources: ['fpt_invest'],
   },
   {
     id: 'diversification',
     title: 'Diversificación',
-    explains: 'No depender de un solo resultado.',
+    explains: '',
     limit: 'No evita todas las pérdidas.',
     concepts: ['diversification'],
+    verified: true,
+    sources: ['fpt_steps'],
   },
   {
-    id: 'risks_costs',
-    title: 'Riesgos y costes de invertir',
-    explains: 'Riesgo y rentabilidad, liquidez, comisiones y pérdidas.',
+    id: 'liquidity',
+    title: 'Disponer del dinero',
+    explains: '',
+    limit: 'Que algo se venda rápido no evita perder dinero.',
+    concepts: ['liquidity'],
+    verified: true,
+    sources: ['fpt_steps'],
+  },
+  {
+    id: 'costs_loss',
+    title: 'Costes y pérdidas',
+    explains: '',
     limit: 'Se puede perder lo invertido.',
-    concepts: ['risk_return', 'liquidity', 'costs', 'capital_loss'],
+    concepts: ['costs', 'capital_loss'],
+    verified: true,
+    sources: ['fpt_steps', 'fpt_invest', 'eu_costs'],
   },
 ];
 
 /** What a public build may show: unverified content stays out. */
 export const publicExplanations = (list: Explanation[] = explanations) =>
   list.filter((e) => e.verified && e.sources.length > 0);
+
+export const publicPathways = (list: Pathway[] = pathways) =>
+  list.filter((p) => p.verified && p.sources.length > 0);

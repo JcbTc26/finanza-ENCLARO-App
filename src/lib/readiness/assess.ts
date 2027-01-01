@@ -72,7 +72,10 @@ const factor = (code: string, text: string, refs: string[] = []): Factor => ({
   text,
   refs,
 });
-const fromSignal = (s: Signal) => factor(s.rule, s.title, s.refs);
+const fromSignal = (s: Signal): Factor => ({
+  ...factor(s.rule, s.title, s.refs),
+  evidence: s.evidence,
+});
 const unique = (list: Factor[]) => [
   ...new Map(list.map((f) => [f.code, f])).values(),
 ];

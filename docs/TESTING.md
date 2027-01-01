@@ -297,3 +297,14 @@ Pixel 8 Pro real por ADB, Chrome, servidor de desarrollo, datos inventados. Sust
 ## P07.2 y MON-01B (31 de diciembre de 2026)
 
 Regresiones nuevas: escenarios A–F de P07.1, tolerancia y conocimientos sin efecto sobre preparación o capacidad, vistas idénticas con y sin respuestas personales, diagnóstico y plan intactos, textos sin productos ni idoneidad, puerta del apoyo (cumplimiento y plataforma) y `tests/e2e/about.spec.ts` (menú y teclado a 320, 375, 768 y 1280 px, axe). Tras compilar, comprueba a mano que `dist` no contiene el motor, la puntuación ni Ko-fi.
+
+## P07.3 (1 de enero de 2027)
+
+Vista previa: `PUBLIC_READINESS_PREVIEW=true` al arrancar `npm run dev` (las pruebas usan `window.enclaroReadinessPreview`). `tests/e2e/future.spec.ts` comprueba que no aparece sin pedirla, las cuatro áreas, teclado, respuestas, orden de los temas, axe y tamaños a 320, 375, 768 y 1280 px, que no se guarda ni se envía nada y la privacidad en hogar y combinado.
+
+| Comprobación                                          | Resultado |
+| ----------------------------------------------------- | --------- |
+| `check`, `lint`, `format:check`, `build`              | PASS      |
+| `npm test` (516, 1 omitida) y `test:e2e` (71)         | PASS      |
+| `dist` sin sección, motor, puntuación ni Ko-fi        | PASS      |
+| Pixel 8 Pro físico (Chrome, tres modos y «Acerca de») | PASS      |

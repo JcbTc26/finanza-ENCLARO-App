@@ -1,0 +1,38 @@
+/* P07.3: one reading column, no cards; details stay closed until asked for. */
+.future-state {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 1.25rem;
+  font-weight: var(--weight-bold);
+}
+.future fieldset {
+  margin-top: 1rem;
+}
+.future legend {
+  font-size: var(--text-body);
+  font-weight: var(--weight-semibold);
+}
+.future legend {
+  margin-bottom: 0.5rem;
+}
+.future-note:empty {
+  margin: 0;
+}
+.future-note {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.future-warning {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--color-accent);
+}
+.future-evidence {
+  display: block;
+  color: var(--color-text-muted);
+}
+.future-sources a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-primary);
+}

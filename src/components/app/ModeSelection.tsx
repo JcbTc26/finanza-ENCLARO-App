@@ -32,7 +32,8 @@ import { OverviewScreen } from './OverviewScreen';
 import { PrimaryAction } from './PrimaryAction';
 import { ProgressIndicator } from './ProgressIndicator';
 import { QuestionScreen } from './QuestionScreen';
-import { DiagnosisScreen } from './DiagnosisScreen';
+import { DiagnosisScreen, type ReportPage } from './DiagnosisScreen';
+import type { OptionalAnswers } from '../../lib/readiness/types';
 import { topicIntros } from './topics';
 import { SelectionCard } from './SelectionCard';
 import { useStepHistory } from './useStepHistory';
@@ -138,7 +139,11 @@ const perspectiveTitles: Record<Perspective, string> = {
 
 export function ModeSelection() {
   const { ready, index, heading, next, back } = useStepHistory();
-  const [planOpen, setPlanOpen] = useState(false);
+  const [page, setPage] = useState<ReportPage>('diagnosis');
+  // Optional P07.3 answers, per mode and in memory only.
+  const [future, setFuture] = useState<
+    Partial<Record<AssessmentMode, OptionalAnswers>>
+  >({});
   // Kept in memory only, as docs/PRIVACY.md requires: a reload clears it.
   const [mode, setMode] = useState<AssessmentMode | null>(null);
   // Optional, presentation only: it never reaches the questionnaire.
@@ -293,8 +298,10 @@ export function ModeSelection() {
         ) : (
           <DiagnosisScreen
             questionnaire={questionnaire}
-            planOpen={planOpen}
-            onPlan={setPlanOpen}
+            page={page}
+            onPage={setPage}
+            future={future[mode] ?? {}}
+            onFuture={(answers) => setFuture({ ...future, [mode]: answers })}
             name={firstNameSchema.safeParse(name).data ?? ''}
             heading={heading}
             onOpen={(id) => go(id, true)}

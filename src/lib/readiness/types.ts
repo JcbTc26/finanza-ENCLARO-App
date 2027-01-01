@@ -18,6 +18,8 @@ export interface Factor {
   text: string;
   /** `answer:`, `calc:` and `finding:` references, as in the diagnosis. */
   refs: string[];
+  /** Figures behind it, as the finding states them. */
+  evidence?: { label: string; value: string }[];
 }
 
 export interface Capacity {
@@ -75,7 +77,7 @@ export interface Question {
 export type OptionalAnswers = Partial<Record<QuestionId, string>>;
 
 export type SourceId =
-  'ecb_inflation' | 'fpt_steps' | 'fpt_invest' | 'fpt_2027' | 'sec_fees';
+  'ecb_inflation' | 'fpt_steps' | 'fpt_invest' | 'fpt_2027' | 'eu_costs';
 
 export interface Source {
   id: SourceId;
@@ -96,19 +98,24 @@ export interface Explanation {
 
 export type PathwayId =
   | 'stability'
-  | 'short_term'
-  | 'purchasing_power'
-  | 'long_term'
+  | 'objectives'
+  | 'inflation'
+  | 'risk_return'
   | 'diversification'
-  | 'risks_costs';
+  | 'liquidity'
+  | 'costs_loss';
 
 export interface Pathway {
   id: PathwayId;
   title: string;
+  /** Empty when the explanations of its concepts say it all. */
   explains: string;
   /** The limit or risk that is always said with it. */
   limit: string;
   concepts: Concept[];
+  /** False keeps it out of any public build. */
+  verified: boolean;
+  sources: SourceId[];
 }
 
 export interface Clarification {
