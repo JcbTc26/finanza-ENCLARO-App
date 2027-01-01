@@ -174,7 +174,7 @@ export function DiagnosisScreen(props: Props) {
         <h1 ref={heading} tabIndex={-1}>
           {section !== 'plan' && (
             <span className="report-kicker">
-              {!safe && name ? `${name}, este es t${whose.slice(1)}` : whose}
+              {!safe && name ? `${name}, ${greeting(whose)}` : whose}
             </span>
           )}
           {import.meta.env.DEV && showFuture
@@ -284,6 +284,12 @@ const pages = [
   ['plan', 'Plan'],
   ['answers', 'Respuestas'],
 ] as const;
+
+/** «Tu diagnóstico» and «Diagnóstico de tu hogar» take different articles. */
+const greeting = (title: string) =>
+  title.startsWith('Tu ')
+    ? `este es t${title.slice(1)}`
+    : `este es el d${title.slice(1)}`;
 
 /** Margin and coverage are already shown as figures right below. */
 function repeated(view: View, statement: Statement) {

@@ -614,3 +614,17 @@ test('los gastos no mensuales se pueden sumar por partes', async ({ page }) => {
   await next(page).click();
   await expect(unit).toHaveCount(0);
 });
+
+test('en modo hogar el saludo con nombre está bien escrito', async ({
+  page,
+}) => {
+  await page.goto('/evaluacion');
+  await page.getByRole('radio', { name: /^Finanzas familiares/ }).check();
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await page.getByRole('textbox', { name: 'Tu nombre (opcional)' }).fill('Ana');
+  await page.getByRole('button', { name: 'Empezar cuestionario' }).click();
+  await finish(page);
+  await expect(title(page)).toContainText(
+    'Ana, este es el diagnóstico de tu hogar',
+  );
+});
