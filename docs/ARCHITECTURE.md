@@ -87,6 +87,17 @@ Español de España (referencia) e inglés en-GB, en `src/lib/i18n`.
 - Permanece montado tras `print()` porque Android genera las páginas después y de nuevo al cambiar de papel.
 - Limitación: en Android el diálogo no respeta `@page { size: A4 }` (observado en el Pixel 8 Pro); la persona elige A4.
 
+## Financial manager (FM-01, simplified by FM-UX-01, not implemented)
+
+Full text in [FM-01](FM-01-FINANCIAL-MANAGER-SPEC.md#architecture-decisions).
+
+- Separate `/gestor` page and pure domain in `src/lib/manager`; the assessment does not change.
+- IndexedDB behind a storage port, so a native app can use SQLite later. Nothing is stored before explicit consent.
+- Encrypted backup (Web Crypto), restore, deletion and tested forward-only migrations ship with the first stored figure.
+- No new dependencies, backend, accounts, bank connections or network requests; `connect-src 'none'` stays.
+- Monthly granularity: money as integer cents and months, **no payment dates**; budgets are derived, never stored ([data model](FM-01-DATA-MODEL.md)).
+- TEMVI and calendar reminders are a deferred, optional extension ([INT-01](INT-01-TEMVI-INTEGRATION.md)).
+
 ## Limitaciones conocidas
 
 - El manifiesto de la aplicación instalada y los nombres oficiales de las fuentes siguen en español.

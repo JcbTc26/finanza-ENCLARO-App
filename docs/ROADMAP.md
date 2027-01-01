@@ -133,21 +133,37 @@ NOT STARTED: aplicación Android y Google Play, aplicación iOS y App Store, loc
 
 ## FIN-MANAGER: organizador de finanzas (después de la primera versión estable)
 
-NOT STARTED. Registrado el 1 de enero de 2027; no se implementa hasta publicar FINAL-RELEASE. Ampliaría ENCLARO de una evaluación puntual a un organizador personal y del hogar.
+Diseño simplificado con FM-UX-01 (1 de enero de 2027). Nada implementado; no se empieza antes de FINAL-RELEASE. Documentos: [especificación](FM-01-FINANCIAL-MANAGER-SPEC.md), [datos](FM-01-DATA-MODEL.md) y [experiencia de uso](FM-01-UX.md).
 
-| Fase  | Contenido                                   |
-| ----- | ------------------------------------------- |
-| FM-01 | Presupuestos mensuales por categoría        |
-| FM-02 | Ingresos y gastos recurrentes               |
-| FM-03 | Presupuestos anuales y reservas para gastos |
-| FM-04 | Calendario y vencimientos                   |
-| FM-05 | Previsión de tesorería y avisos             |
-| FM-06 | Gasto real frente a previsto                |
-| FM-07 | Objetivos de ahorro                         |
-| FM-08 | Evolución de la salud financiera            |
-| FM-09 | Exportación y copia de seguridad            |
+Cuatro secciones (Inicio, Presupuesto, Evolución y Ajustes); un movimiento pide concepto, importe y frecuencia.
+
+| Entrega  | Fase  | Contenido                                                                | Implementación |
+| -------- | ----- | ------------------------------------------------------------------------ | -------------- |
+| Diseño   | FM-01 | Especificación, modelo de datos y diseño de uso                          | COMPLETE       |
+| Primera  | FM-02 | Consentimiento, datos, movimientos, reutilizar evaluación, copia cifrada | NOT STARTED    |
+| Primera  | FM-03 | Presupuesto mensual y anual automático                                   | NOT STARTED    |
+| Primera  | FM-06 | Previsto frente a real                                                   | NOT STARTED    |
+| Segunda  | FM-07 | Objetivos de ahorro                                                      | NOT STARTED    |
+| Segunda  | FM-08 | Evolución financiera y saldo a fin de mes                                | NOT STARTED    |
+| Aplazada | FM-04 | Calendario y vencimientos                                                | NOT STARTED    |
+| Aplazada | FM-05 | Previsión diaria y avisos                                                | NOT STARTED    |
+| Incluida | FM-09 | Copia de seguridad, dentro de FM-02; CSV aplazado                        | NOT STARTED    |
 
 **Añadido tras QA-05 (solo registrado):** seguimiento de acciones, calendario de pagos, planificación de ingresos estacionales y seguimiento privado de la evolución financiera.
+
+## INT: interoperabilidad con TEMVI
+
+Extensión futura y opcional, aplazada por FM-UX-01. Diseño en [INT-01](INT-01-TEMVI-INTEGRATION.md). No se ha modificado TEMVI.
+
+| Fase   | Contenido                                               | Cambia TEMVI | Implementación |
+| ------ | ------------------------------------------------------- | ------------ | -------------- |
+| INT-01 | Diseño y formato de intercambio versión 1               | No           | COMPLETE       |
+| INT-02 | Exportar recordatorios a calendario (ICS)               | No           | NOT STARTED    |
+| INT-03 | Enlace de Android al formulario actual de TEMVI         | No           | NOT STARTED    |
+| INT-04 | TEMVI recibe el archivo versionado con confirmación     | Sí           | NOT STARTED    |
+| INT-05 | Prevención de duplicados en TEMVI                       | Sí           | NOT STARTED    |
+| INT-06 | Cambios y cancelaciones                                 | Sí           | NOT STARTED    |
+| INT-07 | Enlaces verificados y comprobación de extremo a extremo | Sí           | NOT STARTED    |
 
 **Principios:** móvil primero; mínima introducción manual; reutilizar datos de la evaluación solo con aprobación expresa; calcular solos los equivalentes periódicos y las reservas; distinguir previsto, reservado, pendiente y pagado; sin doble contabilidad; detectar faltas de liquidez antes del vencimiento; sin registro ni conexión bancaria obligatorios; presupuestos personales y del hogar; español e inglés.
 
