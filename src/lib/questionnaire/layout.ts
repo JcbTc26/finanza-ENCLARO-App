@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../i18n';
 import { groupHelp, groupTitles } from './catalog';
 import type { AssessmentMode } from '../assessment';
 import type { Context, GroupId, Question } from './types';
@@ -88,65 +89,79 @@ export function groupOf(
 type Title = (c: Context) => string;
 const home = (c: Context) => c.mode !== 'personal';
 const about = (self: string, other: string) => (c: Context) =>
-  c.instance.self ? self : other.replace('{x}', c.instance.label);
+  c.instance.self
+    ? String(self)
+    : String(other).replace('{x}', c.instance.label);
 const item = (c: Context) => c.instance.label.toLowerCase();
 
-const titles: Record<GroupId, Title> = {
+const titles: Record<GroupId, Title> = localised({
   ...(groupTitles as Record<GroupId, Title>),
-  debt: (c) => `Sobre esta deuda: ${item(c)}`,
-  home: () => 'Convivencia',
-  family: () => 'Organización del dinero en casa',
-  work: about('Tu trabajo y tus ingresos', 'Trabajo e ingresos de {x}'),
+  debt: (c) => t('questionnaire.layout.sobre_esta_deuda', item(c)),
+  home: () => t('questionnaire.layout.convivencia'),
+  family: () => t('questionnaire.layout.organizacion_del_dinero_en_casa'),
+  work: about(
+    msg('questionnaire.layout.tu_trabajo_y_tus_ingresos'),
+    msg('questionnaire.layout.trabajo_e_ingresos_de_x'),
+  ),
   incomeDetail: about(
-    'Más información sobre tus ingresos',
-    'Más información sobre los ingresos de {x}',
+    msg('questionnaire.layout.mas_informacion_sobre_tus_ingresos'),
+    msg('questionnaire.layout.mas_informacion_sobre_los_ingresos'),
   ),
-  pay: about('Tus ingresos netos', 'Ingresos netos de {x}'),
+  pay: about(
+    msg('questionnaire.layout.tus_ingresos_netos'),
+    msg('questionnaire.layout.ingresos_netos_de_x'),
+  ),
   incomeChange: about(
-    'El cambio que esperas',
-    'El cambio en los ingresos de {x}',
+    msg('questionnaire.layout.el_cambio_que_esperas'),
+    msg('questionnaire.layout.el_cambio_en_los_ingresos'),
   ),
-  annual: () => 'Gastos no mensuales',
+  annual: () => t('questionnaire.layout.gastos_no_mensuales'),
   outlook: about(
-    'Estabilidad de tus ingresos',
-    'Los ingresos de {x}, más adelante',
+    msg('questionnaire.layout.estabilidad_de_tus_ingresos'),
+    msg('questionnaire.layout.los_ingresos_de_x_mas'),
   ),
-  personal: about('Tus gastos personales', 'Gastos personales de {x}'),
-  debtTerms: (c) => `Condiciones de: ${item(c)}`,
-  debtOwner: (c) => `De quién es: ${item(c)}`,
+  personal: about(
+    msg('questionnaire.layout.tus_gastos_personales'),
+    msg('questionnaire.layout.gastos_personales_de_x'),
+  ),
+  debtTerms: (c) => t('questionnaire.layout.condiciones_de', item(c)),
+  debtOwner: (c) => t('questionnaire.layout.de_quien_es', item(c)),
   share: (c) => {
     const [thing = '', who = ''] = c.instance.label.split(' · ');
     return c.instance.self
-      ? `Tu parte de: ${thing.toLowerCase()}`
-      : `La parte de ${who} en: ${thing.toLowerCase()}`;
+      ? t('questionnaire.layout.tu_parte_de', thing.toLowerCase())
+      : t('questionnaire.layout.la_parte_de_en', who, thing.toLowerCase());
   },
-  others: () => 'Otras deudas y pagos',
-  credit: () => 'Cuando hace falta crédito',
-  cash: (c) => (home(c) ? 'Dinero disponible en casa' : 'Tu dinero'),
-  saving: () => 'Capacidad de ahorro',
-  restricted: () => 'Dinero que no se puede usar ya',
-  cushion: () => 'Para imprevistos',
-  assetCounts: () => '¿Cuántos hay de cada tipo?',
-  asset: (c) => `Sobre: ${item(c)}`,
-  habits: () => 'Hábitos de compra',
-  habits2: () => 'Gastos y cuentas',
-  habits3: () => 'Cómo te organizas',
-  resilience: () => 'Ante una bajada de ingresos',
-  support: () => 'Imprevistos y apoyos',
-  backup: () => 'Si falta un ingreso',
-  housingCost: () => 'Tu vivienda',
-  vehicle: () => 'El vehículo',
-  vehicleCost: () => 'Lo que cuesta el vehículo',
-  small: () => 'Compras pequeñas',
-  subscriptions: () => 'Suscripciones',
-  spendOut: () => 'Salidas y comida a domicilio',
-  spendBuy: () => 'Compras y vacaciones',
-  spendKeep: () => 'Compromisos y preferencias',
+  others: () => t('questionnaire.layout.otras_deudas_y_pagos'),
+  credit: () => t('questionnaire.layout.cuando_hace_falta_credito'),
+  cash: (c) =>
+    home(c)
+      ? t('questionnaire.layout.dinero_disponible_en_casa')
+      : t('questionnaire.layout.tu_dinero'),
+  saving: () => t('questionnaire.layout.capacidad_de_ahorro'),
+  restricted: () => t('questionnaire.layout.dinero_que_no_se_puede'),
+  cushion: () => t('questionnaire.layout.para_imprevistos'),
+  assetCounts: () => t('questionnaire.layout.cuantos_hay_de_cada_tipo'),
+  asset: (c) => t('questionnaire.layout.sobre', item(c)),
+  habits: () => t('questionnaire.layout.habitos_de_compra'),
+  habits2: () => t('questionnaire.layout.gastos_y_cuentas'),
+  habits3: () => t('questionnaire.layout.como_te_organizas'),
+  resilience: () => t('questionnaire.layout.ante_una_bajada_de_ingresos'),
+  support: () => t('questionnaire.layout.imprevistos_y_apoyos'),
+  backup: () => t('questionnaire.layout.si_falta_un_ingreso'),
+  housingCost: () => t('questionnaire.layout.tu_vivienda'),
+  vehicle: () => t('questionnaire.layout.el_vehiculo'),
+  vehicleCost: () => t('questionnaire.layout.lo_que_cuesta_el_vehiculo'),
+  small: () => t('questionnaire.layout.compras_pequenas'),
+  subscriptions: () => t('questionnaire.layout.suscripciones'),
+  spendOut: () => t('questionnaire.layout.salidas_y_comida_a_domicilio'),
+  spendBuy: () => t('questionnaire.layout.compras_y_vacaciones'),
+  spendKeep: () => t('questionnaire.layout.compromisos_y_preferencias'),
   season: about(
-    'Temporadas con menos ingresos',
-    'Meses de menores ingresos de {x}',
+    msg('questionnaire.layout.temporadas_con_menos_ingresos'),
+    msg('questionnaire.layout.meses_de_menores_ingresos_de'),
   ),
-};
+});
 export const titleOf = (group: GroupId, context: Context) =>
   titles[group](context);
 export const helpOf = (group: GroupId, context: Context) =>

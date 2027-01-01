@@ -6,7 +6,7 @@ Describe el código actual. No hace falta registrarse y no se pide correo ni tel
 
 - No tiene formularios ni campos.
 - No existe registro ni conexión con cuentas bancarias.
-- El código no incluye analítica ni píxeles, y no escribe cookies, `localStorage` ni `sessionStorage`.
+- El código no incluye analítica ni píxeles, y no escribe cookies ni `sessionStorage`. En `localStorage` solo guarda la preferencia de idioma (`enclaro-lang`, «es» o «en»), y solo si la persona la elige.
 - La fuente Manrope y las imágenes se sirven desde el mismo origen. Una prueba comprueba que la portada no hace peticiones a terceros.
 
 ## Selección de modo (`/evaluacion`)

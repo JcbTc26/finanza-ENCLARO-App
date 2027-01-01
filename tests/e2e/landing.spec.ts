@@ -20,9 +20,9 @@ test('los botones principales abren la evaluación', async ({ page }) => {
 
 test('la portada no pide datos ni guarda nada', async ({ page, context }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
-  await expect(
-    page.locator('form, input, select, textarea, button'),
-  ).toHaveCount(0);
+  await expect(page.locator('form, input, select, textarea')).toHaveCount(0);
+  // The only buttons choose the language.
+  await expect(page.locator('button:not([data-lang])')).toHaveCount(0);
   expect(await context.cookies()).toEqual([]);
   expect(
     await page.evaluate(() => localStorage.length + sessionStorage.length),

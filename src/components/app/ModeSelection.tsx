@@ -1,3 +1,5 @@
+import { useLocale } from '../../lib/i18n/useLocale';
+import { localised, msg, t } from '../../lib/i18n';
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import {
   assessmentModes,
@@ -50,11 +52,11 @@ interface Visit {
 }
 const emptySession: Session = { answers: {}, seen: new Set() };
 
-const stages: Record<Tier, string> = {
-  essential: 'Datos principales',
-  detail: 'Detalle',
-  extra: 'Opcionales',
-};
+const stages: Record<Tier, string> = localised({
+  essential: msg('mode_selection.datos_principales'),
+  detail: msg('mode_selection.detalle'),
+  extra: msg('mode_selection.opcionales'),
+});
 
 /** Topics of the current stage. The number of questions is never promised. */
 function Progress({ screens, screen }: { screens: Screen[]; screen: Screen }) {
@@ -78,7 +80,9 @@ function Progress({ screens, screen }: { screens: Screen[]; screen: Screen }) {
       current={current}
       total={topics.length}
       segments
-      label={clarifying ? name : `${name} (${current} de ${topics.length})`}
+      label={
+        clarifying ? name : t('mode_selection.de', name, current, topics.length)
+      }
     />
   );
 }
@@ -123,21 +127,29 @@ function margin(questionnaire: Questionnaire, seen: ReadonlySet<string>) {
   // With two views, the household one: it is safe to have others see it.
   const value = groups.at(-1)?.figures.find((f) => f.id === 'cashFlow')?.value;
   if (!value) return null;
-  const where = questionnaire.facts.mode === 'personal' ? '' : ' en casa';
-  return `con lo que has contado, al mes${where} queda ${value}.`;
+  const where =
+    questionnaire.facts.mode === 'personal' ? '' : t('mode_selection.en_casa');
+  return t('mode_selection.con_lo_que_has_contado', where, value);
 }
 
-const topicLists: Record<Perspective, string> = {
-  individual: 'Ingresos, gastos, deudas, ahorro y bienes.',
-  household: 'Quién vive en casa, qué entra, qué sale, deudas y ahorro.',
-};
+const topicLists: Record<Perspective, string> = localised({
+  individual: msg('mode_selection.ingresos_gastos_deudas_ahorro_y'),
+  household: msg('mode_selection.quien_vive_en_casa_que'),
+});
 
-const perspectiveTitles: Record<Perspective, string> = {
-  individual: 'Sobre ti',
-  household: 'Sobre tu hogar',
-};
+const perspectiveTitles: Record<Perspective, string> = localised({
+  individual: msg('mode_selection.sobre_ti'),
+  household: msg('mode_selection.sobre_tu_hogar'),
+});
 
+/**
+ * Owns the whole assessment. Privacy boundary: mode, name and answers exist
+ * only in this component's state. Never write them to storage, the URL or
+ * history, and never send them anywhere (docs/PRIVACY.md).
+ */
 export function ModeSelection() {
+  // Everything below is rebuilt from the answers in the language in use.
+  useLocale();
   const { ready, index, heading, next, back } = useStepHistory();
   const [page, setPage] = useState<ReportPage>('diagnosis');
   // Optional P07.3 answers, per mode and in memory only.
@@ -248,17 +260,20 @@ export function ModeSelection() {
               {around?.intro && (
                 <div className="app-topic" id="topic-intro">
                   {around.done && (
-                    <p className="app-topic__done">{around.done}: hecho.</p>
+                    <p className="app-topic__done">
+                      {around.done}
+                      {t('mode_selection.hecho')}
+                    </p>
                   )}
                   <p>{around.intro}</p>
                   {step.question.section === 'Q05' && early && (
                     <p>
-                      <strong>Adelanto:</strong> {early}
+                      <strong>{t('mode_selection.adelanto')}</strong> {early}
                     </p>
                   )}
                   {around.newStage && (
                     <p className="app-topic__note">
-                      Si cierras o recargas la página, pierdes las respuestas.
+                      {t('mode_selection.si_cierras_o_recargas_la')}
                     </p>
                   )}
                 </div>
@@ -316,7 +331,7 @@ export function ModeSelection() {
     <div className="app-screen app-screen--modes">
       <AppHeader exitHref="/" onBack={chosen ? back : undefined} />
       <p className="app-notice">
-        Si cierras o recargas la página, pierdes las respuestas.
+        {t('mode_selection.si_cierras_o_recargas_la')}
       </p>
       {chosen ? (
         <>
@@ -324,20 +339,19 @@ export function ModeSelection() {
             <h1 ref={heading} tabIndex={-1}>
               {chosen.title}
             </h1>
-            <p>La evaluación tiene tres partes:</p>
+            <p>{t('mode_selection.la_evaluacion_tiene_tres_partes')}</p>
             <ol className="app-steps">
-              <li>Datos principales.</li>
-              <li>Un resumen provisional.</li>
-              <li>Información adicional, si hace falta.</li>
+              <li>{t('mode_selection.datos_principales_2')}</li>
+              <li>{t('mode_selection.un_resumen_provisional')}</li>
+              <li>{t('mode_selection.informacion_adicional_si_hace_falta')}</li>
             </ol>
-            <p>
-              Si no sabes un dato o prefieres no darlo, puedes decirlo. Ayuda
-              tener a mano una nómina o el extracto del banco.
-            </p>
+            <p>{t('mode_selection.si_no_sabes_un_dato')}</p>
             <div className="app-field">
-              <label htmlFor="first-name">Tu nombre (opcional)</label>
+              <label htmlFor="first-name">
+                {t('mode_selection.tu_nombre_opcional')}
+              </label>
               <p id="first-name-help" className="app-muted">
-                Solo sirve para dirigirnos a ti. No se guarda ni se envía.
+                {t('mode_selection.solo_sirve_para_dirigirnos_a')}
               </p>
               <input
                 id="first-name"
@@ -357,17 +371,19 @@ export function ModeSelection() {
             ))}
             {chosen.crossAnalyses.length > 0 && (
               <section>
-                <h2>Comparación</h2>
-                <p>Tus cifras frente a las del hogar.</p>
+                <h2>{t('mode_selection.comparacion')}</h2>
+                <p>{t('mode_selection.tus_cifras_frente_a_las')}</p>
               </section>
             )}
           </main>
           <BottomActionArea>
             <PrimaryAction type="button" onClick={start}>
-              {started ? 'Continuar cuestionario' : 'Empezar cuestionario'}
+              {started
+                ? t('mode_selection.continuar_cuestionario')
+                : t('mode_selection.empezar_cuestionario')}
             </PrimaryAction>
             <a className="app-secondary" href="/">
-              Volver a la portada
+              {t('mode_selection.volver_a_la_portada')}
             </a>
           </BottomActionArea>
         </>
@@ -377,11 +393,11 @@ export function ModeSelection() {
             <fieldset disabled={!ready} aria-describedby="mode-help">
               <legend>
                 <h1 ref={heading} tabIndex={-1}>
-                  ¿Qué situación financiera quieres evaluar?
+                  {t('mode_selection.que_situacion_financiera_quieres_evaluar')}
                 </h1>
               </legend>
               <p className="app-lead" id="mode-help">
-                Elige una opción.
+                {t('mode_selection.elige_una_opcion')}
               </p>
               {assessmentModes.map((id) => (
                 <SelectionCard
@@ -398,20 +414,20 @@ export function ModeSelection() {
               ))}
             </fieldset>
             <noscript>
-              <p>Para elegir una opción necesitas activar JavaScript.</p>
+              <p>{t('mode_selection.para_elegir_una_opcion_necesitas')}</p>
             </noscript>
           </main>
           <BottomActionArea>
             {!mode && (
               <p className="app-actions__hint" id="continue-help">
-                Elige una opción para continuar.
+                {t('mode_selection.elige_una_opcion_para_continuar')}
               </p>
             )}
             <PrimaryAction
               disabled={!ready || !mode}
               aria-describedby={mode ? undefined : 'continue-help'}
             >
-              Continuar
+              {t('mode_selection.continuar')}
             </PrimaryAction>
           </BottomActionArea>
         </form>

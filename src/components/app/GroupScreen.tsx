@@ -1,5 +1,9 @@
+import { localDecimal } from '../../lib/i18n/decimal';
+import { useCurrentLocale } from '../../lib/i18n/useLocale';
+import { localised, msg, t } from '../../lib/i18n';
 import {
   useState,
+  useEffect,
   type KeyboardEvent,
   type Ref,
   type SyntheticEvent,
@@ -36,10 +40,10 @@ interface Props {
   onSubmit: (given: Given) => void;
 }
 
-const yesNo = [
-  { id: 'yes', label: 'Sí' },
-  { id: 'no', label: 'No' },
-];
+const yesNo = localised([
+  { id: 'yes', label: msg('group_screen.si') },
+  { id: 'no', label: msg('common.no') },
+]);
 const isChoice = (step: Step) =>
   ['single', 'multi', 'yesno'].includes(step.question.type);
 const chosen = (draft: Draft) => (draft.text ? draft.text.split(',') : []);
@@ -83,7 +87,7 @@ export function GroupScreen(props: Props) {
   const note = (step: Step) =>
     [
       step.help !== screen.help && step.help,
-      !allOptional && !step.question.required && 'Opcional.',
+      !allOptional && !step.question.required && t('group_screen.opcional'),
     ]
       .filter(Boolean)
       .join(' ');
@@ -95,6 +99,21 @@ export function GroupScreen(props: Props) {
     });
     setErrors({ ...errors, [step.id]: '' });
   };
+
+  const locale = useCurrentLocale();
+  // Messages already on screen follow the language.
+  useEffect(() => {
+    setErrors((now) =>
+      Object.fromEntries(
+        steps
+          .filter((step) => now[step.id])
+          .map((step) => [
+            step.id,
+            validate(step, answerFrom(step, read(step))) ?? '',
+          ]),
+      ),
+    );
+  }, [locale]); // only a language change rewrites them
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -203,7 +222,7 @@ export function GroupScreen(props: Props) {
                 );
               }}
             >
-              <option value="">Elige una opción</option>
+              <option value="">{t('group_screen.elige_una_opcion')}</option>
               {options.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.label}
@@ -281,11 +300,11 @@ export function GroupScreen(props: Props) {
           <div
             className="app-statuses app-breakdown__mode"
             role="group"
-            aria-label={`Cómo indicarlo: ${label}`}
+            aria-label={t('group_screen.como_indicarlo', label)}
           >
             {[
-              [false, 'Sé el total'],
-              [true, 'Calcularlo por partes'],
+              [false, t('group_screen.se_el_total')],
+              [true, t('group_screen.calcularlo_por_partes')],
             ].map(([split, text]) => (
               <button
                 key={String(text)}
@@ -328,7 +347,9 @@ export function GroupScreen(props: Props) {
               {...inputProps}
               id={id}
               label={
-                type === 'percent' && max !== 100 ? `${label} (en %)` : label
+                type === 'percent' && max !== 100
+                  ? t('common.en_porcentaje', label)
+                  : label
               }
               hint={draft.status ? statusLabels[draft.status] : help}
               error={errors[step.id] ?? ''}
@@ -340,15 +361,18 @@ export function GroupScreen(props: Props) {
                     ? 'numeric'
                     : 'text'
               }
-              value={draft.text}
+              value={localDecimal(draft.text)}
               onChange={(e) =>
-                change(step, { status: null, text: e.target.value })
+                change(step, {
+                  status: null,
+                  text: localDecimal(e.target.value),
+                })
               }
               suffix={money ? '€' : type === 'percent' ? '%' : undefined}
               after={
                 offered.length > 1 && (
                   <select
-                    aria-label={`Cada cuánto: ${label}`}
+                    aria-label={t('group_screen.cada_cuanto', label)}
                     value={draft.period}
                     onChange={(e) =>
                       change(step, { period: e.target.value as Period })
@@ -367,8 +391,8 @@ export function GroupScreen(props: Props) {
               <FormField
                 {...inputProps}
                 id={`${id}-times`}
-                label="Pagas al año"
-                hint="Por ejemplo: 15"
+                label={t('group_screen.pagas_al_ano')}
+                hint={t('group_screen.por_ejemplo_15')}
                 error=""
                 inputMode="numeric"
                 value={draft.times}
@@ -383,7 +407,9 @@ export function GroupScreen(props: Props) {
             open={draft.range || Boolean(draft.status) || undefined}
           >
             <summary>
-              {money ? '¿No tienes la cifra?' : '¿No lo tienes claro?'}
+              {money
+                ? t('group_screen.no_tienes_la_cifra')
+                : t('group_screen.no_lo_tienes_claro')}
               <span className="app-sr-only">: {label}</span>
             </summary>
             {money && (
@@ -393,28 +419,31 @@ export function GroupScreen(props: Props) {
                   checked={draft.range}
                   onChange={() => change(step, { range: !draft.range })}
                 />
-                Dar un intervalo
+                {t('group_screen.dar_un_intervalo')}
               </label>
             )}
             {draft.range && !draft.split && (
               <FormField
                 {...inputProps}
                 id={`${id}-max`}
-                label="Máximo en euros"
-                hint="Arriba, la cantidad más baja probable."
+                label={t('group_screen.maximo_en_euros')}
+                hint={t('group_screen.arriba_la_cantidad_mas_baja')}
                 error=""
                 suffix="€"
                 inputMode="decimal"
-                value={draft.max}
+                value={localDecimal(draft.max)}
                 onChange={(e) =>
-                  change(step, { status: null, max: e.target.value })
+                  change(step, {
+                    status: null,
+                    max: localDecimal(e.target.value),
+                  })
                 }
               />
             )}
             <div
               className="app-statuses"
               role="group"
-              aria-label={`Si no puedes dar el dato: ${label}`}
+              aria-label={t('group_screen.si_no_puedes_dar_el', label)}
             >
               {step.question.allow?.map((status) => (
                 <button
@@ -448,11 +477,14 @@ export function GroupScreen(props: Props) {
         </h1>
         {screen.help && <p className="app-lead">{screen.help}</p>}
         {allOptional && (
-          <p className="app-muted">Todo en esta pantalla es opcional.</p>
+          <p className="app-muted">
+            {t('group_screen.todo_en_esta_pantalla_es')}
+          </p>
         )}
         {steps[0]?.reason && showReason && (
           <p className="app-reason">
-            Te lo preguntamos porque {steps[0].reason}.
+            {t('group_screen.te_lo_preguntamos_porque')}
+            {steps[0].reason}.
           </p>
         )}
         {steps.map((step, i) =>
@@ -460,7 +492,7 @@ export function GroupScreen(props: Props) {
         )}
       </main>
       <BottomActionArea>
-        <PrimaryAction>Continuar</PrimaryAction>
+        <PrimaryAction>{t('group_screen.continuar')}</PrimaryAction>
       </BottomActionArea>
     </form>
   );

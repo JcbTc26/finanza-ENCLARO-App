@@ -19,6 +19,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:4321',
+    // The suite reads the Spanish texts; i18n.spec.ts covers English.
+    locale: 'es-ES',
     trace: 'on-first-retry',
     ...devices['Desktop Chrome'],
   },

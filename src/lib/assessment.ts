@@ -1,3 +1,4 @@
+import { localised, msg } from './i18n';
 /**
  * Assessment-mode domain model. Framework independent: no DOM, no React.
  * It describes what each mode will need; it holds no questions, calculations
@@ -9,24 +10,24 @@ export type AssessmentMode = (typeof assessmentModes)[number];
 export type Perspective = 'individual' | 'household';
 
 /** Information areas per perspective. Areas are topics, not questions. */
-export const informationAreas = {
+export const informationAreas = localised({
   individual: [
-    'Ingresos personales',
-    'Gastos personales',
-    'Deudas personales',
-    'Ahorro y liquidez',
-    'Patrimonio y obligaciones',
+    msg('assessment.ingresos_personales'),
+    msg('assessment.gastos_personales'),
+    msg('assessment.deudas_personales'),
+    msg('assessment.ahorro_y_liquidez'),
+    msg('assessment.patrimonio_y_obligaciones'),
   ],
   household: [
-    'Miembros del hogar',
-    'Fuentes de ingresos de cada persona',
-    'Gastos compartidos y personales',
-    'Deudas individuales y compartidas',
-    'Ahorro del hogar',
-    'Patrimonio individual y compartido',
-    'Personas dependientes y obligaciones del hogar',
+    msg('assessment.miembros_del_hogar'),
+    msg('assessment.fuentes_de_ingresos_de_cada'),
+    msg('assessment.gastos_compartidos_y_personales'),
+    msg('assessment.deudas_individuales_y_compartidas'),
+    msg('assessment.ahorro_del_hogar'),
+    msg('assessment.patrimonio_individual_y_compartido'),
+    msg('assessment.personas_dependientes_y_obligaciones_del'),
   ],
-} as const satisfies Record<Perspective, readonly string[]>;
+} as const satisfies Record<Perspective, readonly string[]>);
 
 export interface ModeDefinition {
   title: string;
@@ -38,32 +39,33 @@ export interface ModeDefinition {
   crossAnalyses: readonly string[];
 }
 
-export const modeDefinitions: Record<AssessmentMode, ModeDefinition> = {
-  personal: {
-    title: 'Finanzas personales',
-    description: 'Solo tus ingresos, gastos, deudas y ahorro.',
-    summary: 'Tus ingresos, gastos, deudas, ahorro y patrimonio.',
-    perspectives: ['individual'],
-    crossAnalyses: [],
-  },
-  household: {
-    title: 'Finanzas familiares',
-    description: 'La economía de tu hogar y de quienes viven en él.',
-    summary: 'Miembros, ingresos, gastos, deudas, ahorro y dependientes.',
-    perspectives: ['household'],
-    crossAnalyses: [],
-  },
-  combined: {
-    title: 'Evaluación personal y familiar',
-    description: 'Tus finanzas y las del hogar, por separado y comparadas.',
-    summary: 'Tu diagnóstico, el del hogar y cómo se relacionan.',
-    perspectives: ['individual', 'household'],
-    crossAnalyses: [
-      'Comparación entre tus finanzas y las del hogar',
-      'Dependencias y desequilibrios financieros',
-    ],
-  },
-};
+export const modeDefinitions: Record<AssessmentMode, ModeDefinition> =
+  localised({
+    personal: {
+      title: msg('assessment.finanzas_personales'),
+      description: msg('assessment.solo_tus_ingresos_gastos_deudas'),
+      summary: msg('assessment.tus_ingresos_gastos_deudas_ahorro'),
+      perspectives: ['individual'],
+      crossAnalyses: [],
+    },
+    household: {
+      title: msg('assessment.finanzas_familiares'),
+      description: msg('assessment.la_economia_de_tu_hogar'),
+      summary: msg('assessment.miembros_ingresos_gastos_deudas_ahorro'),
+      perspectives: ['household'],
+      crossAnalyses: [],
+    },
+    combined: {
+      title: msg('assessment.evaluacion_personal_y_familiar'),
+      description: msg('assessment.tus_finanzas_y_las_del'),
+      summary: msg('assessment.tu_diagnostico_el_del_hogar'),
+      perspectives: ['individual', 'household'],
+      crossAnalyses: [
+        msg('assessment.comparacion_entre_tus_finanzas_y'),
+        msg('assessment.dependencias_y_desequilibrios_financieros'),
+      ],
+    },
+  });
 
 export function isAssessmentMode(value: unknown): value is AssessmentMode {
   return assessmentModes.includes(value as AssessmentMode);

@@ -1,4 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { localDecimal } from '../../lib/i18n/decimal';
+import { useCurrentLocale } from '../../lib/i18n/useLocale';
+import { localised, msg, t, type MessageId } from '../../lib/i18n';
+import { useEffect, useState, type FormEvent } from 'react';
 import { euros } from '../../lib/detection/base';
 import type { SpendingItem } from '../../lib/detection/spending';
 import { monthsText } from '../../lib/diagnosis/insights';
@@ -15,6 +18,7 @@ import {
   combine,
   improveIncome,
   reduceSpending,
+  type LiquiditySimulation,
   type Simulation,
 } from '../../lib/plan/simulate';
 import type { PlanDebt, PlanView, SimulationId } from '../../lib/plan/types';
@@ -50,12 +54,40 @@ interface Outcome {
 }
 
 const signed = ({ min, max }: Range) =>
-  min === max ? formatEuros(min) : `${formatEuros(min)} a ${formatEuros(max)}`;
+  min === max
+    ? formatEuros(min)
+    : t('plan_simulations.entre_y', formatEuros(min), formatEuros(max));
 
 const span = (r: Range) =>
-  r.min === r.max ? `${r.min}` : `entre ${r.min} y ${r.max}`;
+  r.min === r.max ? `${r.min}` : t('plan_simulations.entre_y', r.min, r.max);
 
 const text = (value: number) => (value / 100).toFixed(2).replace('.', ',');
+
+/**
+ * Money put aside is not money lost: free margin, monthly saving and what it
+ * adds up to are shown apart from any change in spending or income.
+ */
+function saving(view: PlanView, result: Simulation, aside: number): Outcome {
+  const { margin } = view.baseline;
+  const other = {
+    min: result.change!.min + aside,
+    max: result.change!.max + aside,
+  };
+  const lines: [string, string][] = [];
+  if (margin) lines.push([t('saving.margin_today'), signed(margin)]);
+  if (other.min || other.max)
+    lines.push([t('saving.other_change'), signed(other)]);
+  lines.push([t('saving.set_aside'), formatEuros(aside)]);
+  if (result.margin)
+    lines.push([t('saving.free_after'), signed(result.margin)]);
+  lines.push([t('saving.accumulated'), formatEuros(aside * 12)]);
+  return {
+    lines,
+    warnings: result.warnings,
+    assumptions: [...result.assumptions, t('saving.not_spent')],
+    simulation: result,
+  };
+}
 
 /** What changes in the month, next to what is true today. */
 function monthly(view: PlanView, result: Simulation): Outcome {
@@ -65,14 +97,19 @@ function monthly(view: PlanView, result: Simulation): Outcome {
   const { margin } = view.baseline;
   const change = result.change!;
   const lines: [string, string][] = [];
-  if (margin) lines.push(['Hoy, margen mensual real', signed(margin)]);
+  if (result.setAside) return saving(view, result, result.setAside);
+  if (margin)
+    lines.push([t('plan_simulations.hoy_margen_mensual_real'), signed(margin)]);
   if (result.margin) {
-    lines.push(['En la simulación, margen mensual', signed(result.margin)]);
+    lines.push([
+      t('plan_simulations.en_la_simulacion_margen_mensual'),
+      signed(result.margin),
+    ]);
   }
   lines.push(
-    ['Diferencia al mes', signed(change)],
+    [t('plan_simulations.diferencia_al_mes'), signed(change)],
     [
-      'Diferencia al año',
+      t('plan_simulations.diferencia_al_ano'),
       signed({ min: change.min * 12, max: change.max * 12 }),
     ],
   );
@@ -89,8 +126,10 @@ const payback = (r: Range | null, oneOff: number | undefined) =>
     ? []
     : ([
         [
-          'Recuperar el coste del cambio',
-          r ? `${span(r)} meses` : 'No se recupera con estas cifras',
+          t('plan_simulations.recuperar_el_coste_del_cambio'),
+          r
+            ? t('common.meses', span(r))
+            : t('plan_simulations.no_se_recupera_con_estas'),
         ],
       ] as [string, string][]);
 
@@ -107,22 +146,31 @@ function Form(props: {
       fields.map((f) => [f.name, f.initial ? text(f.initial) : '']),
     ),
   );
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [errors, setErrors] = useState<Record<string, MessageId>>({});
+  // The figures last simulated, not the sentences: those are formed on each
+  // render and so follow the language.
+  const [ran, setRan] = useState<Values | null>(null);
+  const outcome = ran ? run(ran) : null;
+  const locale = useCurrentLocale();
 
-  const show = (next: Outcome | null) => {
-    setOutcome(next);
-    onResult(next);
+  const show = (next: Values | null) => {
+    setRan(next);
+    onResult(next ? run(next) : null);
   };
+  // The combined total keeps what each form reported: report it again.
+  useEffect(() => {
+    if (ran) onResult(run(ran));
+  }, [locale]); // only a language change needs it
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values: Values = {};
-    const wrong: Record<string, string> = {};
+    const wrong: Record<string, MessageId> = {};
     for (const field of fields) {
       const raw = (typed[field.name] ?? '').trim();
       if (!raw) {
-        if (!field.optional) wrong[field.name] = 'Escribe una cifra.';
+        if (!field.optional)
+          wrong[field.name] = 'plan_simulations.escribe_una_cifra';
         continue;
       }
       const read =
@@ -131,11 +179,12 @@ function Form(props: {
             ? Number(raw)
             : null
           : parseAmount(raw);
-      if (read === null) wrong[field.name] = 'Escribe una cifra válida.';
+      if (read === null)
+        wrong[field.name] = 'plan_simulations.escribe_una_cifra_valida';
       else values[field.name] = read;
     }
     setErrors(wrong);
-    show(Object.keys(wrong).length ? null : run(values));
+    show(Object.keys(wrong).length ? null : values);
   }
 
   return (
@@ -151,7 +200,9 @@ function Form(props: {
               {field.type === 'percent' ? ' (%)' : ''}
               {field.type === undefined ? ' (€)' : ''}
               {field.optional && (
-                <span className="app-field__detail"> Opcional</span>
+                <span className="app-field__detail">
+                  {t('plan_simulations.opcional')}
+                </span>
               )}
             </label>
             <input
@@ -159,11 +210,14 @@ function Form(props: {
               type="text"
               inputMode={field.type === 'count' ? 'numeric' : 'decimal'}
               autoComplete="off"
-              value={typed[field.name] ?? ''}
+              value={localDecimal(typed[field.name] ?? '')}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? `${input}-error` : undefined}
               onChange={(event) => {
-                setTyped({ ...typed, [field.name]: event.target.value });
+                setTyped({
+                  ...typed,
+                  [field.name]: localDecimal(event.target.value),
+                });
                 // An old result must not sit next to new figures.
                 if (outcome) show(null);
               }}
@@ -171,14 +225,14 @@ function Form(props: {
             {field.detail && <p className="app-muted">{field.detail}</p>}
             {error && (
               <p className="app-error" id={`${input}-error`} role="alert">
-                {error}
+                {t(error)}
               </p>
             )}
           </div>
         );
       })}
       <button type="submit" className="app-secondary">
-        Simular
+        {t('plan_simulations.simular')}
       </button>
       <div aria-live="polite">{outcome && <Result outcome={outcome} />}</div>
     </form>
@@ -191,8 +245,8 @@ function Result({ outcome }: { outcome: Outcome }) {
     <div className="plan-result">
       <p className="plan-result__tag">
         {possible
-          ? 'Resultado simulado: no es tu situación actual'
-          : 'No se puede calcular'}
+          ? t('plan_simulations.resultado_simulado_no_es_tu')
+          : t('plan_simulations.no_se_puede_calcular')}
       </p>
       {possible && (
         <dl className="report-evidence">
@@ -269,20 +323,20 @@ function Recurring({ view, onResult }: Common) {
       {scenarios.length > 0 && (
         <div data-scenarios>
           <p className="app-muted">
-            Escenarios hipotéticos para comparar. No son ahorro conseguido y no
-            se suman entre sí.
+            {t('plan_simulations.escenarios_hipoteticos_para_comparar_no')}
           </p>
           <dl className="report-evidence">
             {scenarios.map((s) => (
               <div key={s.id}>
                 <dt>{s.label}</dt>
                 <dd>
-                  {euros(s.monthly)} al mes ·{' '}
+                  {euros(s.monthly)}
+                  {t('plan_simulations.al_mes')}{' '}
                   {euros({
                     min: s.monthly.min * 12,
                     max: s.monthly.max * 12,
                   })}{' '}
-                  al año
+                  {t('plan_simulations.al_ano')}
                 </dd>
               </div>
             ))}
@@ -295,9 +349,12 @@ function Recurring({ view, onResult }: Common) {
           name: i.id,
           label:
             i.class === 'optimisable'
-              ? `${i.label}: cuánto menos con una opción más barata`
-              : `Cuánto reducirías en ${i.label.toLowerCase()} al mes`,
-          detail: `Hoy: ${euros(i.amount)} al mes.`,
+              ? t('plan_simulations.cuanto_menos_con_una_opcion', i.label)
+              : t(
+                  'plan_simulations.cuanto_reducirias_en_al_mes',
+                  i.label.toLowerCase(),
+                ),
+          detail: t('plan_simulations.hoy_al_mes', euros(i.amount)),
           optional: true,
         }))}
         onResult={onResult}
@@ -319,17 +376,30 @@ function Housing({ view, onResult }: Common) {
   const now = view.baseline.costs.housing;
   return (
     <>
-      {now && <p className="app-muted">Hoy: {euros(now)} al mes.</p>}
+      {now && (
+        <p className="app-muted">
+          {t('plan_simulations.hoy')}
+          {euros(now)}
+          {t('plan_simulations.al_mes_2')}
+        </p>
+      )}
       <Form
         id="sim-housing"
         fields={[
-          { name: 'next', label: 'Nuevo coste mensual de la vivienda' },
+          {
+            name: 'next',
+            label: t('plan_simulations.nuevo_coste_mensual_de_la'),
+          },
           {
             name: 'more',
-            label: 'Otros gastos nuevos al mes',
+            label: t('plan_simulations.otros_gastos_nuevos_al_mes'),
             optional: true,
           },
-          { name: 'oneOff', label: 'Coste de hacer el cambio', optional: true },
+          {
+            name: 'oneOff',
+            label: t('plan_simulations.coste_de_hacer_el_cambio'),
+            optional: true,
+          },
         ]}
         onResult={onResult}
         run={(v) => {
@@ -354,10 +424,25 @@ function Vehicle({ view, onResult }: Common) {
     <Form
       id="sim-vehicle"
       fields={[
-        { name: 'alternative', label: 'Coste mensual de la alternativa' },
-        { name: 'sale', label: 'Precio de venta', optional: true },
-        { name: 'owed', label: 'Deuda pendiente del vehículo', optional: true },
-        { name: 'oneOff', label: 'Coste de hacer el cambio', optional: true },
+        {
+          name: 'alternative',
+          label: t('plan_simulations.coste_mensual_de_la_alternativa'),
+        },
+        {
+          name: 'sale',
+          label: t('plan_simulations.precio_de_venta'),
+          optional: true,
+        },
+        {
+          name: 'owed',
+          label: t('plan_simulations.deuda_pendiente_del_vehiculo'),
+          optional: true,
+        },
+        {
+          name: 'oneOff',
+          label: t('plan_simulations.coste_de_hacer_el_cambio'),
+          optional: true,
+        },
       ]}
       onResult={onResult}
       run={(v) => {
@@ -372,7 +457,7 @@ function Vehicle({ view, onResult }: Common) {
           out.lines.push(...payback(result.paybackMonths, v.oneOff));
           if (result.debtLeft) {
             out.lines.push([
-              'Deuda que quedaría',
+              t('plan_simulations.deuda_que_quedaria'),
               formatEuros(result.debtLeft),
             ]);
           }
@@ -387,30 +472,61 @@ function Income({ view, onResult }: Common) {
   return (
     <Form
       id="sim-income"
-      fields={[{ name: 'extra', label: 'Ingresos netos adicionales al mes' }]}
+      fields={[
+        {
+          name: 'extra',
+          label: t('plan_simulations.ingresos_netos_adicionales_al_mes'),
+        },
+      ]}
       onResult={onResult}
       run={(v) => monthly(view, improveIncome(view.baseline, v.extra!))}
     />
   );
 }
 
+/** Target, available money, gap and upcoming payment, one line each. */
+function reserve(
+  view: PlanView,
+  result: LiquiditySimulation,
+): [string, string][] {
+  const { cash, upcoming, referenceMonths } = view.baseline;
+  const months = (r: Range) => t('common.meses', span(r));
+  const lines: [string, string][] = [
+    [t('reserve.target', referenceMonths), euros(result.target!)],
+    [t('reserve.available'), euros(cash!)],
+    [t('reserve.shortfall'), euros(result.reserveShortfall!)],
+  ];
+  if (upcoming?.max) {
+    lines.push([t('reserve.upcoming'), euros(upcoming)]);
+    lines.push([t('reserve.combined'), euros(result.shortfall!)]);
+  }
+  if (result.reserveShortfall!.max === 0) {
+    lines.push([t('reserve.time'), t('reserve.covered')]);
+  } else {
+    lines.push([t('reserve.time'), months(result.reserveMonths!)]);
+  }
+  if (upcoming?.max && result.shortfall!.max > 0) {
+    lines.push([t('reserve.time_combined'), months(result.months!)]);
+  }
+  return lines;
+}
+
 function Liquidity({ view, onResult }: Common) {
   return (
     <Form
       id="sim-liquidity"
-      fields={[{ name: 'save', label: 'Cuánto apartarías al mes' }]}
+      fields={[
+        { name: 'save', label: t('plan_simulations.cuanto_apartarias_al_mes') },
+      ]}
       onResult={onResult}
       run={(v) => {
         const result = buildLiquidity(view.baseline, v.save!);
         const out = monthly(view, result);
         if (result.status === 'ok') {
-          out.lines.push(
-            [
-              `Falta para cubrir ${view.baseline.referenceMonths} meses`,
-              euros(result.shortfall!),
-            ],
-            ['Tiempo necesario', `${span(result.months!)} meses`],
-          );
+          out.lines.push(...reserve(view, result));
+          if (view.baseline.upcoming?.max) {
+            out.assumptions.push(t('reserve.overlap'));
+          }
         }
         return out;
       }}
@@ -420,13 +536,21 @@ function Liquidity({ view, onResult }: Common) {
 
 /** Rate, term and fee are not asked by the questionnaire: they are typed here. */
 const terms = (debt: PlanDebt): Field[] => [
-  { name: 'balance', label: 'Capital pendiente', initial: debt.balance },
+  {
+    name: 'balance',
+    label: t('plan_simulations.capital_pendiente'),
+    initial: debt.balance,
+  },
   {
     name: 'rate',
-    label: 'Tipo de interés nominal (TIN), no la TAE',
+    label: t('plan_simulations.tipo_de_interes_nominal_tin'),
     type: 'percent',
   },
-  { name: 'payment', label: 'Cuota mensual', initial: debt.payment },
+  {
+    name: 'payment',
+    label: t('plan_simulations.cuota_mensual'),
+    initial: debt.payment,
+  },
 ];
 
 const toTerms = (debt: PlanDebt, v: Values): DebtTerms => ({
@@ -452,20 +576,32 @@ function DebtExtra({ view, onResult }: Common) {
         ...terms(debt),
         {
           name: 'term',
-          label: 'Meses que quedan',
+          label: t('plan_simulations.meses_que_quedan'),
           type: 'count',
           optional: true,
         },
-        { name: 'fee', label: 'Comisión por pagar antes', optional: true },
-        { name: 'monthly', label: 'Extra cada mes', optional: true },
-        { name: 'lump', label: 'Pago único ahora', optional: true },
+        {
+          name: 'fee',
+          label: t('plan_simulations.comision_por_pagar_antes'),
+          optional: true,
+        },
+        {
+          name: 'monthly',
+          label: t('plan_simulations.extra_cada_mes'),
+          optional: true,
+        },
+        {
+          name: 'lump',
+          label: t('plan_simulations.pago_unico_ahora'),
+          optional: true,
+        },
       ]}
       onResult={onResult}
       choice={
         view.debts.length > 1 && (
           <Select
             id="sim-debt-extra-debt"
-            label="Qué deuda"
+            label={t('plan_simulations.que_deuda')}
             value={chosen}
             options={view.debts.map((d) => [d.id, d.label])}
             onChange={(value) => {
@@ -483,13 +619,22 @@ function DebtExtra({ view, onResult }: Common) {
         const out = monthly(view, result);
         if (result.status === 'ok') {
           out.lines.push(
-            ['Meses hasta liquidar, hoy', `${result.before!.months}`],
-            ['Meses hasta liquidar, simulado', `${result.after!.months}`],
-            ['Ahorro en intereses, estimado', formatEuros(result.saved!)],
+            [
+              t('plan_simulations.meses_hasta_liquidar_hoy'),
+              `${result.before!.months}`,
+            ],
+            [
+              t('plan_simulations.meses_hasta_liquidar_simulado'),
+              `${result.after!.months}`,
+            ],
+            [
+              t('plan_simulations.ahorro_en_intereses_estimado'),
+              formatEuros(result.saved!),
+            ],
           );
           if (result.cushionAfter) {
             out.lines.push([
-              'Colchón que quedaría',
+              t('plan_simulations.colchon_que_quedaria'),
               monthsText(result.cushionAfter),
             ]);
           }
@@ -516,7 +661,7 @@ function DebtMethods({ view, onResult }: Common) {
             optional: f.name === 'rate',
           })),
         ),
-        { name: 'extra', label: 'Extra cada mes' },
+        { name: 'extra', label: t('plan_simulations.extra_cada_mes') },
       ]}
       onResult={onResult}
       run={(v) => {
@@ -531,18 +676,22 @@ function DebtMethods({ view, onResult }: Common) {
         const names = (order: string[]) =>
           order
             .map((id) => debts.find((d) => d.id === id)!.label)
-            .join(', después ');
+            .join(t('plan_simulations.despues'));
         const lines: [string, string][] = [];
         for (const [name, method] of [
-          ['Avalancha', result.avalanche],
-          ['Bola de nieve', result.snowball],
+          [t('plan_simulations.avalancha'), result.avalanche],
+          [t('plan_simulations.bola_de_nieve'), result.snowball],
         ] as const) {
           if (!method) continue;
-          lines.push([`${name}: orden`, names(method.order)]);
+          lines.push([t('common.orden', name), names(method.order)]);
           if (method.months !== null && method.interest !== null) {
             lines.push([
-              `${name}: plazo e intereses`,
-              `${method.months} meses, ${formatEuros(method.interest)}`,
+              t('plan_simulations.plazo_e_intereses', name),
+              t(
+                'common.meses_e_intereses',
+                method.months,
+                formatEuros(method.interest),
+              ),
             ]);
           }
         }
@@ -565,19 +714,29 @@ function DebtOffer({ view, onResult }: Common) {
         ...debts.flatMap((d): Field[] => [
           {
             name: `payment:${d.id}`,
-            label: `${d.label}: cuota actual`,
+            label: t('plan_simulations.cuota_actual', d.label),
             initial: d.payment,
           },
           {
             name: `term:${d.id}`,
-            label: `${d.label}: meses que quedan`,
+            label: t('plan_simulations.meses_que_quedan_2', d.label),
             type: 'count',
           },
         ]),
-        { name: 'payment', label: 'Oferta: cuota mensual' },
-        { name: 'months', label: 'Oferta: meses', type: 'count' },
-        { name: 'fees', label: 'Oferta: gastos de apertura' },
-        { name: 'cancel', label: 'Coste de cancelar lo actual' },
+        { name: 'payment', label: t('plan_simulations.oferta_cuota_mensual') },
+        {
+          name: 'months',
+          label: t('plan_simulations.oferta_meses'),
+          type: 'count',
+        },
+        {
+          name: 'fees',
+          label: t('plan_simulations.oferta_gastos_de_apertura'),
+        },
+        {
+          name: 'cancel',
+          label: t('plan_simulations.coste_de_cancelar_lo_actual'),
+        },
       ]}
       onResult={onResult}
       run={(v) => {
@@ -601,12 +760,16 @@ function DebtOffer({ view, onResult }: Common) {
         if (result.status === 'ok') {
           out.lines.push(
             [
-              'Diferencia en el total a pagar',
+              t('plan_simulations.diferencia_en_el_total_a'),
               formatEuros(result.totalDifference!),
             ],
             [
-              'Plazo',
-              `${result.months!.now} meses hoy, ${result.months!.offer} con la oferta`,
+              t('plan_simulations.plazo'),
+              t(
+                'plan_simulations.meses_hoy_con_la_oferta',
+                result.months!.now,
+                result.months!.offer,
+              ),
             ],
           );
         }
@@ -619,19 +782,40 @@ function DebtOffer({ view, onResult }: Common) {
 const forms: Record<
   SimulationId,
   { title: string; form: (p: Common) => React.ReactNode }
-> = {
-  recurring: { title: 'Reducir un gasto', form: Recurring },
-  housing: { title: 'Cambiar el coste de la vivienda', form: Housing },
-  vehicle: { title: 'Cambiar el coste del vehículo', form: Vehicle },
-  income: { title: 'Aumentar los ingresos', form: Income },
-  liquidity: { title: 'Crear un colchón de seguridad', form: Liquidity },
-  debt_extra: { title: 'Pagar más de la cuota', form: DebtExtra },
+> = localised({
+  recurring: {
+    title: msg('plan_simulations.reducir_un_gasto'),
+    form: Recurring,
+  },
+  housing: {
+    title: msg('plan_simulations.cambiar_el_coste_de_la'),
+    form: Housing,
+  },
+  vehicle: {
+    title: msg('plan_simulations.cambiar_el_coste_del_vehiculo'),
+    form: Vehicle,
+  },
+  income: {
+    title: msg('plan_simulations.aumentar_los_ingresos'),
+    form: Income,
+  },
+  liquidity: {
+    title: msg('plan_simulations.crear_un_colchon_de_seguridad'),
+    form: Liquidity,
+  },
+  debt_extra: {
+    title: msg('plan_simulations.pagar_mas_de_la_cuota'),
+    form: DebtExtra,
+  },
   debt_methods: {
-    title: 'Avalancha frente a bola de nieve',
+    title: msg('plan_simulations.avalancha_frente_a_bola_de'),
     form: DebtMethods,
   },
-  debt_offer: { title: 'Comparar una oferta que ya tengas', form: DebtOffer },
-};
+  debt_offer: {
+    title: msg('plan_simulations.comparar_una_oferta_que_ya'),
+    form: DebtOffer,
+  },
+});
 
 const available: Partial<Record<SimulationId, (v: PlanView) => boolean>> = {
   recurring: (v) => lowerable(v).length > 0,
@@ -651,10 +835,9 @@ export function Simulations({ view }: { view: PlanView }) {
     chosen.length > 1 ? monthly(view, combine(view.baseline, chosen)) : null;
   return (
     <section aria-labelledby="plan-simulations">
-      <h2 id="plan-simulations">Simulaciones</h2>
+      <h2 id="plan-simulations">{t('plan_simulations.simulaciones')}</h2>
       <p className="app-muted">
-        Prueba cambios con tus cifras. Son hipótesis: no modifican tus
-        respuestas ni se guardan.
+        {t('plan_simulations.prueba_cambios_con_tus_cifras')}
       </p>
       {ids.map((id) => {
         const { title, form: Body } = forms[id];
@@ -672,7 +855,7 @@ export function Simulations({ view }: { view: PlanView }) {
       })}
       {total && (
         <div className="plan-total">
-          <h3>Tus simulaciones juntas</h3>
+          <h3>{t('plan_simulations.tus_simulaciones_juntas')}</h3>
           <Result outcome={total} />
         </div>
       )}

@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Ctx } from '../diagnosis/context';
 import type { Range } from '../questionnaire/money';
 import type { LiquidityReference } from './types';
@@ -21,9 +22,9 @@ export function liquidityReference(
       ['temporary', 'self'].includes(base.known('employment', a.key) as string),
   );
   const reasons = [
-    ...(unstable ? ['los ingresos no son estables'] : []),
+    ...(unstable ? [t('plan.liquidity.los_ingresos_no_son_estables')] : []),
     ...(ctx.questionnaire.facts.dependants.length
-      ? ['hay personas que dependen de este dinero']
+      ? [t('plan.liquidity.hay_personas_que_dependen_de')]
       : []),
   ];
   const { cash, committed } = scope;

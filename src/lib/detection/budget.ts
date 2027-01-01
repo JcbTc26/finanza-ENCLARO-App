@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { euros, money, PARTIAL_ESSENTIAL, type Base, type Scope } from './base';
 
 const incomeRefs = [
@@ -37,19 +38,38 @@ export const flowRefs = [...incomeRefs, ...spendingRefs, ...debtRefs];
 export { debtRefs, incomeRefs };
 
 const whose = (scope: Scope) =>
-  scope.perspective === 'individual' ? 'tus cifras' : 'cifras del hogar';
+  scope.perspective === 'individual'
+    ? t('detection.budget.tus_cifras')
+    : t('detection.budget.cifras_del_hogar');
 
 const figures = (scope: Scope) => [
   ...(scope.income
-    ? [{ label: 'Ingresos netos al mes', value: euros(scope.income) }]
+    ? [
+        {
+          label: t('detection.budget.ingresos_netos_al_mes'),
+          value: euros(scope.income),
+        },
+      ]
     : []),
   ...(scope.view.expenses.status === 'complete'
-    ? [{ label: 'Gastos al mes', value: euros(scope.view.expenses.value) }]
+    ? [
+        {
+          label: t('detection.budget.gastos_al_mes'),
+          value: euros(scope.view.expenses.value),
+        },
+      ]
     : []),
   ...(scope.debt
-    ? [{ label: 'Cuotas de deudas al mes', value: euros(scope.debt) }]
+    ? [
+        {
+          label: t('detection.budget.cuotas_de_deudas_al_mes'),
+          value: euros(scope.debt),
+        },
+      ]
     : []),
-  ...(scope.flow ? [{ label: 'Margen al mes', value: euros(scope.flow) }] : []),
+  ...(scope.flow
+    ? [{ label: t('detection.budget.margen_al_mes'), value: euros(scope.flow) }]
+    : []),
 ];
 
 const habitRefs = ['impulse', 'unneeded', 'budget'];
@@ -59,11 +79,14 @@ function habits(base: Base): string[] {
     ['often', 'always'].includes(base.known(id) as string);
   const notes: string[] = [];
   if (often('impulse'))
-    notes.push('Indicas compras no planificadas frecuentes.');
+    notes.push(
+      t('detection.budget.indicas_compras_no_planificadas_frecuentes'),
+    );
   if (often('unneeded')) {
-    notes.push('Indicas compras que luego no se usan o no se necesitan.');
+    notes.push(t('detection.budget.indicas_compras_que_luego_no'));
   }
-  if (base.known('budget') === 'no') notes.push('No sigues un presupuesto.');
+  if (base.known('budget') === 'no')
+    notes.push(t('detection.budget.no_sigues_un_presupuesto'));
   return notes;
 }
 
@@ -71,28 +94,33 @@ function circumstances(base: Base, scope: Scope): string[] {
   const { facts } = base.questionnaire;
   const notes: string[] = [];
   if (facts.dependants.length) {
-    notes.push(`Personas dependientes: ${facts.dependants.length}.`);
+    notes.push(
+      t('detection.budget.personas_dependientes', facts.dependants.length),
+    );
   }
   if (
     facts.adults.some(
       (a) => facts.known('income_regularity', a.key) === 'irregular',
     )
   ) {
-    notes.push(
-      'Los ingresos cambian: se usa el peor y el mejor de tres meses.',
-    );
+    notes.push(t('detection.budget.los_ingresos_cambian_se_usa'));
   }
   const cover = facts.known('deficit_cover');
   if (Array.isArray(cover) && scope.flow && scope.flow.max < 0) {
     const how: Record<string, string> = {
-      savings: 'con ahorros',
-      credit: 'con crédito',
-      family: 'con ayuda de otras personas',
-      unpaid: 'dejando pagos pendientes',
+      savings: t('detection.budget.con_ahorros'),
+      credit: t('detection.budget.con_credito'),
+      family: t('detection.budget.con_ayuda_de_otras_personas'),
+      unpaid: t('detection.budget.dejando_pagos_pendientes'),
     };
     const list = (cover as string[]).flatMap((c) => how[c] ?? []);
     if (list.length) {
-      notes.push(`La diferencia se cubre ${list.join(' y ')}.`);
+      notes.push(
+        t(
+          'detection.budget.la_diferencia_se_cubre',
+          list.join(t('detection.budget.y')),
+        ),
+      );
     }
   }
   return notes;
@@ -116,11 +144,14 @@ export function budget(base: Base): void {
         rule: 'budget.insufficient',
         status: 'insufficient',
         refs: flowRefs,
-        title: 'No sabemos si el dinero alcanza cada mes',
-        what: `Faltan datos para comparar ingresos, gastos y cuotas (${whose(scope)}).`,
-        why: 'Sin esa comparación no se puede saber si hay descuadre.',
+        title: t('detection.budget.no_sabemos_si_el_dinero'),
+        what: t(
+          'detection.budget.faltan_datos_para_comparar_ingresos',
+          whose(scope),
+        ),
+        why: t('detection.budget.sin_esa_comparacion_no_se'),
         missing: base.gaps(scope.view.income, scope.view.cashFlow),
-        changes: ['Con los datos que faltan se podrá calcular el margen.'],
+        changes: [t('detection.budget.con_los_datos_que_faltan')],
       });
       // What is already known may not be covered: that much can be said.
       if (income && floor && income.max < floor.min) {
@@ -131,18 +162,21 @@ export function budget(base: Base): void {
           severity: 'critical',
           refs: [...flowRefs, 'deficit_cover'],
           calculations: [`${perspective}.income`],
-          context: [...common.context, PARTIAL_ESSENTIAL],
-          title: 'Los ingresos no cubren los gastos esenciales y las cuotas',
-          what: `Solo con lo que se conoce, cada mes faltan al menos ${money(floor.min - income.max)} para los gastos esenciales y las cuotas.`,
-          why: 'Pueden quedar sin pagar gastos básicos o pagos comprometidos.',
+          context: [...common.context, PARTIAL_ESSENTIAL()],
+          title: t('detection.budget.los_ingresos_no_cubren_los'),
+          what: t(
+            'detection.budget.solo_con_lo_que_se',
+            money(floor.min - income.max),
+          ),
+          why: t('detection.budget.pueden_quedar_sin_pagar_gastos'),
           evidence: [
             ...figures(scope),
             {
-              label: 'Gastos esenciales y cuotas conocidos',
+              label: t('detection.budget.gastos_esenciales_y_cuotas_conocidos'),
               value: euros(floor),
             },
           ],
-          changes: ['Ingresos que no se hayan indicado.'],
+          changes: [t('detection.budget.ingresos_que_no_se_hayan')],
         });
       }
       continue;
@@ -156,7 +190,7 @@ export function budget(base: Base): void {
         status: 'problem' as const,
         context: [
           ...common.context,
-          ...(uncovered && !committed ? [PARTIAL_ESSENTIAL] : []),
+          ...(uncovered && !committed ? [PARTIAL_ESSENTIAL()] : []),
         ],
       };
       if (uncovered) {
@@ -170,16 +204,22 @@ export function budget(base: Base): void {
             `${perspective}.essentialExpenses`,
             `${perspective}.debtService`,
           ],
-          title: 'Los ingresos no cubren los gastos esenciales y las cuotas',
-          what: `Cada mes faltan al menos ${money(needs!.min - income.max)} para pagar lo que has marcado como esencial y las cuotas.`,
-          why: 'Pueden quedar sin pagar gastos básicos o pagos comprometidos.',
+          title: t('detection.budget.los_ingresos_no_cubren_los'),
+          what: t(
+            'detection.budget.cada_mes_faltan_al_menos',
+            money(needs!.min - income.max),
+          ),
+          why: t('detection.budget.pueden_quedar_sin_pagar_gastos'),
           evidence: [
             ...figures(scope),
-            { label: 'Gastos esenciales y cuotas', value: euros(needs!) },
+            {
+              label: t('detection.budget.gastos_esenciales_y_cuotas'),
+              value: euros(needs!),
+            },
           ],
           changes: [
-            'Ingresos que no se hayan indicado.',
-            'Algún gasto marcado como esencial que no lo sea.',
+            t('detection.budget.ingresos_que_no_se_hayan'),
+            t('detection.budget.algun_gasto_marcado_como_esencial'),
           ],
         });
       } else if (
@@ -195,13 +235,17 @@ export function budget(base: Base): void {
           rule: 'budget.deficit',
           severity: 'high',
           refs: [...flowRefs, 'deficit_cover'],
-          title: 'Los gastos superan a los ingresos',
-          what: `Cada mes faltan al menos ${money(-flow.max)} (${whose(scope)}).`,
-          why: 'La diferencia tiene que salir de ahorros, crédito, ayuda o pagos pendientes.',
+          title: t('detection.budget.los_gastos_superan_a_los'),
+          what: t(
+            'detection.budget.cada_mes_faltan_al_menos_2',
+            money(-flow.max),
+            whose(scope),
+          ),
+          why: t('detection.budget.la_diferencia_tiene_que_salir'),
           evidence: figures(scope),
           changes: [
-            'Ingresos que no se hayan indicado.',
-            'Gastos puntuales contados como si fueran de todos los meses.',
+            t('detection.budget.ingresos_que_no_se_hayan'),
+            t('detection.budget.gastos_puntuales_contados_como_si'),
           ],
         });
       }
@@ -213,11 +257,15 @@ export function budget(base: Base): void {
         severity: 'high',
         confidence: 'medium',
         refs: flowRefs,
-        title: 'Algunos meses podría faltar dinero',
-        what: `Según los importes que has dado, el margen va de ${money(flow.min)} a ${money(flow.max)}.`,
-        why: 'En el peor caso los gastos y cuotas superan a los ingresos.',
+        title: t('detection.budget.algunos_meses_podria_faltar_dinero'),
+        what: t(
+          'detection.budget.segun_los_importes_que_has',
+          money(flow.min),
+          money(flow.max),
+        ),
+        why: t('detection.budget.en_el_peor_caso_los'),
         evidence: figures(scope),
-        changes: ['Cifras exactas en lugar de intervalos.'],
+        changes: [t('detection.budget.cifras_exactas_en_lugar_de')],
       });
     } else {
       const split =
@@ -234,16 +282,16 @@ export function budget(base: Base): void {
           // Habits are personal: the household view neither reads nor asks them.
           refs: [...flowRefs, id, ...(own ? habitRefs : [])],
           ask: own ? habitRefs : [],
-          title: 'No hay capacidad de ahorro al final del mes',
-          what: `En un mes normal no queda ahorro, y las cifras dejan un margen de ${euros(flow)}.`,
-          why: 'Sin ahorro, cualquier imprevisto se paga con deuda o ayuda.',
+          title: t('detection.budget.no_hay_capacidad_de_ahorro'),
+          what: t('detection.budget.en_un_mes_normal_no', euros(flow)),
+          why: t('detection.budget.sin_ahorro_cualquier_imprevisto_se'),
           evidence: [
             ...figures(scope),
-            { label: 'Ahorro declarado', value: money(0) },
+            { label: t('detection.budget.ahorro_declarado'), value: money(0) },
           ],
           ...(own && { personal: habits(base) }),
-          missing: ['En qué se va el margen: puede haber gastos sin contar.'],
-          changes: ['Gastos que no se hayan indicado.'],
+          missing: [t('detection.budget.en_que_se_va_el')],
+          changes: [t('detection.budget.gastos_que_no_se_hayan')],
         });
       }
     }

@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import type { Ref } from 'react';
 import { detect } from '../../lib/detection/detect';
 import type { Questionnaire } from '../../lib/questionnaire/engine';
@@ -25,9 +26,11 @@ export function OverviewScreen(props: Props) {
   return (
     <>
       <main className="app-main">
-        <p className="app-kicker">Ya tenemos los datos principales.</p>
+        <p className="app-kicker">
+          {t('overview_screen.ya_tenemos_los_datos_principales')}
+        </p>
         <h1 ref={heading} tabIndex={-1}>
-          Resumen provisional
+          {t('overview_screen.resumen_provisional')}
         </h1>
         {notes.map((note) => (
           <p className="app-muted" key={note}>
@@ -41,7 +44,7 @@ export function OverviewScreen(props: Props) {
             <h2>{group.title}</h2>
             {unsure && (
               <p className="app-muted">
-                Cifras sin confirmar: hay datos que no coinciden.
+                {t('overview_screen.cifras_sin_confirmar_hay_datos')}
               </p>
             )}
             <ul className="app-list app-figures">
@@ -55,8 +58,8 @@ export function OverviewScreen(props: Props) {
                     <strong>
                       {figure.value ??
                         (figure.blocked
-                          ? 'No se puede calcular'
-                          : 'Faltan datos')}
+                          ? t('overview_screen.no_se_puede_calcular')
+                          : t('overview_screen.faltan_datos'))}
                     </strong>
                   </p>
                   {figure.blocked && (
@@ -66,11 +69,19 @@ export function OverviewScreen(props: Props) {
                     <button
                       type="button"
                       className="app-link"
-                      aria-label={`Completar: ${figure.label} (${group.title})`}
+                      aria-label={t(
+                        'overview_screen.completar',
+                        figure.label,
+                        group.title,
+                      )}
                       onClick={() => onOpen(figure.missing[0]!.id)}
                     >
-                      Completar ({figure.missing.length}{' '}
-                      {figure.missing.length === 1 ? 'dato' : 'datos'})
+                      {t('overview_screen.completar_2')}
+                      {figure.missing.length}{' '}
+                      {figure.missing.length === 1
+                        ? t('common.dato')
+                        : t('common.datos')}
+                      )
                     </button>
                   )}
                 </li>
@@ -81,16 +92,16 @@ export function OverviewScreen(props: Props) {
 
         <Findings
           findings={detect(questionnaire)}
-          title="Lo que hemos visto hasta ahora"
+          title={t('overview_screen.lo_que_hemos_visto_hasta')}
           showWhose={groups.length > 1}
           shared={shared(questionnaire)}
         />
 
         {pending.length > 0 && (
           <section>
-            <h2>Lo que queda por preguntar</h2>
+            <h2>{t('overview_screen.lo_que_queda_por_preguntar')}</h2>
             <p className="app-muted">
-              Puede cambiar cómo se entienden las cifras de arriba.
+              {t('overview_screen.puede_cambiar_como_se_entienden')}
             </p>
             <ul className="app-list app-plain">
               {pending.map((item) => (
@@ -100,7 +111,8 @@ export function OverviewScreen(props: Props) {
                   </p>
                   {item.reasons.map((reason) => (
                     <p className="app-muted" key={reason}>
-                      Porque {reason}.
+                      {t('overview_screen.porque')}
+                      {reason}.
                     </p>
                   ))}
                 </li>
@@ -113,15 +125,15 @@ export function OverviewScreen(props: Props) {
         {next ? (
           <>
             <PrimaryAction type="button" onClick={() => onContinue(next.id)}>
-              Seguir con el detalle
+              {t('overview_screen.seguir_con_el_detalle')}
             </PrimaryAction>
             <button type="button" className="app-secondary" onClick={onReview}>
-              Terminar aquí y revisar
+              {t('overview_screen.terminar_aqui_y_revisar')}
             </button>
           </>
         ) : (
           <PrimaryAction type="button" onClick={onReview}>
-            Revisar respuestas
+            {t('overview_screen.revisar_respuestas')}
           </PrimaryAction>
         )}
       </BottomActionArea>

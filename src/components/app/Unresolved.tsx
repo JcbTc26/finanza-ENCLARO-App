@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import type { Questionnaire } from '../../lib/questionnaire/engine';
 
 interface Props {
@@ -22,10 +23,8 @@ export function Unresolved({ questionnaire, onOpen }: Props) {
 
   return (
     <section className="app-alert">
-      <h2>Datos que no coinciden</h2>
-      <p className="app-muted">
-        Mientras no se aclaren, no se consideran fiables.
-      </p>
+      <h2>{t('unresolved.datos_que_no_coinciden')}</h2>
+      <p className="app-muted">{t('unresolved.mientras_no_se_aclaren_no')}</p>
       <ul className="app-list">
         {unresolved.map((found) => {
           const clarify = exists(`clarify_${found.id}`)
@@ -35,8 +34,13 @@ export function Unresolved({ questionnaire, onOpen }: Props) {
             <li key={found.id}>
               <p>{found.message}</p>
               {exists(found.fix) &&
-                button(found.fix, 'Corregir cifras', found.message)}
-              {exists(clarify) && button(clarify, 'Aclarar', found.message)}
+                button(
+                  found.fix,
+                  t('unresolved.corregir_cifras'),
+                  found.message,
+                )}
+              {exists(clarify) &&
+                button(clarify, t('unresolved.aclarar'), found.message)}
             </li>
           );
         })}

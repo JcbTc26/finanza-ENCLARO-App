@@ -37,7 +37,9 @@ Conciliada el 1 de enero de 2027 con el código, el historial de Git, las prueba
 | P08            | PWA instalable                                                 | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`            | iOS, Safari, Firefox, horizontal en móvil                     |
 | UX-07          | Acabado: año, versión, desarrollo, README y totales por partes | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` |                                                               |
 | UX-08          | Informe más claro y compacto, secciones y escritorio           | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` | Contrastar con las diez capturas del encargo, que no llegaron |
-| CODE-DOC-01    | Documentación técnica del código                               | PARTIAL        | LOCAL                      | NOT RUN                             | Sin commit           | Verificar en el siguiente bloque                              |
+| CODE-DOC-01    | Documentación técnica del código                               | COMPLETE       | LOCAL                      | PASS                                | Sin commit           |                                                               |
+| I18N-01        | Español e inglés (en-GB)                                       | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Revisar el inglés con una persona nativa                      |
+| QA-05          | Correcciones de la evaluación independiente                    | COMPLETE       | LOCAL                      | PASS, Pixel                         | Sin commit           | Revisión experta del nuevo orden por meses bajos              |
 
 ## Apoyo voluntario
 
@@ -116,3 +118,31 @@ Resuelto todo, poner `SUPPORT_COMPLIANCE_VERIFIED = true` en `src/lib/support.ts
 ## Alcance futuro (fuera de la primera versión web/PWA)
 
 NOT STARTED: aplicación Android y Google Play, aplicación iOS y App Store, localización financiera internacional y más idiomas y monedas.
+
+## FIN-MANAGER: organizador de finanzas (después de la primera versión estable)
+
+NOT STARTED. Registrado el 1 de enero de 2027; no se implementa hasta publicar FINAL-RELEASE. Ampliaría ENCLARO de una evaluación puntual a un organizador personal y del hogar.
+
+| Fase  | Contenido                                   |
+| ----- | ------------------------------------------- |
+| FM-01 | Presupuestos mensuales por categoría        |
+| FM-02 | Ingresos y gastos recurrentes               |
+| FM-03 | Presupuestos anuales y reservas para gastos |
+| FM-04 | Calendario y vencimientos                   |
+| FM-05 | Previsión de tesorería y avisos             |
+| FM-06 | Gasto real frente a previsto                |
+| FM-07 | Objetivos de ahorro                         |
+| FM-08 | Evolución de la salud financiera            |
+| FM-09 | Exportación y copia de seguridad            |
+
+**Añadido tras QA-05 (solo registrado):** seguimiento de acciones, calendario de pagos, planificación de ingresos estacionales y seguimiento privado de la evolución financiera.
+
+## REPORT-01: exportar el informe a PDF (futuro)
+
+NOT STARTED. Exportación privada, generada en el dispositivo y sin enviar datos. Es independiente de FIN-MANAGER.
+
+**Principios:** móvil primero; mínima introducción manual; reutilizar datos de la evaluación solo con aprobación expresa; calcular solos los equivalentes periódicos y las reservas; distinguir previsto, reservado, pendiente y pagado; sin doble contabilidad; detectar faltas de liquidez antes del vencimiento; sin registro ni conexión bancaria obligatorios; presupuestos personales y del hogar; español e inglés.
+
+**Arquitectura:** módulo opcional, separado y con datos en el dispositivo. La evaluación anónima no cambia. Guardar datos financieros exige antes un diseño aprobado de privacidad, seguridad, borrado y copia de seguridad, porque hoy la regla es no guardar nada.
+
+**Límites de plataforma a documentar:** una web instalada no garantiza avisos puntuales con la aplicación cerrada sin un servidor de notificaciones; en iOS las notificaciones web exigen tener la aplicación en la pantalla de inicio; el almacenamiento del navegador puede borrarse. Comprobarlo con documentación oficial al planificar.

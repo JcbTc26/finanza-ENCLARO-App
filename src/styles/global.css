@@ -651,3 +651,24 @@ p {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* I18N-01: language selector in the header and the mobile menu. */
+.lang-switch {
+  display: flex;
+  gap: 0.25rem;
+}
+.lang-switch button {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed='true'] {
+  border-color: var(--color-border);
+  font-weight: var(--weight-bold);
+}

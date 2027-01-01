@@ -1,5 +1,9 @@
+import { localDecimal } from '../../lib/i18n/decimal';
+import { useCurrentLocale } from '../../lib/i18n/useLocale';
+import { localised, msg, t } from '../../lib/i18n';
 import {
   useState,
+  useEffect,
   type Ref,
   type SyntheticEvent,
   type ChangeEvent,
@@ -29,19 +33,27 @@ interface Props {
   onSubmit: (answer: Answer<RawValue> | undefined) => void;
 }
 
-const yesNo = [
-  { id: 'yes', label: 'Sí' },
-  { id: 'no', label: 'No' },
-];
-const inputs = {
-  count: { label: 'Número', inputMode: 'numeric', type: 'text' },
+const yesNo = localised([
+  { id: 'yes', label: msg('question_screen.si') },
+  { id: 'no', label: msg('common.no') },
+]);
+const inputs = localised({
+  count: {
+    label: msg('question_screen.numero'),
+    inputMode: 'numeric',
+    type: 'text',
+  },
   percent: {
-    label: 'TAE (en %)',
+    label: msg('question_screen.tae_en'),
     inputMode: 'decimal',
     type: 'text',
   },
-  month: { label: 'Mes (AAAA-MM)', inputMode: 'text', type: 'month' },
-} as const;
+  month: {
+    label: msg('question_screen.mes_aaaa_mm'),
+    inputMode: 'text',
+    type: 'month',
+  },
+} as const);
 
 export function QuestionScreen(props: Props) {
   const { step, answer, contradictions, heading, showReason, onSubmit } = props;
@@ -112,17 +124,23 @@ export function QuestionScreen(props: Props) {
     );
   }
 
+  const locale = useCurrentLocale();
+  // A message already on screen follows the language.
+  useEffect(() => {
+    if (error) setError(validate(step, build()) ?? '');
+  }, [locale]); // only a language change rewrites it
+
   const typed =
     (set: (value: string) => void) =>
     (event: ChangeEvent<HTMLInputElement>) => {
       setStatus(null);
       setError('');
-      set(event.target.value);
+      set(localDecimal(event.target.value));
     };
 
   const kicker = step.instance.label
-    ? step.instance.label === 'Tú'
-      ? 'Sobre ti'
+    ? step.instance.label === t('question_screen.tu')
+      ? t('question_screen.sobre_ti')
       : step.instance.label
     : '';
   const title = (
@@ -138,9 +156,14 @@ export function QuestionScreen(props: Props) {
         </p>
       )}
       {step.reason && showReason && (
-        <p className="app-reason">Te lo preguntamos porque {step.reason}.</p>
+        <p className="app-reason">
+          {t('question_screen.te_lo_preguntamos_porque')}
+          {step.reason}.
+        </p>
       )}
-      {!question.required && <p className="app-muted">Pregunta opcional.</p>}
+      {!question.required && (
+        <p className="app-muted">{t('question_screen.pregunta_opcional')}</p>
+      )}
     </>
   );
   const alert = error && (
@@ -200,32 +223,38 @@ export function QuestionScreen(props: Props) {
               <>
                 <FormField
                   id="amount"
-                  label={range ? 'Mínimo en euros' : 'Cantidad en euros'}
-                  hint="Por ejemplo: 1.250,50"
+                  label={
+                    range
+                      ? t('question_screen.minimo_en_euros')
+                      : t('question_screen.cantidad_en_euros')
+                  }
+                  hint={t('question_screen.por_ejemplo_1_250_50')}
                   error={error}
                   inputMode="decimal"
                   autoComplete="off"
                   enterKeyHint={range ? 'next' : 'done'}
                   suffix="€"
-                  value={text}
+                  value={localDecimal(text)}
                   onChange={typed(setText)}
                 />
                 {range && (
                   <FormField
                     id="amount-max"
-                    label="Máximo en euros"
-                    hint="La cantidad más alta probable."
+                    label={t('question_screen.maximo_en_euros')}
+                    hint={t('question_screen.la_cantidad_mas_alta_probable')}
                     error=""
                     suffix="€"
                     inputMode="decimal"
                     autoComplete="off"
-                    value={max}
+                    value={localDecimal(max)}
                     onChange={typed(setMax)}
                   />
                 )}
                 {question.periods && question.periods.length > 1 && (
                   <div className="app-field">
-                    <label htmlFor="period">Cada cuánto</label>
+                    <label htmlFor="period">
+                      {t('question_screen.cada_cuanto')}
+                    </label>
                     <select
                       id="period"
                       value={period}
@@ -242,8 +271,8 @@ export function QuestionScreen(props: Props) {
                 {period === 'custom' && (
                   <FormField
                     id="times"
-                    label="Pagas al año"
-                    hint="Por ejemplo: 15"
+                    label={t('question_screen.pagas_al_ano')}
+                    hint={t('question_screen.por_ejemplo_15')}
                     error=""
                     inputMode="numeric"
                     autoComplete="off"
@@ -257,18 +286,24 @@ export function QuestionScreen(props: Props) {
                     checked={range}
                     onChange={() => setRange(!range)}
                   />
-                  No lo sé exacto: dar un intervalo
+                  {t('question_screen.no_lo_se_exacto_dar')}
                 </label>
               </>
             ) : (
               <FormField
                 id="value"
                 {...inputs[question.type as keyof typeof inputs]}
-                {...(question.max === 100 && { label: 'Porcentaje' })}
-                hint={question.type === 'month' ? 'Por ejemplo: 2027-03' : ''}
+                {...(question.max === 100 && {
+                  label: t('question_screen.porcentaje'),
+                })}
+                hint={
+                  question.type === 'month'
+                    ? t('question_screen.por_ejemplo_2027_03')
+                    : ''
+                }
                 error={error}
                 autoComplete="off"
-                value={text}
+                value={localDecimal(text)}
                 onChange={typed(setText)}
               />
             )}
@@ -276,7 +311,7 @@ export function QuestionScreen(props: Props) {
               <div
                 className="app-statuses"
                 role="group"
-                aria-label="Si no puedes dar el dato"
+                aria-label={t('question_screen.si_no_puedes_dar_el')}
               >
                 {question.allow.map((id) => (
                   <button
@@ -300,7 +335,7 @@ export function QuestionScreen(props: Props) {
         )}
       </main>
       <BottomActionArea>
-        <PrimaryAction>Continuar</PrimaryAction>
+        <PrimaryAction>{t('question_screen.continuar')}</PrimaryAction>
       </BottomActionArea>
     </form>
   );

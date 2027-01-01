@@ -1,3 +1,5 @@
+import { intlTag } from '../i18n/locale';
+import { localised, msg, t } from '../i18n';
 import { calculate, type Outcome, type View } from './calculations';
 import type { Questionnaire } from './engine';
 import { formatEuros, type Range } from './money';
@@ -30,26 +32,30 @@ export interface Overview {
 const euros = ({ min, max }: Range) =>
   min === max
     ? formatEuros(min)
-    : `entre ${formatEuros(min)} y ${formatEuros(max)}`;
+    : t('questionnaire.overview.entre_y', formatEuros(min), formatEuros(max));
 const months = ({ min, max }: Range) => {
-  const show = (n: number) => (n / 100).toLocaleString('es-ES');
+  const show = (n: number) => (n / 100).toLocaleString(intlTag());
   return min === max
-    ? `${show(min)} meses`
-    : `entre ${show(min)} y ${show(max)} meses`;
+    ? t('common.meses', show(min))
+    : t('questionnaire.overview.entre_y_meses', show(min), show(max));
 };
 
-const rows: [keyof View, string, (r: Range) => string][] = [
-  ['income', 'Ingresos netos al mes', euros],
-  ['expenses', 'Gastos al mes', euros],
-  ['debtService', 'Cuotas de deudas al mes', euros],
-  ['cashFlow', 'Margen mensual (ingresos menos gastos y cuotas)', euros],
-  ['availableCash', 'Dinero disponible', euros],
+const rows: [keyof View, string, (r: Range) => string][] = localised([
+  ['income', msg('questionnaire.overview.ingresos_netos_al_mes'), euros],
+  ['expenses', msg('questionnaire.overview.gastos_al_mes'), euros],
+  ['debtService', msg('questionnaire.overview.cuotas_de_deudas_al_mes'), euros],
+  [
+    'cashFlow',
+    msg('questionnaire.overview.margen_mensual_ingresos_menos_gastos'),
+    euros,
+  ],
+  ['availableCash', msg('questionnaire.overview.dinero_disponible'), euros],
   [
     'essentialAndDebtCoverage',
-    'Tiempo que cubre los gastos esenciales y las cuotas',
+    msg('questionnaire.overview.tiempo_que_cubre_los_gastos'),
     months,
   ],
-];
+]);
 
 export function buildOverview(
   questionnaire: Questionnaire,
@@ -78,7 +84,7 @@ export function buildOverview(
         value: outcome.status === 'complete' ? show(outcome.value) : null,
         missing,
         blocked: unclassified
-          ? 'No se sabe qué parte de tu aportación a lo común es esencial.'
+          ? t('questionnaire.overview.no_se_sabe_que_parte')
           : outcome.status !== 'complete' && missing.length === 0
             ? outcome.reason
             : null,
@@ -86,10 +92,20 @@ export function buildOverview(
     });
   const groups = [
     ...(result.individual
-      ? [{ title: 'Tus cifras', figures: figures(result.individual) }]
+      ? [
+          {
+            title: t('questionnaire.overview.tus_cifras'),
+            figures: figures(result.individual),
+          },
+        ]
       : []),
     ...(result.household
-      ? [{ title: 'El hogar', figures: figures(result.household) }]
+      ? [
+          {
+            title: t('questionnaire.overview.el_hogar'),
+            figures: figures(result.household),
+          },
+        ]
       : []),
   ];
 
@@ -100,22 +116,16 @@ export function buildOverview(
     pending.set(section, (pending.get(section) ?? new Set()).add(step.reason!));
   }
 
-  const notes = [
-    'Son cifras provisionales, solo con lo que has contado. No valoran ni aconsejan.',
-  ];
+  const notes = [t('questionnaire.overview.son_cifras_provisionales_solo_con')];
   if (facts.debts.some((d) => d.type === 'credit_card')) {
-    notes.push(
-      'Si una tarjeta se paga entera cada mes y sus compras ya están en los gastos, pueden contarse dos veces.',
-    );
+    notes.push(t('questionnaire.overview.si_una_tarjeta_se_paga'));
   }
   if (
     facts.adults.some(
       (a) => facts.known('income_regularity', a.key) === 'irregular',
     )
   ) {
-    notes.push(
-      'Con ingresos que cambian, las cifras van del peor al mejor de los tres últimos meses.',
-    );
+    notes.push(t('questionnaire.overview.con_ingresos_que_cambian_las'));
   }
   return {
     groups,

@@ -1,3 +1,5 @@
+import { intlTag } from '../i18n/locale';
+import { localised, msg, t } from '../i18n';
 import { euros, money } from '../detection/base';
 import { adjustable, analyseSpending, total } from '../detection/spending';
 import { mortgagePayments } from '../detection/triggers';
@@ -33,12 +35,11 @@ import {
   type StrategyId,
 } from './types';
 
-export const EDUCATIONAL_NOTICE =
-  'Son opciones educativas basadas solo en lo que has contado. No es asesoramiento financiero, legal ni fiscal, y no garantiza ningún resultado.';
-export const PRIVATE_DEBT_NOTICE =
-  'Cada persona puede revisar sus deudas y gastos recurrentes en su propia vista.';
-export const MINOR_WARNING =
-  'Recortar todo lo que has marcado como no esencial no cubriría lo que falta.';
+export const EDUCATIONAL_NOTICE = () =>
+  t('plan.plan.son_opciones_educativas_basadas_solo');
+export const PRIVATE_DEBT_NOTICE = () =>
+  t('plan.plan.cada_persona_puede_revisar_sus');
+export const MINOR_WARNING = () => t('plan.plan.recortar_todo_lo_que_has');
 
 const impactOf = (monthly: Range, state: PlanImpact['state']): PlanImpact => ({
   monthly,
@@ -64,16 +65,13 @@ const worst: Confidence[] = ['low', 'medium', 'high'];
 const lowest = (all: Confidence[]): Confidence =>
   worst.find((c) => all.includes(c)) ?? 'medium';
 
-const reasons: Record<Deferred['reason'], string> = {
-  protect_first:
-    'Más adelante: antes hay que proteger los gastos esenciales y los pagos urgentes.',
-  deficit_first:
-    'Más adelante: antes el mes tiene que dejar de cerrar en negativo.',
-  liquidity_first:
-    'No se propone todavía: dejaría el colchón por debajo de la referencia.',
-  ruled_out: 'No se propone por lo que has contado.',
-  distress: 'No se propone con un proceso por deudas en marcha.',
-};
+const reasons: Record<Deferred['reason'], string> = localised({
+  protect_first: msg('plan.plan.mas_adelante_antes_hay_que'),
+  deficit_first: msg('plan.plan.mas_adelante_antes_el_mes'),
+  liquidity_first: msg('plan.plan.no_se_propone_todavia_dejaria'),
+  ruled_out: msg('plan.plan.no_se_propone_por_lo'),
+  distress: msg('plan.plan.no_se_propone_con_un'),
+});
 
 interface Extra {
   triggers?: string[];
@@ -94,21 +92,27 @@ interface Extra {
 const often = ['often', 'always'];
 
 /** Why a strategy applies when no single finding names it. */
-const grounds: Partial<Record<StrategyId, string>> = {
-  F1: 'Faltan datos o hay cifras sin confirmar.',
-  G3: 'Has marcado gastos como no esenciales.',
-  G4: 'Has detallado gastos que se podrían ajustar.',
-  L1: 'Has indicado gastos anuales o pagos próximos.',
-  L2: 'El dinero disponible no llega a la referencia de protección.',
-  I1: 'Tus ingresos cambian a lo largo del año.',
-  H1: 'Has indicado que no sigues un presupuesto, o solo en parte.',
-  H3: 'Has señalado algún hábito que ocurre a menudo.',
-  P1: 'El diagnóstico no ha encontrado asuntos urgentes en las áreas revisadas.',
-  P2: 'Tienes margen mensual, colchón de referencia y no hay asuntos urgentes.',
-};
+const grounds: Partial<Record<StrategyId, string>> = localised({
+  F1: msg('plan.plan.faltan_datos_o_hay_cifras'),
+  G3: msg('plan.plan.has_marcado_gastos_como_no'),
+  G4: msg('plan.plan.has_detallado_gastos_que_se'),
+  L1: msg('plan.plan.has_indicado_gastos_anuales_o'),
+  L2: msg('plan.plan.el_dinero_disponible_no_llega'),
+  I1: msg('plan.plan.tus_ingresos_cambian_a_lo'),
+  H1: msg('plan.plan.has_indicado_que_no_sigues'),
+  H3: msg('plan.plan.has_senalado_algun_habito_que'),
+  P1: msg('plan.plan.el_diagnostico_no_ha_encontrado'),
+  P2: msg('plan.plan.tienes_margen_mensual_colchon_de'),
+});
 
 const exact = (r: Range | null) => (r && r.min === r.max ? r.min : null);
 
+/**
+ * Strategy selection (docs/P05.1-IMPROVEMENT-METHODOLOGY.md): strategies are
+ * added from what was detected, then ordered by stage, optional last, category,
+ * kind and the order of the problem they answer. Protection comes before
+ * deficit, and deficit before building savings. No product is ever named.
+ */
 function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   const { base, scope, figures, signals, own, limited, main } = ctx;
   const { facts } = input.questionnaire;
@@ -222,7 +226,11 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       scope: {
         perspective: ctx.perspective,
         ...(member && { member }),
-        label: person ? person.label : household ? 'El hogar' : 'Tú',
+        label: person
+          ? person.label
+          : household
+            ? t('plan.plan.el_hogar')
+            : t('plan.plan.tu'),
       },
       stage,
       category: extra.category ?? strategy.category,
@@ -234,7 +242,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
         ? linked.map((p) => p.title)
         : used.length
           ? [...new Set(used.map((s) => s.title))]
-          : [grounds[id] ?? 'Se basa en las cifras que has indicado.'],
+          : [grounds[id] ?? t('plan.plan.se_basa_en_las_cifras')],
       title: extra.title ?? strategy.title,
       objective: extra.objective ?? strategy.objective,
       text: extra.text ?? strategy.text,
@@ -292,7 +300,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
     const aids = current(AIDS, ctx.asOf);
     add('F3', {
       triggers: basics,
-      options: aids.map((a) => `Mirar si procede: ${a.summary}`),
+      options: aids.map((a) => t('plan.plan.mirar_si_procede', a.summary)),
     });
   }
 
@@ -328,9 +336,13 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
             e.component === 'instalments') &&
           e.amount,
       )
-      .map(
-        (e) =>
-          `${e.label}: ${euros(e.amount!)} al mes${e.necessary ? ' (lo marcas como necesario)' : ''}.`,
+      .map((e) =>
+        t(
+          'plan.plan.al_mes',
+          e.label,
+          euros(e.amount!),
+          e.necessary ? t('plan.plan.lo_marcas_como_necesario') : '',
+        ),
       );
     add('F2', {
       triggers: [
@@ -338,10 +350,14 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
         'budget.essentials_uncovered',
         'household.individual_vulnerability',
       ],
-      text: `Faltan ${euros(gap!)} al mes. ${catalogue.F2.text}${minorCannotCover ? ` ${MINOR_WARNING}` : ''}`,
+      text: t(
+        'plan.plan.faltan_al_mes',
+        euros(gap!),
+        catalogue.F2.text,
+        minorCannotCover ? t('plan.plan.x', MINOR_WARNING()) : '',
+      ),
       options: big,
-      impactNote:
-        'El efecto depende de qué se cambie: pruébalo en una simulación.',
+      impactNote: t('plan.plan.el_efecto_depende_de_que'),
     });
   }
 
@@ -375,11 +391,11 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   if (hasCar) {
     const need = base.known('vehicle_need');
     const missing = [
-      ...(need ? [] : ['Para qué hace falta el vehículo.']),
+      ...(need ? [] : [t('plan.plan.para_que_hace_falta_el')]),
       ...(['vehicle_loan', 'vehicle_running', 'vehicle_fixed'].some(
         (q) => !base.amount(q),
       )
-        ? ['Cuota, uso y gastos fijos del vehículo.']
+        ? [t('plan.plan.cuota_uso_y_gastos_fijos')]
         : []),
     ];
     if (
@@ -393,11 +409,9 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       add('C2', {
         triggers: vehicleRules,
         impactNote: monthly
-          ? `El vehículo cuesta ${euros(monthly)} al mes. Lo que se ahorraría depende de la alternativa, la venta y lo que quede por pagar.`
-          : 'Falta el coste completo.',
-        missing: [
-          'Coste de la alternativa, precio de venta y deuda pendiente.',
-        ],
+          ? t('plan.plan.el_vehiculo_cuesta_al_mes', euros(monthly))
+          : t('plan.plan.falta_el_coste_completo'),
+        missing: [t('plan.plan.coste_de_la_alternativa_precio')],
       });
     } else if (
       rule('vehicle.necessary_cost').length &&
@@ -459,9 +473,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
         else
           add(id, {
             triggers: ['debt.revolving', 'debt.high_burden'],
-            missing: [
-              'Tipo de interés nominal, plazo restante y comisiones de cada deuda.',
-            ],
+            missing: [t('plan.plan.tipo_de_interes_nominal_plazo')],
           });
       }
     }
@@ -496,7 +508,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
         { min: 0, max: small.impact.monthly.max },
         base.known('small_value') === 'no' ? 'declared' : 'hypothetical',
       ),
-      impactNote: 'Si ya están dentro del gasto no esencial, no se suman a él.',
+      impactNote: t('plan.plan.si_ya_estan_dentro_del'),
     });
   }
   const tight =
@@ -518,7 +530,13 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       options: loose.flatMap((i) =>
         i.alternatives.map((a) => `${i.label}: ${a}`),
       ),
-      impactNote: `Como mucho ${money(sum.max)} al mes: ${loose.map((i) => `${i.label.toLowerCase()} ${euros(i.amount!)}`).join(', ')}. No hace falta quitarlo todo.`,
+      impactNote: t(
+        'plan.plan.como_mucho_al_mes_no',
+        money(sum.max),
+        loose
+          .map((i) => `${i.label.toLowerCase()} ${euros(i.amount!)}`)
+          .join(', '),
+      ),
     });
   }
 
@@ -534,7 +552,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       options: detailed.flatMap((i) =>
         i.alternatives.map((a) => `${i.label}: ${a}`),
       ),
-      impactNote: `Como mucho ${money(sum.max)} al mes. No hace falta cambiar nada.`,
+      impactNote: t('plan.plan.como_mucho_al_mes_no_2', money(sum.max)),
     });
   }
 
@@ -548,7 +566,13 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
     add('L3', {
       ...(protecting && { stage: 'protection' as const }),
       triggers: ['budget.deficit', 'liquidity.cannot_cover_shortfall'],
-      impactNote: `Sin otros cambios, el dinero disponible duraría ${months.min.toLocaleString('es-ES')}${months.max !== null && months.max !== months.min ? ` a ${months.max.toLocaleString('es-ES')}` : ''} meses.`,
+      impactNote: t(
+        'plan.plan.sin_otros_cambios_el_dinero',
+        months.min.toLocaleString(intlTag()),
+        months.max !== null && months.max !== months.min
+          ? t('plan.plan.a', months.max.toLocaleString(intlTag()))
+          : '',
+      ),
       refs: answered(ctx, 'deficit_cover', 'cash'),
     });
   }
@@ -558,6 +582,20 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
     if (saving) add('L1', { refs: answered(ctx, 'exp_annual', 'upcoming') });
     else defer('L1', 'deficit_first');
   }
+  /** Target, gap and upcoming payment as three amounts, never one. */
+  function reserveNote(): string[] {
+    const { cash, committed } = scope;
+    if (!upcoming?.max || !cash || !committed) return [];
+    const target = {
+      min: liquidity.months * committed.min,
+      max: liquidity.months * committed.max,
+    };
+    const lacking = {
+      min: Math.max(0, target.min - cash.max),
+      max: Math.max(0, target.max - cash.min),
+    };
+    return [t('reserve.note', euros(target), euros(lacking), euros(upcoming))];
+  }
   if (liquidity.coverage && belowReference) {
     if (!flow || flow.min <= 0) {
       if (has('liquidity.low_buffer')) defer('L2', 'deficit_first');
@@ -566,7 +604,16 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       add('L2', {
         triggers: ['liquidity.low_buffer'],
         ...(!warned && { stage: 'consolidation' as const, optional: true }),
-        impactNote: `Referencia: ${liquidity.months} meses de gastos esenciales y cuotas${liquidity.reasons.length ? `, porque ${liquidity.reasons.join(' y ')}` : ''}. Es orientativa.`,
+        impactNote: [
+          t(
+            'plan.plan.referencia_meses_de_gastos_esenciales',
+            liquidity.months,
+            liquidity.reasons.length
+              ? t('plan.plan.porque', liquidity.reasons.join(t('plan.plan.y')))
+              : '',
+          ),
+          ...reserveNote(),
+        ].join(' '),
       });
     }
   }
@@ -584,9 +631,16 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   );
   if (rule(...incomeRules).length || varies) {
     const imminent = view.problems.some((p) => p.override === 'imminent');
+    // A known low-period gap is planned before low-impact actions.
+    const low = rule('income.low_period')[0];
     add('I1', {
       triggers: incomeRules,
       refs: answered(ctx, 'income_regularity', 'season_low'),
+      ...(low && {
+        stage: 'stabilisation' as const,
+        category: 'deficit' as const,
+        impactNote: low.what,
+      }),
       ...(imminent && { stage: 'protection' as const }),
     });
   }
@@ -623,16 +677,12 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       const is = (id: string) => often.includes(base.known(id) as string);
       const tips = [
         ...(is('impulse') || is('unneeded') || is('overspend')
-          ? ['Dejar pasar un tiempo antes de una compra no prevista.']
+          ? [t('plan.plan.dejar_pasar_un_tiempo_antes')]
           : []),
         ...(is('avoidance')
-          ? ['Elegir un momento fijo para mirar cuentas y cartas.']
+          ? [t('plan.plan.elegir_un_momento_fijo_para')]
           : []),
-        ...(is('hidden')
-          ? [
-              'Pensar si quieres y puedes contar en casa esas compras o deudas, sin obligación.',
-            ]
-          : []),
+        ...(is('hidden') ? [t('plan.plan.pensar_si_quieres_y_puedes')] : []),
       ];
       if (tips.length) {
         add('H3', {
@@ -672,7 +722,7 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
       'P1',
       limited
         ? {
-            text: 'En las cifras compartidas no vemos nada urgente que cambiar.',
+            text: t('plan.plan.en_las_cifras_compartidas_no'),
           }
         : {},
     );
@@ -687,9 +737,9 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   // Never an empty plan: what cannot be assessed is the next step.
   if (!proposals.length && !deferred.length) {
     add('F1', {
-      title: 'Completar los datos que faltan',
-      objective: 'Poder valorar las áreas que siguen abiertas.',
-      text: 'Faltan datos para valorar algunas áreas. No significa que haya un problema: completarlos es el siguiente paso.',
+      title: t('plan.plan.completar_los_datos_que_faltan'),
+      objective: t('plan.plan.poder_valorar_las_areas_que'),
+      text: t('plan.plan.faltan_datos_para_valorar_algunas'),
       missing: view.missing.map((m) => m.text),
     });
   }
@@ -714,10 +764,12 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
   const stage = proposals[0]?.stage ?? 'stabilisation';
   const summary = [
     proposals.length
-      ? `Primera etapa: ${stageLabels[stage].toLowerCase()}.`
-      : 'Con estos datos no se puede proponer nada todavía.',
-    ...(short && flow!.max < 0 ? [`Faltan ${euros(gap!)} al mes.`] : []),
-    ...(minorCannotCover && short ? [MINOR_WARNING] : []),
+      ? t('plan.plan.primera_etapa', stageLabels[stage].toLowerCase())
+      : t('plan.plan.con_estos_datos_no_se'),
+    ...(short && flow!.max < 0
+      ? [t('plan.plan.faltan_al_mes_2', euros(gap!))]
+      : []),
+    ...(minorCannotCover && short ? [MINOR_WARNING()] : []),
   ];
 
   const resources: SupportResource[] = [
@@ -753,7 +805,10 @@ function buildView(input: PlanInput, ctx: Ctx, view: View): PlanView {
             arrears: base.known('debt_arrears', d.id) === 'yes',
           })),
     simulations: [...new Set(proposals.flatMap((p) => p.simulations))],
-    notices: [EDUCATIONAL_NOTICE, ...(limited ? [PRIVATE_DEBT_NOTICE] : [])],
+    notices: [
+      EDUCATIONAL_NOTICE(),
+      ...(limited ? [PRIVATE_DEBT_NOTICE()] : []),
+    ],
     resources,
   };
 }

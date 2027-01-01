@@ -7,6 +7,7 @@
 - **Evaluación** personal, del hogar o combinada, con un cuestionario adaptativo. Los gastos no mensuales y los fijos del vehículo se pueden dar como total o sumar por partes.
 - **Diagnóstico:** situación, margen mensual, cobertura, prioridades con su evidencia, puntos fuertes y simulaciones.
 - **Plan de mejora:** opciones educativas por etapas. No es asesoramiento ni recomienda productos.
+- **Idiomas:** español de España e inglés (en-GB). Solo se guarda la preferencia de idioma; la moneda (EUR) y el mercado de referencia (España) no cambian.
 - **Aplicación instalable (PWA):** funciona sin conexión tras la primera visita. La caché guarda solo archivos de la aplicación.
 
 La puntuación y «Planificación y futuro financiero» no están publicadas: requieren revisión experta. Estado en [docs/STATUS.md](docs/STATUS.md) y pendientes en [docs/ROADMAP.md](docs/ROADMAP.md).

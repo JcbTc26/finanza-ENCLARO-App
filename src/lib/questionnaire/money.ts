@@ -1,15 +1,23 @@
+import { intlTag } from '../i18n/locale';
+import { localised, msg, t } from '../i18n';
 /** Amounts are integer euro cents. The text the user typed is kept apart. */
-export const periods = {
-  weekly: { label: 'a la semana', perYear: 52 },
-  fortnightly: { label: 'cada dos semanas', perYear: 26 },
-  monthly: { label: 'al mes', perYear: 12 },
-  pays14: { label: 'por paga (14 al año)', perYear: 14 },
-  quarterly: { label: 'al trimestre', perYear: 4 },
-  annual: { label: 'al año', perYear: 1 },
-  semiannual: { label: 'cada seis meses', perYear: 2 },
+export const periods = localised({
+  weekly: { label: msg('questionnaire.money.a_la_semana'), perYear: 52 },
+  fortnightly: {
+    label: msg('questionnaire.money.cada_dos_semanas'),
+    perYear: 26,
+  },
+  monthly: { label: msg('questionnaire.money.al_mes'), perYear: 12 },
+  pays14: { label: msg('questionnaire.money.por_paga_14_al_ano'), perYear: 14 },
+  quarterly: { label: msg('questionnaire.money.al_trimestre'), perYear: 4 },
+  annual: { label: msg('questionnaire.money.al_ano'), perYear: 1 },
+  semiannual: { label: msg('questionnaire.money.cada_seis_meses'), perYear: 2 },
   /** Any other number of payments a year, given in `timesPerYear`. */
-  custom: { label: 'por paga (otro número al año)', perYear: 0 },
-} as const;
+  custom: {
+    label: msg('questionnaire.money.por_paga_otro_numero_al'),
+    perYear: 0,
+  },
+} as const);
 export type Period = keyof typeof periods;
 
 /** `period` is absent for balances and values, which are not recurring. */
@@ -55,6 +63,10 @@ export function parseAmount(text: string): number | null {
   return cents <= MAX_CENTS ? cents : null;
 }
 
+/**
+ * Monthly equivalent, rounded to the cent. Not valid for `custom`, whose
+ * `perYear` here is a placeholder.
+ */
 export function toMonthly(cents: number, period: Period = 'monthly'): number {
   return Math.round((cents * periods[period].perYear) / 12);
 }
@@ -94,24 +106,35 @@ export function normalizeMoney(input: MoneyInput): Range | null {
     : null;
 }
 
-const euros = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  useGrouping: 'always',
-});
-export const formatEuros = (cents: number) => euros.format(cents / 100);
+/**
+ * I18N-01: figures follow the language ("1.250,50 €" or "€1,250.50"); the
+ * currency is always the euro. Formatting never feeds back into calculations.
+ */
+const formatter = (whole: boolean) => {
+  const cache = new Map<string, Intl.NumberFormat>();
+  return (value: number) => {
+    let format = cache.get(intlTag());
+    if (!format) {
+      format = new Intl.NumberFormat(intlTag(), {
+        style: 'currency',
+        currency: 'EUR',
+        useGrouping: 'always',
+        ...(whole && { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+      });
+      cache.set(intlTag(), format);
+    }
+    return format.format(value);
+  };
+};
+const euros = formatter(false);
+export const formatEuros = (cents: number) => euros(cents / 100);
 
-const wholeEuros = new Intl.NumberFormat('es-ES', {
-  style: 'currency',
-  currency: 'EUR',
-  useGrouping: 'always',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 0,
-});
+const wholeEuros = formatter(true);
 /** Headline figures: no ",00", and the cents stay whenever there are any. */
 export const formatSummary = (cents: number) =>
-  cents % 100 === 0 ? wholeEuros.format(cents / 100) : formatEuros(cents);
+  cents % 100 === 0 ? wholeEuros(cents / 100) : formatEuros(cents);
 
+/** The amount as the user stated it, with its own periodicity. */
 export function describeMoney(input: MoneyInput): string {
   const show = (text: string) => {
     const cents = parseAmount(text);
@@ -120,9 +143,9 @@ export function describeMoney(input: MoneyInput): string {
   const amount =
     input.max === undefined
       ? show(input.min)
-      : `entre ${show(input.min)} y ${show(input.max)}`;
+      : t('questionnaire.money.entre_y', show(input.min), show(input.max));
   if (input.period === 'custom') {
-    return `${amount} por paga, ${input.timesPerYear} al año`;
+    return t('questionnaire.money.por_paga_al_ano', amount, input.timesPerYear);
   }
   return input.period ? `${amount} ${periods[input.period].label}` : amount;
 }

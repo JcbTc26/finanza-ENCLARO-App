@@ -469,7 +469,7 @@ test('detecta un descuadre, pregunta lo justo y lo explica a 320px', async ({
     }
   }
   await expect(main).toContainText(
-    'Ahorro posible estimado, solo si se cambia: 12 € al mes, 144 € al año.',
+    'Ahorro posible estimado, solo si se cambia (gasto en suscripciones que sobran): 12 € al mes, 144 € al año.',
   );
   await checkLayout(page);
   await audit(page);
@@ -615,6 +615,8 @@ test('los gastos no mensuales se pueden sumar por partes', async ({ page }) => {
   await expect(unit).toHaveCount(0);
 });
 
+// Regression: the household greeting was built by cutting "Tu" off the
+// personal title, which published "este es tiagnóstico de tu hogar".
 test('en modo hogar el saludo con nombre está bien escrito', async ({
   page,
 }) => {

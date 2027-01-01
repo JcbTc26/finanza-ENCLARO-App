@@ -1,20 +1,22 @@
+import { localised, msg } from '../i18n';
 import type { Answer, AnswerStatus, AssessmentMode } from '../assessment';
 import type { Topic } from '../detection/triggers';
 import type { MoneyInput, Period } from './money';
 
-export const sections = {
-  Q01: 'Tu hogar',
-  Q02: 'Ingresos',
-  Q03: 'Gastos',
-  Q04: 'Deudas',
-  Q05: 'Ahorro',
-  Q06: 'Bienes',
-  Q07: 'Hábitos',
-  Q08: 'Imprevistos',
-  Q11: 'Para entenderlo mejor',
-  Q09: 'Aclaraciones',
-  Q10: 'Revisión',
-} as const;
+/** Questionnaire blocks. The ids follow docs/P01-QUESTIONNAIRE-SPEC.md. */
+export const sections = localised({
+  Q01: msg('questionnaire.types.tu_hogar'),
+  Q02: msg('questionnaire.types.ingresos'),
+  Q03: msg('questionnaire.types.gastos'),
+  Q04: msg('questionnaire.types.deudas'),
+  Q05: msg('questionnaire.types.ahorro'),
+  Q06: msg('questionnaire.types.bienes'),
+  Q07: msg('questionnaire.types.habitos'),
+  Q08: msg('questionnaire.types.imprevistos'),
+  Q11: msg('questionnaire.types.para_entenderlo_mejor'),
+  Q09: msg('questionnaire.types.aclaraciones'),
+  Q10: msg('questionnaire.types.revision'),
+} as const);
 export type SectionId = keyof typeof sections;
 
 export type AnswerType =
@@ -41,6 +43,9 @@ export type RepeatKind =
   | 'debtShare'
   | 'assetShare';
 
+/**
+ * One subject a question is repeated for: an adult, dependant, debt or asset.
+ */
 export interface Instance {
   key: string;
   /** Anonymous label: "Adulto B", "Dependiente 1", "Préstamo personal 2". */
@@ -53,6 +58,7 @@ export interface Instance {
   parent?: string;
 }
 
+/** What `applies` and text functions may read. */
 export interface Context {
   mode: AssessmentMode;
   instance: Instance;

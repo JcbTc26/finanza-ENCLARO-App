@@ -1183,3 +1183,22 @@ button.app-secondary {
   background: var(--color-support-soft);
   font-weight: var(--weight-bold);
 }
+
+/* I18N-01: one button, named in the language it switches to, beside "Salir". */
+.app-header__end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.app-header__lang {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}

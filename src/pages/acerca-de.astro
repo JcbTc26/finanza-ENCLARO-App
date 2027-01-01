@@ -1,30 +1,24 @@
 ---
+import { t } from '../lib/i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SupportProject from '../components/SupportProject.astro';
 import InstallApp from '../components/InstallApp.astro';
 import { version } from '../../package.json';
 ---
 
-<BaseLayout
-  title="Acerca de — ENCLARO"
-  description="Qué es ENCLARO y quién lo desarrolla."
->
+<BaseLayout title="site.about_title" description="site.about_description">
   <div class="container about">
-    <h1>Acerca de</h1>
+    <h1 data-i18n="site.about">{t('site.about')}</h1>
     <dl>
-      <dt>Proyecto</dt>
+      <dt data-i18n="site.project">{t('site.project')}</dt>
       <dd>ENCLARO</dd>
-      <dt>Desarrollo</dt>
+      <dt data-i18n="site.developer">{t('site.developer')}</dt>
       <dd>Jose Carlos Dev</dd>
-      <dt>Versión</dt>
+      <dt data-i18n="site.version">{t('site.version')}</dt>
       <dd>{version}</dd>
     </dl>
-    <p>
-      ENCLARO ayuda a mirar con tus propias cifras cómo están tus finanzas
-      personales o las de tu hogar. No pide registro ni conexión con tu banco, y
-      lo que respondes no se guarda ni se envía. Es educativo: no es
-      asesoramiento financiero.
-    </p>
+    <p data-i18n="site.about_text">{t('site.about_text')}</p>
+    <p data-i18n="site.reference">{t('site.reference')}</p>
     <InstallApp />
     <SupportProject />
   </div>

@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../../lib/i18n';
 import type { ReactNode } from 'react';
 import type { View } from '../../lib/diagnosis/types';
 import type { PlanInput } from '../../lib/plan/types';
@@ -34,30 +35,28 @@ export interface FutureProps {
   several: boolean;
 }
 
-const readinessText: Record<ReadinessState, string> = {
-  stabilise:
-    'Hay algo serio que conviene resolver antes de pensar en el largo plazo.',
-  insufficient: 'Faltan datos para valorarlo.',
-  protect: 'Conviene reforzar la protección antes de asumir riesgos.',
-  foundations:
-    'No se ve un motivo para estabilizar o proteger antes. No es una señal para invertir.',
-};
+const readinessText: Record<ReadinessState, string> = localised({
+  stabilise: msg('future_planning.hay_algo_serio_que_conviene'),
+  insufficient: msg('future_planning.faltan_datos_para_valorarlo'),
+  protect: msg('future_planning.conviene_reforzar_la_proteccion_antes'),
+  foundations: msg('future_planning.no_se_ve_un_motivo'),
+});
 
-const capacityLabels: Record<CapacityValue, string> = {
-  limited: 'Limitada',
-  conditioned: 'Condicionada',
-  none_observed: 'Sin limitaciones observadas',
-  not_assessable: 'No se puede valorar',
-};
+const capacityLabels: Record<CapacityValue, string> = localised({
+  limited: msg('future_planning.limitada'),
+  conditioned: msg('future_planning.condicionada'),
+  none_observed: msg('future_planning.sin_limitaciones_observadas'),
+  not_assessable: msg('future_planning.no_se_puede_valorar'),
+});
 
-const capacityText: Record<CapacityValue, string> = {
-  limited: 'Hoy hay poco margen para soportar que un dinero pierda valor.',
-  conditioned: 'Hay factores que reducen el margen para soportar una bajada.',
-  none_observed: 'Con lo que has contado no se ven límites.',
-  not_assessable: 'Faltan datos o respuestas para describirla.',
-};
+const capacityText: Record<CapacityValue, string> = localised({
+  limited: msg('future_planning.hoy_hay_poco_margen_para'),
+  conditioned: msg('future_planning.hay_factores_que_reducen_el'),
+  none_observed: msg('future_planning.con_lo_que_has_contado'),
+  not_assessable: msg('future_planning.faltan_datos_o_respuestas_para'),
+});
 
-const NOT_HERE = 'Es de cada persona: no se muestra en esta vista.';
+const NOT_HERE = () => t('future_planning.es_de_cada_persona_no');
 
 export default function FuturePlanning(props: FutureProps) {
   const { input, view, answers, onAnswers, personal, several } = props;
@@ -79,7 +78,7 @@ export default function FuturePlanning(props: FutureProps) {
       <details className="future-ask">
         <summary>{summary}</summary>
         <p className="app-muted">
-          Opcional. No cambia tu diagnóstico ni tu plan, y no se guarda.
+          {t('future_planning.opcional_no_cambia_tu_diagnostico')}
         </p>
         {list.map((q) => {
           const note =
@@ -117,7 +116,7 @@ export default function FuturePlanning(props: FutureProps) {
               onAnswers(rest);
             }}
           >
-            Borrar estas respuestas
+            {t('future_planning.borrar_estas_respuestas')}
           </button>
         )}
       </details>
@@ -126,13 +125,13 @@ export default function FuturePlanning(props: FutureProps) {
 
   /** One's own part: absent, opened on purpose, or simply there. */
   const mine = (content: ReactNode) => {
-    if (!personal) return <p className="app-muted">{NOT_HERE}</p>;
+    if (!personal) return <p className="app-muted">{NOT_HERE()}</p>;
     if (!several) return content;
     return (
       <details>
-        <summary>Ver lo que es solo sobre ti</summary>
+        <summary>{t('future_planning.ver_lo_que_es_solo')}</summary>
         <p className="app-muted">
-          En un dispositivo compartido, otra persona podría verlo.
+          {t('future_planning.en_un_dispositivo_compartido_otra')}
         </p>
         {content}
       </details>
@@ -151,7 +150,7 @@ export default function FuturePlanning(props: FutureProps) {
         <p className="future-state">{capacityLabels[value.value]}</p>
         <p>
           {waiting
-            ? 'Con las cifras no se ven límites. Falta saber el plazo y qué supondría una bajada, que son de cada persona.'
+            ? t('future_planning.con_las_cifras_no_se')
             : capacityText[value.value]}
         </p>
         <Basis reasons={shown} missing={value.missing} />
@@ -168,40 +167,47 @@ export default function FuturePlanning(props: FutureProps) {
   return (
     <div className="future">
       <p className="app-muted">
-        Cuatro cosas distintas, que no se suman. Es información educativa, no
-        asesoramiento.
+        {t('future_planning.cuatro_cosas_distintas_que_no')}
       </p>
 
       <section aria-labelledby="future-readiness">
-        <h2 id="future-readiness">Preparación financiera</h2>
+        <h2 id="future-readiness">
+          {t('future_planning.preparacion_financiera')}
+        </h2>
         <p className="future-state">{label}</p>
         <p>{readinessText[state]}</p>
         <Basis reasons={reasons} missing={missing} />
       </section>
 
       <section aria-labelledby="future-capacity">
-        <h2 id="future-capacity">Capacidad de asumir pérdidas</h2>
+        <h2 id="future-capacity">
+          {t('future_planning.capacidad_de_asumir_perdidas')}
+        </h2>
         {(!personal || several) && capacity(own.capacity, true)}
         {personal &&
           mine(
             <>
               {capacity(result.personal.capacity, false)}
-              {ask('capacity', 'Plazo y efecto de una bajada')}
+              {ask('capacity', t('future_planning.plazo_y_efecto_de_una'))}
             </>,
           )}
       </section>
 
       <section aria-labelledby="future-tolerance">
-        <h2 id="future-tolerance">Tolerancia al riesgo</h2>
-        <p>Cómo dices que reaccionarías. No mejora tu capacidad.</p>
+        <h2 id="future-tolerance">
+          {t('future_planning.tolerancia_al_riesgo')}
+        </h2>
+        <p>{t('future_planning.como_dices_que_reaccionarias_no')}</p>
         {mine(
           <>
             {tolerance ? (
               <>
                 <p>
-                  Has respondido:{' '}
+                  {t('future_planning.has_respondido')}{' '}
                   <strong>
-                    {tolerance.answers.map((a) => `«${a.answer}»`).join(' y ')}
+                    {tolerance.answers
+                      .map((a) => `«${a.answer}»`)
+                      .join(t('future_planning.y'))}
                   </strong>
                   .
                 </p>
@@ -212,21 +218,23 @@ export default function FuturePlanning(props: FutureProps) {
                 ))}
               </>
             ) : (
-              <p className="app-muted">Sin responder.</p>
+              <p className="app-muted">{t('future_planning.sin_responder')}</p>
             )}
-            {ask('tolerance', 'Dos situaciones de ejemplo')}
+            {ask('tolerance', t('future_planning.dos_situaciones_de_ejemplo'))}
           </>,
         )}
       </section>
 
       <section aria-labelledby="future-knowledge">
-        <h2 id="future-knowledge">Conocimientos financieros</h2>
-        <p>Para saber qué conviene repasar. No hay nota.</p>
+        <h2 id="future-knowledge">
+          {t('future_planning.conocimientos_financieros')}
+        </h2>
+        <p>{t('future_planning.para_saber_que_conviene_repasar')}</p>
         {mine(
           <>
             {clarify.length > 0 ? (
               <>
-                <p>Conviene repasar:</p>
+                <p>{t('future_planning.conviene_repasar')}</p>
                 <ul>
                   {clarify.map((c) => (
                     <li key={c.question}>
@@ -245,18 +253,20 @@ export default function FuturePlanning(props: FutureProps) {
             ) : (
               <p className="app-muted">
                 {answeredKnowledge
-                  ? 'No hay nada señalado para repasar.'
-                  : 'Sin responder.'}
+                  ? t('future_planning.no_hay_nada_senalado_para')
+                  : t('future_planning.sin_responder')}
               </p>
             )}
-            {ask('knowledge', 'Seis preguntas cortas')}
+            {ask('knowledge', t('future_planning.seis_preguntas_cortas'))}
           </>,
         )}
       </section>
 
       <section aria-labelledby="future-learn">
-        <h2 id="future-learn">Para aprender</h2>
-        <p className="app-muted">El mismo contenido para todo el mundo.</p>
+        <h2 id="future-learn">{t('future_planning.para_aprender')}</h2>
+        <p className="app-muted">
+          {t('future_planning.el_mismo_contenido_para_todo')}
+        </p>
         {publicPathways().map((topic) => (
           <details key={topic.id} data-topic={topic.id}>
             <summary>{topic.title}</summary>
@@ -266,7 +276,8 @@ export default function FuturePlanning(props: FutureProps) {
               return e && <p key={c}>{e.text}</p>;
             })}
             <p>
-              <strong>Ten en cuenta:</strong> {topic.limit}
+              <strong>{t('future_planning.ten_en_cuenta')}</strong>{' '}
+              {topic.limit}
             </p>
             <Sources ids={topic.sources} />
           </details>
@@ -280,7 +291,7 @@ function Basis({ reasons, missing }: { reasons: Factor[]; missing: Factor[] }) {
   if (!reasons.length && !missing.length) return null;
   return (
     <details>
-      <summary>En qué se basa</summary>
+      <summary>{t('future_planning.en_que_se_basa')}</summary>
       {reasons.length > 0 && (
         <ul>
           {reasons.map((f) => (
@@ -315,7 +326,9 @@ function Sources({ ids }: { ids: SourceId[] }) {
           <li key={s.id}>
             <a href={s.url} target="_blank" rel="noopener noreferrer">
               {s.title}
-              <span className="app-sr-only"> (se abre en otra pestaña)</span>
+              <span className="app-sr-only">
+                {t('future_planning.se_abre_en_otra_pestana')}
+              </span>
             </a>
           </li>
         ))}

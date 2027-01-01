@@ -1,9 +1,10 @@
+import { t } from '../../lib/i18n';
 import type { CSSProperties } from 'react';
 
 export function ProgressIndicator({
   current,
   total,
-  label = `Paso ${current} de ${total}`,
+  label = t('progress_indicator.paso_de', current, total),
   segments = false,
 }: {
   current: number;

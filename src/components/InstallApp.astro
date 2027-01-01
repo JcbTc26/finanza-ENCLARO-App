@@ -1,5 +1,6 @@
 ---
 /* P08: discreet, on "Acerca de" only. Hidden once running as an app. */
+import { t } from '../lib/i18n';
 ---
 
 <section
@@ -8,29 +9,35 @@
   aria-labelledby="install-title"
   data-install-entry
 >
-  <h2 id="install-title">Instalar ENCLARO</h2>
-  <p>
-    Puedes tenerla como una aplicación. Después de abrirla una vez funciona sin
-    conexión, y tus respuestas siguen sin guardarse.
-  </p>
-  <button type="button" class="install__button" data-install hidden>
-    Instalar ENCLARO
+  <h2 id="install-title" data-i18n="site.install">
+    {t('site.install')}
+  </h2>
+  <p data-i18n="site.install_text">{t('site.install_text')}</p>
+  <button
+    type="button"
+    class="install__button"
+    data-install
+    hidden
+    data-i18n="site.install"
+  >
+    {t('site.install')}
   </button>
   <details>
-    <summary>Cómo instalarla en tu navegador</summary>
+    <summary data-i18n="site.install_how">{t('site.install_how')}</summary>
     <ul>
       <li>
-        <strong>Android:</strong> en el menú del navegador, «Instalar
-        aplicación» o «Añadir a pantalla de inicio».
+        <strong>Android:</strong>
+        <span data-i18n="site.android">{t('site.android')}</span>
       </li>
       <li>
-        <strong>iPhone o iPad:</strong> en el menú Compartir, «Añadir a pantalla
-        de inicio». Antes de iOS 16.4, solo con Safari.
+        <strong>iPhone / iPad:</strong>
+        <span data-i18n="site.ios">{t('site.ios')}</span>
       </li>
       <li>
-        <strong>Ordenador:</strong> en Chrome o Edge, el icono de instalar de la
-        barra de direcciones o el menú; en Safari para Mac, «Añadir al Dock».
-        Firefox para ordenador no permite instalarla.
+        <strong data-i18n="site.desktop_label">
+          {t('site.desktop_label')}
+        </strong>
+        <span data-i18n="site.desktop">{t('site.desktop')}</span>
       </li>
     </ul>
   </details>

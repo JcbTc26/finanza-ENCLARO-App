@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../../lib/i18n';
 import { euros } from '../../lib/detection/base';
 import {
   classLabel,
@@ -21,19 +22,21 @@ import { Simulations } from './PlanSimulations';
  * conditions all come from the engine.
  */
 
-const coverage = {
-  covers: 'Por sí sola cubriría lo que falta cada mes.',
-  depends: 'Podría cubrir lo que falta o no, según la cifra final.',
-  not_enough: 'Por sí sola no cubre lo que falta cada mes.',
-  unknown: 'No sabemos si cubriría lo que falta.',
-} as const;
+const coverage = localised({
+  covers: msg('plan_report.por_si_sola_cubriria_lo'),
+  depends: msg('plan_report.podria_cubrir_lo_que_falta'),
+  not_enough: msg('plan_report.por_si_sola_no_cubre'),
+  unknown: msg('plan_report.no_sabemos_si_cubriria_lo'),
+} as const);
 
 /** Habits are personal: with more people at home they stay folded away. */
 const habits = ['H1', 'H3'];
 const SHOWN = 3;
 
 const upTo = (r: Range) =>
-  r.min === 0 && r.max > 0 ? `hasta ${formatEuros(r.max)}` : euros(r);
+  r.min === 0 && r.max > 0
+    ? t('plan_report.hasta', formatEuros(r.max))
+    : euros(r);
 
 function List({ title, items }: { title: string; items: string[] }) {
   if (!items.length) return null;
@@ -57,10 +60,13 @@ function Impact({ proposal }: { proposal: Proposal }) {
       {impact && (
         <p>
           {impact.state === 'declared'
-            ? 'Según indicas, se puede cambiar. Aún no es un ahorro conseguido:'
-            : 'Estimación hipotética, no garantizada:'}{' '}
+            ? t('plan_report.segun_indicas_se_puede_cambiar')
+            : t('plan_report.estimacion_hipotetica_no_garantizada')}{' '}
           <strong>
-            {upTo(impact.monthly)} al mes, {upTo(impact.annual)} al año.
+            {upTo(impact.monthly)}
+            {t('plan_report.al_mes')}
+            {upTo(impact.annual)}
+            {t('plan_report.al_ano')}
           </strong>
         </p>
       )}
@@ -82,28 +88,48 @@ function Strategy({ proposal }: { proposal: Proposal }) {
       )}
       <h4>
         {proposal.title}
-        {proposal.optional && <span className="app-muted"> (opcional)</span>}
+        {proposal.optional && (
+          <span className="app-muted">{t('plan_report.opcional')}</span>
+        )}
       </h4>
       <p>{proposal.text}</p>
       <p>
-        <strong>Objetivo:</strong> {proposal.objective}
+        <strong>{t('plan_report.objetivo')}</strong> {proposal.objective}
       </p>
       <Impact proposal={proposal} />
       <details>
         <summary>
-          Cómo hacerlo y qué tener en cuenta
+          {t('plan_report.como_hacerlo_y_que_tener')}
           <span className="app-sr-only">: {proposal.title}</span>
         </summary>
-        <List title="Qué puedes hacer" items={proposal.options} />
         <List
-          title="Sabrás que está hecho cuando"
+          title={t('plan_report.que_puedes_hacer')}
+          items={proposal.options}
+        />
+        <List
+          title={t('plan_report.sabras_que_esta_hecho_cuando')}
           items={proposal.completion}
         />
-        <List title="Condiciones" items={proposal.conditions} />
-        <List title="Riesgos y posibles costes" items={proposal.risks} />
-        <List title="Alternativas" items={proposal.alternatives} />
-        <List title="Datos que faltan" items={proposal.missing} />
-        <List title="Por qué te lo proponemos" items={proposal.basis} />
+        <List
+          title={t('plan_report.condiciones')}
+          items={proposal.conditions}
+        />
+        <List
+          title={t('plan_report.riesgos_y_posibles_costes')}
+          items={proposal.risks}
+        />
+        <List
+          title={t('plan_report.alternativas')}
+          items={proposal.alternatives}
+        />
+        <List
+          title={t('plan_report.datos_que_faltan')}
+          items={proposal.missing}
+        />
+        <List
+          title={t('plan_report.por_que_te_lo_proponemos')}
+          items={proposal.basis}
+        />
       </details>
     </li>
   );
@@ -133,7 +159,7 @@ function Spending({ spending }: { spending: SpendingAnalysis }) {
   if (!items.length) return null;
   return (
     <details className="report-more" data-spending>
-      <summary>Cómo se leen tus gastos</summary>
+      <summary>{t('plan_report.como_se_leen_tus_gastos')}</summary>
       {reasons.length > 0 && <p>{reasons.join(' ')}</p>}
       <ul className="report-list">
         {items.map((i) => (
@@ -141,8 +167,9 @@ function Spending({ spending }: { spending: SpendingAnalysis }) {
             <h3>{i.label}</h3>
             <p>
               <strong>{classLabel(i.class, pressure)}</strong>
-              {i.amount && ` · ${euros(i.amount)} al mes`}
-              {(!i.additive || i.within) && ' (incluido en otro gasto)'}
+              {i.amount && t('plan_report.al_mes_2', euros(i.amount))}
+              {(!i.additive || i.within) &&
+                t('plan_report.incluido_en_otro_gasto')}
             </p>
             <p>{i.why}</p>
             <p className="app-muted">{reducibilityLabels[i.reducibility]}.</p>
@@ -167,14 +194,14 @@ function Situation({ view }: { view: View }) {
   return (
     <section aria-labelledby="plan-now">
       <h2 id="plan-now" className="app-sr-only">
-        Tu situación actual
+        {t('plan_report.tu_situacion_actual')}
       </h2>
       <p className="plan-goal">{view.situation.headline}</p>
       {(margin?.amount || covered?.months) && (
         <dl className="report-figures report-tiles">
           {margin?.amount && (
             <div className="report-figure">
-              <dt>Margen al mes</dt>
+              <dt>{t('plan_report.margen_al_mes')}</dt>
               <dd>
                 <strong>
                   <Amount range={margin.amount} />
@@ -184,7 +211,7 @@ function Situation({ view }: { view: View }) {
           )}
           {covered?.months && (
             <div className="report-figure">
-              <dt>El dinero disponible cubre</dt>
+              <dt>{t('plan_report.el_dinero_disponible_cubre')}</dt>
               <dd>
                 <strong>
                   <span className="app-amount">
@@ -221,12 +248,13 @@ export function PlanReport({
   return (
     <>
       <p className="app-muted">
-        {plan.notices[0]} No la ha revisado un profesional.
+        {plan.notices[0]}
+        {t('plan_report.no_la_ha_revisado_un')}
       </p>
       <Situation view={view} />
 
       <section aria-labelledby="plan-goal">
-        <h2 id="plan-goal">Objetivo principal</h2>
+        <h2 id="plan-goal">{t('plan_report.objetivo_principal')}</h2>
         {first[0] ? (
           <p className="plan-goal">{first[0].objective}</p>
         ) : (
@@ -239,19 +267,22 @@ export function PlanReport({
 
       {first.length > 0 && (
         <section aria-labelledby="plan-priorities">
-          <h2 id="plan-priorities">Tus prioridades</h2>
+          <h2 id="plan-priorities">{t('plan_report.tus_prioridades')}</h2>
           <Stages items={first} />
           {rest.length > 0 && (
             <details className="report-more">
-              <summary>Más estrategias ({rest.length})</summary>
+              <summary>
+                {t('plan_report.mas_estrategias')}
+                {rest.length})
+              </summary>
               <Stages items={rest} />
             </details>
           )}
           {personal.length > 0 && (
             <details>
-              <summary>Ver algo que es solo sobre ti</summary>
+              <summary>{t('plan_report.ver_algo_que_es_solo')}</summary>
               <p className="app-muted">
-                En un dispositivo compartido, otra persona podría verlo.
+                {t('plan_report.en_un_dispositivo_compartido_otra')}
               </p>
               <Stages items={personal} />
             </details>
@@ -265,7 +296,7 @@ export function PlanReport({
 
       {plan.deferred.length > 0 && (
         <details className="report-more">
-          <summary>Lo que se deja para más adelante</summary>
+          <summary>{t('plan_report.lo_que_se_deja_para')}</summary>
           <ul>
             {plan.deferred.map((d) => (
               <li key={d.strategy}>
@@ -278,7 +309,7 @@ export function PlanReport({
 
       {plan.resources.length > 0 && (
         <section aria-labelledby="plan-help">
-          <h2 id="plan-help">Dónde pedir ayuda</h2>
+          <h2 id="plan-help">{t('plan_report.donde_pedir_ayuda')}</h2>
           <ul className="report-help">
             {plan.resources.map((r) => (
               <li key={r.id}>
@@ -286,7 +317,7 @@ export function PlanReport({
                   {r.organisation}
                   <span className="app-sr-only">
                     {' '}
-                    (se abre en otra pestaña)
+                    {t('plan_report.se_abre_en_otra_pestana')}
                   </span>
                 </a>
                 <p className="app-muted">
@@ -299,10 +330,10 @@ export function PlanReport({
       )}
 
       <section aria-labelledby="plan-limits">
-        <h2 id="plan-limits">Alcance y límites</h2>
+        <h2 id="plan-limits">{t('plan_report.alcance_y_limites')}</h2>
         <ul className="app-muted">
-          <li>Es orientación educativa, calculada a fecha de hoy.</li>
-          <li>No recomienda productos financieros ni inversiones.</li>
+          <li>{t('plan_report.es_orientacion_educativa_calculada_a')}</li>
+          <li>{t('plan_report.no_recomienda_productos_financieros_ni')}</li>
           {plan.notices.slice(1).map((n) => (
             <li key={n}>{n}</li>
           ))}

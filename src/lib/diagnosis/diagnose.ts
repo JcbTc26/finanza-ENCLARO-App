@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Perspective } from '../assessment';
 import {
   createContext,
@@ -30,12 +31,11 @@ import type {
 } from './types';
 import { distressSignal, project, upcomingSignal } from './upcoming';
 
-export const SHARED_NOTICE =
-  'Las cifras del hogar no describen la situación de cada persona.';
-export const DEVICE_NOTICE =
-  'Esto es solo sobre ti. En un dispositivo compartido no podemos garantizar que nadie más lo vea.';
-export const DECLARED_NOTICE =
-  'Se basa solo en lo que has contado. No es asesoramiento legal, fiscal ni de inversión.';
+export const SHARED_NOTICE = () =>
+  t('diagnosis.diagnose.las_cifras_del_hogar_no');
+export const DEVICE_NOTICE = () =>
+  t('diagnosis.diagnose.esto_es_solo_sobre_ti');
+export const DECLARED_NOTICE = () => t('diagnosis.diagnose.se_basa_solo_en_lo');
 
 /** Help is offered for late payments and for anything at the first level. */
 function support(
@@ -122,10 +122,10 @@ export function diagnose(input: DiagnosisInput): Diagnosis {
         ).values(),
       ],
       notices: [
-        DECLARED_NOTICE,
-        ...(audience === 'shared' ? [SHARED_NOTICE] : []),
+        DECLARED_NOTICE(),
+        ...(audience === 'shared' ? [SHARED_NOTICE()] : []),
         ...(audience === 'private' && perspective === 'individual' && many
-          ? [DEVICE_NOTICE]
+          ? [DEVICE_NOTICE()]
           : []),
       ],
       resources: support(ctx, found, input.resources ?? SUPPORT_RESOURCES),

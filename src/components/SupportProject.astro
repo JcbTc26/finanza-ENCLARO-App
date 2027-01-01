@@ -1,4 +1,5 @@
 ---
+import { t } from '../lib/i18n';
 import { SUPPORT_URL, supportVisible } from '../lib/support';
 
 const visible = supportVisible(
@@ -9,16 +10,11 @@ const visible = supportVisible(
 
 {visible && (
   <section class="site-support" aria-labelledby="support-title">
-    <h2 id="support-title">Apoyar el proyecto</h2>
-    <p>
-      ENCLARO es un proyecto independiente. Si te resulta útil y quieres
-      contribuir voluntariamente a su mantenimiento y desarrollo, puedes hacerlo
-      a través de Ko-fi.
-    </p>
-    <p>
-      Tu aportación es completamente opcional y no condiciona el acceso a
-      ninguna funcionalidad.
-    </p>
+    <h2 id="support-title" data-i18n="site.support_title">
+      {t('site.support_title')}
+    </h2>
+    <p data-i18n="site.support_1">{t('site.support_1')}</p>
+    <p data-i18n="site.support_2">{t('site.support_2')}</p>
     <p>
       <a
         class="site-support__button"
@@ -26,16 +22,15 @@ const visible = supportVisible(
         target="_blank"
         rel="noopener noreferrer"
       >
-        Apoyar en Ko-fi
-        <span class="site-support__hint">(se abre en otra pestaña)</span>
+        <span data-i18n="site.support_button">{t('site.support_button')}</span>
+        <span class="site-support__hint" data-i18n="site.new_tab">
+          {t('site.new_tab')}
+        </span>
       </a>
     </p>
+    <p data-i18n="site.support_3">{t('site.support_3')}</p>
     <p>
-      Ko-fi es un servicio externo, con sus propias condiciones y política de
-      privacidad. ENCLARO no le envía tus respuestas.
-    </p>
-    <p>
-      Si no se abre, copia esta dirección:
+      <span data-i18n="site.support_4">{t('site.support_4')}</span>
       <span class="site-support__url">{SUPPORT_URL}</span>
     </p>
   </section>

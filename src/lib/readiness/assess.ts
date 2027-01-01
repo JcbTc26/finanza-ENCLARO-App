@@ -2,6 +2,7 @@
  * P07.2: a pure reading of the assessment, following P07.1 §4. It changes
  * nothing in P02–P06, never uses the health score and recommends nothing.
  */
+import { localised, msg, t } from '../i18n';
 import {
   complete,
   concerns,
@@ -28,19 +29,19 @@ import type {
 
 export const VERSION = 'p07.2-1';
 
-export const stateLabels: Record<ReadinessState, string> = {
-  stabilise: 'Primero, estabilizar',
-  insufficient: 'No se puede valorar',
-  protect: 'Primero, proteger',
-  foundations: 'Base para planificar',
-};
+export const stateLabels: Record<ReadinessState, string> = localised({
+  stabilise: msg('readiness.assess.primero_estabilizar'),
+  insufficient: msg('readiness.assess.no_se_puede_valorar'),
+  protect: msg('readiness.assess.primero_proteger'),
+  foundations: msg('readiness.assess.base_para_planificar'),
+});
 
-export const CAPACITY_NOTE =
-  'Describe límites de tus cuentas. No indica que puedas permitirte una pérdida ni que sea seguro asumirla.';
-export const TOLERANCE_WARNING =
-  'Puedes sentirte cómodo con las bajadas, pero hoy tus cuentas tienen menos margen para soportarlas.';
-export const TOLERANCE_CONTRADICTION =
-  'Tus dos respuestas no coinciden. Se toma la más prudente: no querer ver una bajada.';
+export const CAPACITY_NOTE = () =>
+  t('readiness.assess.describe_limites_de_tus_cuentas');
+export const TOLERANCE_WARNING = () =>
+  t('readiness.assess.puedes_sentirte_comodo_con_las');
+export const TOLERANCE_CONTRADICTION = () =>
+  t('readiness.assess.tus_dos_respuestas_no_coinciden');
 
 /** Declared facts: they count whatever confidence the figures have. */
 const declared = [
@@ -80,6 +81,10 @@ const unique = (list: Factor[]) => [
   ...new Map(list.map((f) => [f.code, f])).values(),
 ];
 
+/**
+ * Serious signals block planning. Declared facts always count; figure-based
+ * ones only when confirmed.
+ */
 const isSerious = (s: Signal) =>
   declared.includes(s.rule) ||
   (fromFigures.includes(s.rule) &&
@@ -98,11 +103,27 @@ function gaps(ctx: Ctx): Factor[] {
   const need = (missing: boolean, code: string, text: string) => {
     if (missing) list.push(factor(code, text, [`calc:${perspective}.${code}`]));
   };
-  need(!scope.income, 'income', 'Faltan los ingresos.');
-  need(!complete(figures.expenses), 'expenses', 'Faltan gastos.');
-  need(!scope.essential, 'essentialExpenses', 'Faltan los gastos esenciales.');
-  need(!scope.debt, 'debtService', 'Faltan las cuotas de las deudas.');
-  need(!scope.cash, 'availableCash', 'Falta el dinero disponible.');
+  need(!scope.income, 'income', t('readiness.assess.faltan_los_ingresos'));
+  need(
+    !complete(figures.expenses),
+    'expenses',
+    t('readiness.assess.faltan_gastos'),
+  );
+  need(
+    !scope.essential,
+    'essentialExpenses',
+    t('readiness.assess.faltan_los_gastos_esenciales'),
+  );
+  need(
+    !scope.debt,
+    'debtService',
+    t('readiness.assess.faltan_las_cuotas_de_las'),
+  );
+  need(
+    !scope.cash,
+    'availableCash',
+    t('readiness.assess.falta_el_dinero_disponible'),
+  );
   const arrears =
     !Array.isArray(base.known('debt_types')) ||
     facts.debts.some(
@@ -112,13 +133,19 @@ function gaps(ctx: Ctx): Factor[] {
     (facts.asked('other_overdue') &&
       !['yes', 'no'].includes(base.known('other_overdue') as string));
   if (arrears) {
-    list.push(factor('arrears', 'Falta saber si hay pagos atrasados.'));
+    list.push(
+      factor('arrears', t('readiness.assess.falta_saber_si_hay_pagos')),
+    );
   }
   if (ctx.main && !base.amount('upcoming')) {
-    list.push(factor('upcoming', 'Faltan los pagos de los próximos meses.'));
+    list.push(
+      factor('upcoming', t('readiness.assess.faltan_los_pagos_de_los')),
+    );
   }
   if (ctx.contradictions.length) {
-    list.push(factor('contradiction', 'Hay datos que no coinciden.'));
+    list.push(
+      factor('contradiction', t('readiness.assess.hay_datos_que_no_coinciden')),
+    );
   }
   return list;
 }
@@ -130,7 +157,9 @@ function readiness(ctx: Ctx): ReadinessView['readiness'] {
   // In a shared view of a combined household, personal answers stay out.
   if (!ctx.limited && Array.isArray(cover) && cover.includes('unpaid')) {
     serious.push(
-      factor('unpaid', 'Quedan pagos pendientes.', ['answer:deficit_cover']),
+      factor('unpaid', t('readiness.assess.quedan_pagos_pendientes'), [
+        'answer:deficit_cover',
+      ]),
     );
   }
   const missing = gaps(ctx);
@@ -162,7 +191,7 @@ function readiness(ctx: Ctx): ReadinessView['readiness'] {
     reasons.push(
       factor(
         'cushion',
-        `El dinero disponible no llega a ${reference.months} meses de gastos esenciales y cuotas.`,
+        t('readiness.assess.el_dinero_disponible_no_llega', reference.months),
         [`calc:${ctx.perspective}.availableCash`],
       ),
     );
@@ -185,14 +214,17 @@ function economicCapacity(
     limiting.push(
       factor(
         'readiness_stabilise',
-        'Hay situaciones que conviene resolver antes.',
+        t('readiness.assess.hay_situaciones_que_conviene_resolver'),
       ),
       ...state.reasons,
     );
   }
   if (state.state === 'protect') {
     limiting.push(
-      factor('readiness_protect', 'La protección todavía es limitada.'),
+      factor(
+        'readiness_protect',
+        t('readiness.assess.la_proteccion_todavia_es_limitada'),
+      ),
       ...state.reasons,
     );
   }
@@ -214,18 +246,21 @@ function economicCapacity(
   );
   if (unstable) {
     conditions.push(
-      factor('income_unstable', 'Los ingresos no son del todo estables.'),
+      factor('income_unstable', t('readiness.assess.los_ingresos_no_son_del')),
     );
   } else if (
     earners.some((a) => base.known('income_stability', a.key) === undefined)
   ) {
     missing.push(
-      factor('income_stability', 'Falta saber si los ingresos son estables.'),
+      factor(
+        'income_stability',
+        t('readiness.assess.falta_saber_si_los_ingresos'),
+      ),
     );
   }
   if (base.known('one_payer') === 'yes') {
     conditions.push(
-      factor('single_payer', 'Los ingresos vienen de un solo pagador.', [
+      factor('single_payer', t('readiness.assess.los_ingresos_vienen_de_un'), [
         'answer:one_payer',
       ]),
     );
@@ -236,7 +271,7 @@ function economicCapacity(
   if (single) conditions.push(fromSignal(single));
   if (facts.dependants.length) {
     conditions.push(
-      factor('dependants', 'Hay personas que dependen de este dinero.', [
+      factor('dependants', t('readiness.assess.hay_personas_que_dependen_de'), [
         'answer:dependants',
       ]),
     );
@@ -245,12 +280,12 @@ function economicCapacity(
     facts.known('dependants') === undefined
   ) {
     missing.push(
-      factor('dependants', 'Falta saber si hay personas dependientes.'),
+      factor('dependants', t('readiness.assess.falta_saber_si_hay_personas')),
     );
   }
   if (scope.debt && scope.debt.max > 0) {
     conditions.push(
-      factor('instalments', 'Hay cuotas que pagar cada mes.', [
+      factor('instalments', t('readiness.assess.hay_cuotas_que_pagar_cada'), [
         `calc:${ctx.perspective}.debtService`,
       ]),
     );
@@ -258,7 +293,7 @@ function economicCapacity(
   const upcoming = ctx.main ? base.amount('upcoming') : null;
   if (upcoming && upcoming.max > 0) {
     conditions.push(
-      factor('upcoming', 'Hay pagos grandes en los próximos meses.', [
+      factor('upcoming', t('readiness.assess.hay_pagos_grandes_en_los'), [
         'answer:upcoming',
       ]),
     );
@@ -272,7 +307,7 @@ function economicCapacity(
         : 'not_assessable',
     limitations: unique([...limiting, ...conditions]),
     missing: unique(missing),
-    note: CAPACITY_NOTE,
+    note: CAPACITY_NOTE(),
   };
 }
 
@@ -294,18 +329,20 @@ function personalCapacity(
     limited = true;
     add(
       'horizon_short',
-      'El dinero podría hacer falta en menos de 2 años.',
+      t('readiness.assess.el_dinero_podria_hacer_falta'),
       'rk_horizon',
     );
   } else if (horizon === '2to5') {
     conditioned = true;
     add(
       'horizon_medium',
-      'El dinero podría hacer falta en 2 a 5 años.',
+      t('readiness.assess.el_dinero_podria_hacer_falta_2'),
       'rk_horizon',
     );
   } else if (horizon !== 'gt5') {
-    missing.push(factor('horizon', 'Falta saber para cuándo es el dinero.'));
+    missing.push(
+      factor('horizon', t('readiness.assess.falta_saber_para_cuando_es')),
+    );
   }
 
   const effect = answers.rk_loss_effect;
@@ -313,19 +350,22 @@ function personalCapacity(
     limited = true;
     add(
       'loss_needs',
-      'Una bajada dejaría sin pagar algo necesario.',
+      t('readiness.assess.una_bajada_dejaria_sin_pagar'),
       'rk_loss_effect',
     );
   } else if (effect === 'delay') {
     conditioned = true;
     add(
       'loss_delay',
-      'Una bajada obligaría a aplazar un plan.',
+      t('readiness.assess.una_bajada_obligaria_a_aplazar'),
       'rk_loss_effect',
     );
   } else if (effect !== 'none' && horizon !== 'lt2') {
     missing.push(
-      factor('loss_effect', 'Falta saber qué supondría una bajada.'),
+      factor(
+        'loss_effect',
+        t('readiness.assess.falta_saber_que_supondria_una'),
+      ),
     );
   }
 
@@ -340,7 +380,7 @@ function personalCapacity(
           : 'none_observed',
     limitations,
     missing,
-    note: CAPACITY_NOTE,
+    note: CAPACITY_NOTE(),
   };
 }
 
@@ -366,9 +406,9 @@ function tolerance(
   return {
     answers: given,
     notes: [
-      ...(contradiction ? [TOLERANCE_CONTRADICTION] : []),
+      ...(contradiction ? [TOLERANCE_CONTRADICTION()] : []),
       ...(comfortable && capacity.value === 'limited'
-        ? [TOLERANCE_WARNING]
+        ? [TOLERANCE_WARNING()]
         : []),
     ],
   };

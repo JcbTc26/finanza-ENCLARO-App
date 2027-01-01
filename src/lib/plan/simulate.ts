@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Range } from '../questionnaire/money';
 import type { Baseline } from './types';
 
@@ -16,10 +17,12 @@ export interface Simulation {
   assumptions: string[];
   /** The money each simulation moves, so none of it is counted twice. */
   uses: string[];
+  /** Part of `change` that becomes savings rather than being spent. */
+  setAside?: number;
 }
 
-export const NOT_GUARANTEED =
-  'Es una simulación con las cifras indicadas: no garantiza ningún resultado.';
+export const NOT_GUARANTEED = () =>
+  t('plan.simulate.es_una_simulacion_con_las');
 
 const valid = (...values: number[]) =>
   values.every((v) => Number.isSafeInteger(v) && v >= 0);
@@ -51,25 +54,31 @@ const done = (
   change,
   margin: baseline.margin && plus(baseline.margin, change),
   warnings,
-  assumptions: [NOT_GUARANTEED, ...assumptions],
+  assumptions: [NOT_GUARANTEED(), ...assumptions],
   uses,
 });
 
-const invalid = 'Hay un importe que no es válido.';
+const invalid = () => t('plan.simulate.hay_un_importe_que_no');
 
 /* ---- Recurring expenses ---- */
 
+/**
+ * A cut to one cost. It cannot exceed what is spent; with a range, only the
+ * lower bound is certain to be saved.
+ */
 export function reduceRecurring(
   baseline: Baseline,
   component: 'discretionary' | 'subscriptions' | 'small_spending',
   cut: number,
 ): Simulation {
   const has = baseline.costs[component];
-  if (!valid(cut)) return failed(invalid, [component]);
+  if (!valid(cut)) return failed(invalid(), [component]);
   if (!has)
-    return failed('No sabemos cuánto supone esta partida.', [component]);
+    return failed(t('plan.simulate.no_sabemos_cuanto_supone_esta'), [
+      component,
+    ]);
   if (cut > has.max) {
-    return failed('No se puede recortar más de lo que se gasta.', [component]);
+    return failed(t('plan.simulate.no_se_puede_recortar_mas'), [component]);
   }
   // With an interval, the saving cannot exceed what is really being spent.
   return done(baseline, { min: Math.min(cut, has.min), max: cut }, [component]);
@@ -86,12 +95,13 @@ export function reduceSpending(
 ): Simulation {
   const uses = ['discretionary'];
   const chosen = items.filter((i) => cuts[i.id]);
-  if (!valid(...Object.values(cuts))) return failed(invalid, uses);
-  if (!chosen.length) return failed('Indica al menos una cantidad.', uses);
+  if (!valid(...Object.values(cuts))) return failed(invalid(), uses);
+  if (!chosen.length)
+    return failed(t('plan.simulate.indica_al_menos_una_cantidad'), uses);
   const over = chosen.find((i) => cuts[i.id]! > i.amount.max);
   if (over) {
     return failed(
-      `No se puede recortar más de lo que se gasta en ${over.label.toLowerCase()}.`,
+      t('plan.simulate.no_se_puede_recortar_mas_2', over.label.toLowerCase()),
       uses,
     );
   }
@@ -100,7 +110,11 @@ export function reduceSpending(
   if (twice) {
     const parent = items.find((i) => i.id === twice.within);
     return failed(
-      `${twice.label} ya está dentro de ${parent?.label.toLowerCase() ?? 'su categoría'}: indica solo una de las dos.`,
+      t(
+        'plan.simulate.ya_esta_dentro_de_indica',
+        twice.label,
+        parent?.label.toLowerCase() ?? t('plan.simulate.su_categoria'),
+      ),
       uses,
     );
   }
@@ -140,6 +154,7 @@ function payback(change: Range, oneOff: number): Range | null {
     : null;
 }
 
+/** Housing change as typed by the user, one-off costs included. */
 export function changeHousing(
   baseline: Baseline,
   { next, newRecurring = 0, oneOff = 0 }: CostChange,
@@ -149,21 +164,21 @@ export function changeHousing(
     ...failed(reason, ['housing']),
     paybackMonths: null,
   });
-  if (!valid(next, newRecurring, oneOff)) return fail(invalid);
-  if (!now) return fail('No sabemos cuánto cuesta hoy la vivienda.');
+  if (!valid(next, newRecurring, oneOff)) return fail(invalid());
+  if (!now) return fail(t('plan.simulate.no_sabemos_cuanto_cuesta_hoy'));
   const change = {
     min: now.min - next - newRecurring,
     max: now.max - next - newRecurring,
   };
   const warnings = [
-    ...(change.max <= 0 ? ['Con estas cifras no se ahorra.'] : []),
+    ...(change.max <= 0 ? [t('plan.simulate.con_estas_cifras_no_se')] : []),
     ...(baseline.cash && oneOff > baseline.cash.min
-      ? ['Los gastos del cambio superan el dinero disponible.']
+      ? [t('plan.simulate.los_gastos_del_cambio_superan')]
       : []),
   ];
   return {
     ...done(baseline, change, ['housing'], warnings, [
-      'No incluye impuestos ni costes de compraventa.',
+      t('plan.simulate.no_incluye_impuestos_ni_costes'),
     ]),
     paybackMonths: payback(change, oneOff),
   };
@@ -184,6 +199,7 @@ export interface VehicleSimulation extends CostSimulation {
   debtLeft: number | null;
 }
 
+/** Vehicle change as typed by the user. */
 export function changeVehicle(
   baseline: Baseline,
   { alternative, salePrice, outstanding, oneOff = 0 }: VehicleChange,
@@ -201,8 +217,9 @@ export function changeVehicle(
     debtLeft: null,
   });
   if (!valid(alternative, oneOff, salePrice ?? 0, outstanding ?? 0))
-    return fail(invalid);
-  if (!cost || !loan) return fail('Falta el coste completo del vehículo.');
+    return fail(invalid());
+  if (!cost || !loan)
+    return fail(t('plan.simulate.falta_el_coste_completo_del'));
 
   const freed = { min: cost.min - alternative, max: cost.max - alternative };
   const stays = { min: freed.min - loan.max, max: freed.max - loan.min };
@@ -214,19 +231,17 @@ export function changeVehicle(
     if (!sale) {
       change = { min: stays.min, max: freed.max };
       debtLeft = null;
-      warnings.push(
-        'Sin precio de venta y deuda pendiente no se sabe si la cuota desaparece: se muestran los dos extremos.',
-      );
+      warnings.push(t('plan.simulate.sin_precio_de_venta_y'));
     } else if (salePrice < outstanding) {
       change = stays;
       debtLeft = outstanding - salePrice;
-      warnings.push('La venta no cubre la deuda: la cuota seguiría.');
+      warnings.push(t('plan.simulate.la_venta_no_cubre_la'));
     }
   }
-  if (change.max <= 0) warnings.push('Con estas cifras no se ahorra.');
+  if (change.max <= 0) warnings.push(t('plan.simulate.con_estas_cifras_no_se'));
   return {
     ...done(baseline, change, uses, warnings, [
-      'No incluye depreciación, impuestos de la venta ni reparaciones.',
+      t('plan.simulate.no_incluye_depreciacion_impuestos_de'),
     ]),
     paybackMonths: payback(change, oneOff),
     debtLeft,
@@ -235,16 +250,18 @@ export function changeVehicle(
 
 /* ---- Income ---- */
 
+/**
+ * Effect of extra income the user supposes. It is not a suggestion of how to
+ * earn it.
+ */
 export function improveIncome(baseline: Baseline, extra: number): Simulation {
-  if (!valid(extra)) return failed(invalid, ['income']);
+  if (!valid(extra)) return failed(invalid(), ['income']);
   return done(
     baseline,
     { min: extra, max: extra },
     ['income'],
     [],
-    [
-      'El ingreso es hipotético e indicado neto; ENCLARO no calcula impuestos ni su efecto en ayudas.',
-    ],
+    [t('plan.simulate.el_ingreso_es_hipotetico_e')],
   );
 }
 
@@ -254,8 +271,14 @@ export interface LiquiditySimulation extends Simulation {
   /** Cents still needed to reach the reference, after upcoming payments. */
   shortfall: Range | null;
   months: Range | null;
+  /** The reference itself, without any payment. */
+  target: Range | null;
+  /** What the reference still lacks; `shortfall` adds the upcoming payment. */
+  reserveShortfall: Range | null;
+  reserveMonths: Range | null;
 }
 
+/** Time to build a cushion from a monthly amount. */
 export function buildLiquidity(
   baseline: Baseline,
   monthly: number,
@@ -265,38 +288,50 @@ export function buildLiquidity(
     ...failed(reason, ['savings']),
     shortfall: null,
     months: null,
+    target: null,
+    reserveShortfall: null,
+    reserveMonths: null,
   });
-  if (!valid(monthly) || monthly === 0) return fail(invalid);
+  if (!valid(monthly) || monthly === 0) return fail(invalid());
   if (!cash || !committed || !margin)
-    return fail('Faltan datos para calcularlo.');
-  if (margin.min <= 0)
-    return fail('Con el mes en negativo o al límite no hay de dónde apartar.');
+    return fail(t('plan.simulate.faltan_datos_para_calcularlo'));
+  if (margin.min <= 0) return fail(t('plan.simulate.con_el_mes_en_negativo'));
   if (monthly > margin.min)
-    return fail(
-      'Esa cantidad supera lo que queda libre en un mes de menores ingresos.',
-    );
+    return fail(t('plan.simulate.esa_cantidad_supera_lo_que'));
   const need = (spend: number, pay: number, has: number) =>
     Math.max(0, referenceMonths * spend + pay - has);
   const shortfall = {
     min: need(committed.min, upcoming?.min ?? 0, cash.max),
     max: need(committed.max, upcoming?.max ?? 0, cash.min),
   };
+  const reserveShortfall = {
+    min: need(committed.min, 0, cash.max),
+    max: need(committed.max, 0, cash.min),
+  };
+  const timeFor = (amount: Range) => ({
+    min: Math.ceil(amount.min / monthly),
+    max: Math.ceil(amount.max / monthly),
+  });
   return {
+    setAside: monthly,
+    target: {
+      min: referenceMonths * committed.min,
+      max: referenceMonths * committed.max,
+    },
+    reserveShortfall,
+    reserveMonths: timeFor(reserveShortfall),
     ...done(
       baseline,
       { min: -monthly, max: -monthly },
       ['savings'],
       [],
       [
-        'Supone que no cambian ingresos ni gastos ni aparece ningún imprevisto.',
-        ...(upcoming ? [] : ['No se conocen pagos grandes próximos.']),
+        t('plan.simulate.supone_que_no_cambian_ingresos'),
+        ...(upcoming ? [] : [t('plan.simulate.no_se_conocen_pagos_grandes')]),
       ],
     ),
     shortfall,
-    months: {
-      min: Math.ceil(shortfall.min / monthly),
-      max: Math.ceil(shortfall.max / monthly),
-    },
+    months: timeFor(shortfall),
   };
 }
 
@@ -310,7 +345,7 @@ export function combine(
   simulations: Simulation[],
 ): Simulation {
   if (simulations.some((s) => s.status !== 'ok')) {
-    return failed('Hay una simulación que no se puede calcular.');
+    return failed(t('plan.simulate.hay_una_simulacion_que_no'));
   }
   const buckets = simulations.flatMap((s) => [
     ...new Set(
@@ -324,9 +359,7 @@ export function combine(
     (buckets.includes('debt') && buckets.includes('instalments')) ||
     (buckets.includes('debt') && buckets.includes('housing'));
   if (clash) {
-    return failed(
-      'Estas opciones usan el mismo dinero: son alternativas y no se suman.',
-    );
+    return failed(t('plan.simulate.estas_opciones_usan_el_mismo'));
   }
   const change = simulations.reduce((total, s) => plus(total, s.change!), {
     min: 0,
@@ -335,7 +368,11 @@ export function combine(
   const margin = baseline.margin && plus(baseline.margin, change);
   const spendsMargin = buckets.includes('savings') || buckets.includes('debt');
   if (spendsMargin && margin && margin.min < 0) {
-    return failed('Entre las dos cosas se gasta más de lo que queda libre.');
+    return failed(t('plan.simulate.entre_las_dos_cosas_se'));
   }
-  return done(baseline, change, buckets);
+  const setAside = simulations.reduce((n, s) => n + (s.setAside ?? 0), 0);
+  return {
+    ...done(baseline, change, buckets),
+    ...(setAside > 0 && { setAside }),
+  };
 }

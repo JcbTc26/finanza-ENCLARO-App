@@ -1,3 +1,4 @@
+import { localised, msg } from '../i18n';
 import type { Perspective } from '../assessment';
 import type { Confidence, Finding } from '../detection/types';
 import type { SupportResource } from '../diagnosis/resources';
@@ -7,6 +8,7 @@ import type { Calculation } from '../questionnaire/calculations';
 import type { Questionnaire } from '../questionnaire/engine';
 import type { Range } from '../questionnaire/money';
 
+/** The plan (P05.1) reads the diagnosis and never recalculates its figures. */
 export interface PlanInput {
   questionnaire: Questionnaire;
   calculation: Calculation;
@@ -14,12 +16,13 @@ export interface PlanInput {
   diagnosis: Diagnosis;
 }
 
-export const stageLabels = {
-  protection: 'Protección',
-  stabilisation: 'Estabilización',
-  recovery: 'Recuperación',
-  consolidation: 'Consolidación',
-} as const;
+/** Stages in order: later ones wait while an earlier one is unresolved. */
+export const stageLabels = localised({
+  protection: msg('plan.types.proteccion'),
+  stabilisation: msg('plan.types.estabilizacion'),
+  recovery: msg('plan.types.recuperacion'),
+  consolidation: msg('plan.types.consolidacion'),
+} as const);
 export type Stage = keyof typeof stageLabels;
 
 /** Order of concern inside a stage. */
@@ -32,6 +35,7 @@ export const categories = [
   'spending',
   'preservation',
 ] as const;
+/** Area of concern of a proposal. */
 export type Category = (typeof categories)[number];
 
 /** Order of action inside a category. */
@@ -43,8 +47,10 @@ export const kinds = [
   'minor',
   'keep',
 ] as const;
+/** What sort of action a proposal is. */
 export type Kind = (typeof kinds)[number];
 
+/** Catalogue codes of docs/P05.1-IMPROVEMENT-METHODOLOGY.md. Stable ids. */
 export type StrategyId =
   | 'N1'
   | 'N2'
@@ -79,6 +85,7 @@ export type StrategyId =
   | 'P1'
   | 'P2';
 
+/** "What if" calculators; each is offered only where the view has its data. */
 export type SimulationId =
   | 'recurring'
   | 'housing'
@@ -100,6 +107,10 @@ export interface PlanImpact {
 /** Whether one option alone would cover the monthly gap. */
 export type Coverage = 'covers' | 'depends' | 'not_enough' | 'unknown';
 
+/**
+ * One educational option, never a recommendation of a product. `basis` says why
+ * it applies to this person and must not be empty.
+ */
 export interface Proposal {
   /** Stable: `strategy:perspective[:member]`. */
   id: string;
@@ -133,6 +144,7 @@ export interface Proposal {
   refs: string[];
 }
 
+/** An option held back, said with its reason instead of silently dropped. */
 export interface Deferred {
   strategy: StrategyId;
   title: string;
@@ -145,6 +157,7 @@ export interface Deferred {
   text: string;
 }
 
+/** Cushion used to order the plan (3 or 6 months), orientative only. */
 export interface LiquidityReference {
   /** Internal protection reference, never a guarantee. */
   months: 3 | 6;
@@ -181,6 +194,7 @@ export interface PlanDebt {
   arrears: boolean;
 }
 
+/** Same perspectives and audiences as the diagnosis view it comes from. */
 export interface PlanView {
   audience: Audience;
   perspective: Perspective;
@@ -202,6 +216,7 @@ export interface PlanView {
   resources: SupportResource[];
 }
 
+/** One plan per assessment; nothing in it is stored. */
 export interface Plan {
   asOf: string;
   views: PlanView[];

@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../i18n';
 import { mortgagePayments } from './triggers';
 import { euros, money, short, type Base, type Scope } from './base';
 import { spendingRefs } from './budget';
@@ -10,25 +11,25 @@ import { spendParts } from '../questionnaire/catalog';
  * whole situation. No amount or share of income decides anything by itself.
  */
 
-export const spendingClasses = {
-  essential: 'Esencial',
-  committed: 'Comprometido por contrato',
-  optimisable: 'Necesario, con posible margen',
-  discretionary: 'Discrecional',
-  excessive: 'Difícil de sostener hoy',
-  underused: 'Posible ineficiencia',
-  unknown: 'Faltan datos para clasificarlo',
-} as const;
+export const spendingClasses = localised({
+  essential: msg('detection.spending.esencial'),
+  committed: msg('detection.spending.comprometido_por_contrato'),
+  optimisable: msg('detection.spending.necesario_con_posible_margen'),
+  discretionary: msg('detection.spending.discrecional'),
+  excessive: msg('detection.spending.dificil_de_sostener_hoy'),
+  underused: msg('detection.spending.posible_ineficiencia'),
+  unknown: msg('detection.spending.faltan_datos_para_clasificarlo'),
+} as const);
 export type SpendingClass = keyof typeof spendingClasses;
 
-export const reducibilityLabels = {
-  confirmed: 'Indicas que se puede reducir',
-  potential: 'Quizá se pueda ajustar',
-  declared_essential: 'Lo marcas como esencial: depende de tu caso',
-  insufficient: 'Faltan datos para valorarlo',
-  protected: 'No se propone recortarlo',
-  valued: 'Quieres mantenerlo',
-} as const;
+export const reducibilityLabels = localised({
+  confirmed: msg('detection.spending.indicas_que_se_puede_reducir'),
+  potential: msg('detection.spending.quiza_se_pueda_ajustar'),
+  declared_essential: msg('detection.spending.lo_marcas_como_esencial_depende'),
+  insufficient: msg('detection.spending.faltan_datos_para_valorarlo'),
+  protected: msg('detection.spending.no_se_propone_recortarlo'),
+  valued: msg('detection.spending.quieres_mantenerlo'),
+} as const);
 export type Reducibility = keyof typeof reducibilityLabels;
 
 export type Pressure = 'incompatible' | 'fragile' | 'none' | 'unknown';
@@ -36,7 +37,7 @@ export type Pressure = 'incompatible' | 'fragile' | 'none' | 'unknown';
 /** An affordable expense is not a problem, and is named as such. */
 export const classLabel = (kind: SpendingClass, pressure: Pressure) =>
   kind === 'discretionary' && pressure === 'none'
-    ? 'Discrecional y asumible'
+    ? t('detection.spending.discrecional_y_asumible')
     : spendingClasses[kind];
 
 export interface SpendingItem {
@@ -75,42 +76,45 @@ export interface SpendingAnalysis {
 const parts: Record<
   (typeof spendParts)[number][0],
   { within: string; times?: string; alternatives: string[] }
-> = {
+> = localised({
   out_amount: {
     within: 'leisure',
     times: 'out_times',
     alternatives: [
-      'Salir menos veces al mes.',
-      'Elegir sitios o planes más baratos.',
+      msg('detection.spending.salir_menos_veces_al_mes'),
+      msg('detection.spending.elegir_sitios_o_planes_mas'),
     ],
   },
   delivery_amount: {
     within: 'food',
     times: 'delivery_times',
-    alternatives: ['Pedir menos veces.', 'Recoger el pedido o cocinar.'],
+    alternatives: [
+      msg('detection.spending.pedir_menos_veces'),
+      msg('detection.spending.recoger_el_pedido_o_cocinar'),
+    ],
   },
   shopping_amount: {
     within: 'other',
     alternatives: [
-      'Aplazar las compras que no sean necesarias.',
-      'Fijar un tope al mes.',
+      msg('detection.spending.aplazar_las_compras_que_no'),
+      msg('detection.spending.fijar_un_tope_al_mes'),
     ],
   },
   tech_amount: {
     within: 'other',
     alternatives: [
-      'Aplazar la compra o alargar la vida de lo que ya funciona.',
-      'Comparar opciones reacondicionadas o más sencillas.',
+      msg('detection.spending.aplazar_la_compra_o_alargar'),
+      msg('detection.spending.comparar_opciones_reacondicionadas_o_mas'),
     ],
   },
   holiday_amount: {
     within: 'annual',
     alternatives: [
-      'Ajustar fechas, duración o destino.',
-      'Apartar el dinero antes en lugar de financiarlo.',
+      msg('detection.spending.ajustar_fechas_duracion_o_destino'),
+      msg('detection.spending.apartar_el_dinero_antes_en'),
     ],
   },
-};
+});
 
 interface Category {
   label: string;
@@ -119,89 +123,89 @@ interface Category {
   alternatives: string[];
 }
 
-const categories: Record<string, Category> = {
+const categories: Record<string, Category> = localised({
   housing: {
-    label: 'Vivienda',
+    label: msg('detection.spending.vivienda'),
     class: 'essential',
-    why: 'Es una necesidad y cambiarla tiene costes.',
-    alternatives: ['Revisar qué parte del coste se puede cambiar sin mudarse.'],
+    why: msg('detection.spending.es_una_necesidad_y_cambiarla'),
+    alternatives: [msg('detection.spending.revisar_que_parte_del_coste')],
   },
   utilities: {
-    label: 'Suministros',
+    label: msg('detection.spending.suministros'),
     class: 'optimisable',
-    why: 'Son necesarios; a veces se puede pagar menos por lo mismo.',
+    why: msg('detection.spending.son_necesarios_a_veces_se'),
     alternatives: [
-      'Comparar tarifas de luz, agua, gas, internet y móvil.',
-      'Juntar servicios repetidos cuando salga más barato.',
+      msg('detection.spending.comparar_tarifas_de_luz_agua'),
+      msg('detection.spending.juntar_servicios_repetidos_cuando_salga'),
     ],
   },
   food: {
-    label: 'Alimentación',
+    label: msg('detection.spending.alimentacion'),
     class: 'optimisable',
-    why: 'Es una necesidad: se puede comparar, no suprimir.',
+    why: msg('detection.spending.es_una_necesidad_se_puede'),
     alternatives: [
-      'Planificar la compra y comparar precios.',
-      'Si hay comida a domicilio, pedirla menos a menudo.',
+      msg('detection.spending.planificar_la_compra_y_comparar'),
+      msg('detection.spending.si_hay_comida_a_domicilio'),
     ],
   },
   transport: {
-    label: 'Transporte',
+    label: msg('detection.spending.transporte'),
     class: 'optimisable',
-    why: 'Suele ser necesario; a veces hay una forma más barata.',
-    alternatives: ['Comparar abonos, horarios u otras formas de moverse.'],
+    why: msg('detection.spending.suele_ser_necesario_a_veces'),
+    alternatives: [msg('detection.spending.comparar_abonos_horarios_u_otras')],
   },
   health: {
-    label: 'Salud',
+    label: msg('detection.spending.salud'),
     class: 'essential',
-    why: 'La salud no se recorta para cuadrar las cuentas.',
+    why: msg('detection.spending.la_salud_no_se_recorta'),
     alternatives: [],
   },
   education: {
-    label: 'Educación',
+    label: msg('detection.spending.educacion'),
     class: 'essential',
-    why: 'Suele responder a compromisos que no conviene interrumpir.',
+    why: msg('detection.spending.suele_responder_a_compromisos_que'),
     alternatives: [],
   },
   care: {
-    label: 'Cuidados',
+    label: msg('detection.spending.cuidados'),
     class: 'essential',
-    why: 'Hay personas que dependen de este gasto.',
+    why: msg('detection.spending.hay_personas_que_dependen_de'),
     alternatives: [],
   },
   subscriptions: {
-    label: 'Suscripciones',
+    label: msg('detection.spending.suscripciones'),
     class: 'discretionary',
-    why: 'Se repite cada mes aunque se use poco.',
+    why: msg('detection.spending.se_repite_cada_mes_aunque'),
     alternatives: [
-      'Dejar las que no se usen.',
-      'Juntar servicios que se solapen o bajar de plan.',
-      'Alternarlas en lugar de tener varias a la vez.',
+      msg('detection.spending.dejar_las_que_no_se'),
+      msg('detection.spending.juntar_servicios_que_se_solapen'),
+      msg('detection.spending.alternarlas_en_lugar_de_tener'),
     ],
   },
   leisure: {
-    label: 'Ocio',
+    label: msg('detection.spending.ocio'),
     class: 'discretionary',
-    why: 'Se puede ajustar sin renunciar a todo.',
+    why: msg('detection.spending.se_puede_ajustar_sin_renunciar'),
     alternatives: [
-      'Salir o pedir fuera menos veces.',
-      'Fijar un tope al mes.',
-      'Elegir planes más baratos o gratuitos.',
-      'Aplazar viajes y compras no urgentes.',
+      msg('detection.spending.salir_o_pedir_fuera_menos'),
+      msg('detection.spending.fijar_un_tope_al_mes'),
+      msg('detection.spending.elegir_planes_mas_baratos_o'),
+      msg('detection.spending.aplazar_viajes_y_compras_no'),
     ],
   },
   other: {
-    label: 'Otros gastos',
+    label: msg('detection.spending.otros_gastos'),
     class: 'unknown',
-    why: 'No sabemos qué incluye: puede haber gastos necesarios.',
-    alternatives: ['Separar lo necesario de lo que puede esperar.'],
+    why: msg('detection.spending.no_sabemos_que_incluye_puede'),
+    alternatives: [msg('detection.spending.separar_lo_necesario_de_lo')],
   },
   annual: {
-    label: 'Gastos anuales o imprevistos',
+    label: msg('detection.spending.gastos_anuales_o_imprevistos'),
     class: 'unknown',
-    why: 'Mezcla seguros e impuestos con vacaciones u otros gastos aplazables.',
-    alternatives: ['Separar lo obligatorio de lo que puede esperar.'],
+    why: msg('detection.spending.mezcla_seguros_e_impuestos_con'),
+    alternatives: [msg('detection.spending.separar_lo_obligatorio_de_lo')],
   },
-};
+});
 
 /** Personal answers about one's own purchases stay out of the home. */
 const limitedOut = (base: Base, scope: Scope) =>
@@ -225,12 +229,12 @@ function pressureOf(base: Base, scope: Scope, found: Finding[]) {
     has(found, scope, 'budget.essentials_uncovered') ||
     has(found, scope, 'housing.compromises_essentials')
   ) {
-    incompatible.push('Los ingresos no cubren los gastos esenciales.');
+    incompatible.push(t('detection.spending.los_ingresos_no_cubren_los'));
   } else if (short(scope)) {
-    incompatible.push('Cada mes sale más dinero del que entra.');
+    incompatible.push(t('detection.spending.cada_mes_sale_mas_dinero'));
   }
   if (has(found, scope, 'debt.arrears', 'debt.overdue_bills')) {
-    incompatible.push('Hay pagos atrasados.');
+    incompatible.push(t('detection.spending.hay_pagos_atrasados'));
   }
   const upcoming = scope === base.main ? base.amount('upcoming') : null;
   if (
@@ -239,21 +243,21 @@ function pressureOf(base: Base, scope: Scope, found: Finding[]) {
     scope.flow &&
     upcoming.min > scope.cash.max + 3 * Math.max(0, scope.flow.max)
   ) {
-    incompatible.push('Los pagos de los próximos meses no están cubiertos.');
+    incompatible.push(t('detection.spending.los_pagos_de_los_proximos'));
   }
 
   if (has(found, scope, 'budget.possible_deficit')) {
-    fragile.push('Algunos meses podría faltar dinero.');
+    fragile.push(t('detection.spending.algunos_meses_podria_faltar_dinero'));
   }
   if (has(found, scope, 'liquidity.low_buffer', 'budget.no_saving')) {
-    fragile.push('Queda poco margen para un imprevisto.');
+    fragile.push(t('detection.spending.queda_poco_margen_para_un'));
   }
   if (
     facts.adults.some(
       (a) => facts.known('income_regularity', a.key) === 'irregular',
     )
   ) {
-    fragile.push('Los ingresos cambian de un mes a otro.');
+    fragile.push(t('detection.spending.los_ingresos_cambian_de_un'));
   }
 
   const pressure: Pressure = incompatible.length
@@ -266,6 +270,11 @@ function pressureOf(base: Base, scope: Scope, found: Finding[]) {
   return { pressure, reasons: [...incompatible, ...fragile] };
 }
 
+/**
+ * Classifies spending by what can be afforded, not by what is being bought.
+ * What the user marked as essential is never called excessive, and a combined
+ * household view never reads one person's own purchases.
+ */
 export function analyseSpending(
   base: Base,
   scope: Scope,
@@ -305,8 +314,8 @@ export function analyseSpending(
     why: !tight
       ? why
       : declared(id)
-        ? 'Con la situación actual conviene mirar qué parte es de verdad imprescindible.'
-        : 'Hoy compite con gastos esenciales o pagos comprometidos.',
+        ? t('detection.spending.con_la_situacion_actual_conviene')
+        : t('detection.spending.hoy_compite_con_gastos_esenciales'),
     alternatives,
   });
 
@@ -348,7 +357,7 @@ export function analyseSpending(
         amount,
         additive: true,
         why: cheaper
-          ? 'Indicas que hay una opción más barata realista.'
+          ? t('detection.spending.indicas_que_hay_una_opcion')
           : category.why,
         alternatives: category.alternatives,
       });
@@ -368,10 +377,10 @@ export function analyseSpending(
         items.push(
           optional(
             'personal',
-            'Gastos solo tuyos no esenciales',
+            t('detection.spending.gastos_solo_tuyos_no_esenciales'),
             rest,
-            'Lo que no has indicado como esencial.',
-            ['Reducir la frecuencia o fijar un tope al mes.'],
+            t('detection.spending.lo_que_no_has_indicado'),
+            [t('detection.spending.reducir_la_frecuencia_o_fijar')],
           ),
         );
       }
@@ -383,12 +392,14 @@ export function analyseSpending(
   if (instalments && instalments.max > 0) {
     items.push({
       id: 'instalments',
-      label: mortgage.max ? 'Hipoteca y otras cuotas' : 'Cuotas de deudas',
+      label: mortgage.max
+        ? t('detection.spending.hipoteca_y_otras_cuotas')
+        : t('detection.spending.cuotas_de_deudas'),
       class: 'committed',
       reducibility: 'protected',
       amount: instalments,
       additive: true,
-      why: 'Están comprometidas: dejar de pagarlas tiene consecuencias.',
+      why: t('detection.spending.estan_comprometidas_dejar_de_pagarlas'),
       alternatives: [],
     });
   }
@@ -406,15 +417,17 @@ export function analyseSpending(
       const needed = car.rule === 'vehicle.necessary_cost';
       items.push({
         id: 'vehicle',
-        label: 'Vehículo',
+        label: t('detection.spending.vehiculo'),
         class: 'optimisable',
         reducibility: needed ? 'declared_essential' : 'potential',
         amount: car.impact.monthly,
         additive: false,
         why: needed
-          ? 'Lo necesitas: se pueden comparar costes, no suprimirlo.'
-          : 'Su coste está repartido entre transporte, cuotas y gastos anuales.',
-        alternatives: ['Comparar seguro, uso y financiación.'],
+          ? t('detection.spending.lo_necesitas_se_pueden_comparar')
+          : t('detection.spending.su_coste_esta_repartido_entre'),
+        alternatives: [
+          t('detection.spending.comparar_seguro_uso_y_financiacion'),
+        ],
       });
     }
   }
@@ -427,7 +440,7 @@ export function analyseSpending(
       const cancel = base.known('subs_cancel');
       items.push({
         id: 'subscriptions_waste',
-        label: 'Suscripciones sin uso o repetidas',
+        label: t('detection.spending.suscripciones_sin_uso_o_repetidas'),
         class: cancel === 'later' ? 'committed' : 'underused',
         within: 'subscriptions',
         reducibility: !waste
@@ -441,9 +454,9 @@ export function analyseSpending(
         additive: false,
         why:
           cancel === 'later'
-            ? 'Hay permanencia: se podrá dejar más adelante.'
-            : 'Se paga por algo que no se aprovecha.',
-        alternatives: ['Dar de baja o cambiar de plan.'],
+            ? t('detection.spending.hay_permanencia_se_podra_dejar')
+            : t('detection.spending.se_paga_por_algo_que'),
+        alternatives: [t('detection.spending.dar_de_baja_o_cambiar')],
       });
     }
     const count = Number(base.known('small_count') ?? 0);
@@ -456,7 +469,7 @@ export function analyseSpending(
       };
       items.push({
         id: 'small_spending',
-        label: 'Compras pequeñas frecuentes',
+        label: t('detection.spending.compras_pequenas_frecuentes'),
         class:
           tight && worth !== 'yes'
             ? 'excessive'
@@ -474,9 +487,9 @@ export function analyseSpending(
         additive: false,
         why:
           worth === 'yes'
-            ? 'Indicas que te merecen la pena.'
-            : 'Se repiten y suman más de lo que parece.',
-        alternatives: ['Hacerlas menos a menudo o buscar una opción barata.'],
+            ? t('detection.spending.indicas_que_te_merecen_la')
+            : t('detection.spending.se_repiten_y_suman_mas'),
+        alternatives: [t('detection.spending.hacerlas_menos_a_menudo_o')],
       });
     }
   }
@@ -536,18 +549,18 @@ function details(
       additive: !counted && !exceeds,
       within,
       why: exceeds
-        ? 'Supera lo indicado en su categoría: conviene revisar las cifras.'
+        ? t('detection.spending.supera_lo_indicado_en_su')
         : booked
-          ? 'Ya está comprometido: no se puede cambiar ahora.'
+          ? t('detection.spending.ya_esta_comprometido_no_se')
           : tight
             ? kept
-              ? 'Quieres mantenerlo, pero hoy compite con pagos necesarios.'
-              : 'Hoy compite con gastos esenciales o pagos comprometidos.'
+              ? t('detection.spending.quieres_mantenerlo_pero_hoy_compite')
+              : t('detection.spending.hoy_compite_con_gastos_esenciales')
             : kept
-              ? 'Cabe en la situación actual y lo valoras.'
-              : 'Se puede ajustar si te interesa; no es un problema por sí mismo.',
+              ? t('detection.spending.cabe_en_la_situacion_actual')
+              : t('detection.spending.se_puede_ajustar_si_te'),
       alternatives: booked
-        ? ['Tenerlo en cuenta antes de repetirlo.']
+        ? [t('detection.spending.tenerlo_en_cuenta_antes_de')]
         : alternatives,
     };
     if (count > 0 && !exceeds && !booked) {
@@ -568,7 +581,12 @@ function scenariosOf(items: SpendingItem[]): SpendingScenario[] {
   if (declared.length) {
     out.push({
       id: 'declared',
-      label: `Dejar lo que indicas que sobra (${declared.map((i) => i.label.toLowerCase()).join(' y ')})`,
+      label: t(
+        'detection.spending.dejar_lo_que_indicas_que',
+        declared
+          .map((i) => i.label.toLowerCase())
+          .join(t('detection.spending.y')),
+      ),
       monthly: total(declared),
     });
   }
@@ -579,7 +597,10 @@ function scenariosOf(items: SpendingItem[]): SpendingScenario[] {
     const sum = often.reduce((n, i) => n + i.perTime!, 0);
     out.push({
       id: 'less_often',
-      label: `Una vez menos al mes en: ${often.map((i) => i.label.toLowerCase()).join(' y ')}`,
+      label: t(
+        'detection.spending.una_vez_menos_al_mes',
+        often.map((i) => i.label.toLowerCase()).join(t('detection.spending.y')),
+      ),
       monthly: { min: sum, max: sum },
     });
   }
@@ -620,12 +641,21 @@ function opportunity(base: Base, scope: Scope, items: SpendingItem[]) {
     rule: 'spending.optimisation',
     status: 'context',
     refs: [...detailRefs],
-    title: 'Hay gasto que podrías ajustar si te interesa',
-    what: `${open.map((i) => `${i.label}: ${euros(i.amount!)}`).join('; ')}. Suman ${euros(sum)} al mes (${euros({ min: sum.min * 12, max: sum.max * 12 })} al año).`,
-    why: 'Cabe en la situación actual. No es un problema ni un ahorro conseguido.',
-    context: list.map(
-      (i) =>
-        `${i.label}: una vez menos al mes son unos ${money(i.perTime!)} (${money(i.perTime! * 12)} al año).`,
+    title: t('detection.spending.hay_gasto_que_podrias_ajustar'),
+    what: t(
+      'detection.spending.suman_al_mes_al_ano',
+      open.map((i) => `${i.label}: ${euros(i.amount!)}`).join('; '),
+      euros(sum),
+      euros({ min: sum.min * 12, max: sum.max * 12 }),
+    ),
+    why: t('detection.spending.cabe_en_la_situacion_actual_2'),
+    context: list.map((i) =>
+      t(
+        'detection.spending.una_vez_menos_al_mes_2',
+        i.label,
+        money(i.perTime!),
+        money(i.perTime! * 12),
+      ),
     ),
   });
 }
@@ -670,25 +700,36 @@ export function spending(base: Base, found: Finding[]): void {
       figures: true,
       refs: [...spendingRefs, ...detailRefs],
       title: tight
-        ? 'Hay gasto no imprescindible que hoy cuesta sostener'
-        : 'Hay gasto no imprescindible a tener presente',
-      what: `${list.map((i) => `${i.label}: ${euros(i.amount!)}`).join('; ')}. Suman ${euros(sum)} al mes (${euros(annual)} al año).`,
+        ? t('detection.spending.hay_gasto_no_imprescindible_que')
+        : t('detection.spending.hay_gasto_no_imprescindible_a'),
+      what: t(
+        'detection.spending.suman_al_mes_al_ano',
+        list.map((i) => `${i.label}: ${euros(i.amount!)}`).join('; '),
+        euros(sum),
+        euros(annual),
+      ),
       why: tight
-        ? `${reasons.join(' ')} Este gasto compite con lo necesario.`
-        : `${reasons.join(' ')} Conviene saber qué se podría aplazar.`,
+        ? t('detection.spending.este_gasto_compite_con_lo', reasons.join(' '))
+        : t(
+            'detection.spending.conviene_saber_que_se_podria',
+            reasons.join(' '),
+          ),
       evidence: list.map((i) => ({ label: i.label, value: euros(i.amount!) })),
       context: [
         ...(contested
-          ? ['Parte la has marcado como esencial: depende de tu caso.']
+          ? [t('detection.spending.parte_la_has_marcado_como')]
           : []),
         ...(base.questionnaire.facts.dependants.length
           ? [
-              `Personas dependientes: ${base.questionnaire.facts.dependants.length}.`,
+              t(
+                'detection.spending.personas_dependientes',
+                base.questionnaire.facts.dependants.length,
+              ),
             ]
           : []),
-        'No es un juicio sobre el gasto: depende de cada situación.',
+        t('detection.spending.no_es_un_juicio_sobre'),
       ],
-      changes: ['Gastos que sean necesarios aunque no lo parezcan.'],
+      changes: [t('detection.spending.gastos_que_sean_necesarios_aunque')],
       impact: { kind: 'cost', monthly: sum, annual },
     });
   }

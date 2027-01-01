@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Perspective } from '../assessment';
 import type { Allocation } from './attribution';
 import { monthlyFromAnnual, type Range } from './money';
@@ -31,6 +32,10 @@ interface Meta {
   missing: string[];
   assumptions: string[];
 }
+/**
+ * A figure with how far it can be trusted. Only `complete` may be read as the
+ * value; `knownSubtotal` of a `partial` one is not a total.
+ */
 export type Outcome = Meta &
   (
     | { status: 'complete'; value: Range }
@@ -38,28 +43,35 @@ export type Outcome = Meta &
     | { status: 'unavailable'; reason: string }
   );
 
-const meta = (t: Tally): Meta => ({
-  coverage: { known: t.known, required: t.known + t.missing.length },
-  missing: t.missing,
-  assumptions: [...t.assumptions],
+const meta = (tally: Tally): Meta => ({
+  coverage: {
+    known: tally.known,
+    required: tally.known + tally.missing.length,
+  },
+  missing: tally.missing,
+  assumptions: [...tally.assumptions],
 });
 
-function outcome(t: Tally, unit: 'stock' | 'annual'): Outcome {
+function outcome(tally: Tally, unit: 'stock' | 'annual'): Outcome {
   const range =
     unit === 'annual'
-      ? { min: monthlyFromAnnual(t.min), max: monthlyFromAnnual(t.max) }
-      : { min: t.min, max: t.max };
-  if (t.missing.length === 0) {
-    return { ...meta(t), status: 'complete', value: range };
+      ? { min: monthlyFromAnnual(tally.min), max: monthlyFromAnnual(tally.max) }
+      : { min: tally.min, max: tally.max };
+  if (tally.missing.length === 0) {
+    return { ...meta(tally), status: 'complete', value: range };
   }
-  return t.known > 0
+  return tally.known > 0
     ? {
-        ...meta(t),
+        ...meta(tally),
         status: 'partial',
         knownSubtotal: range,
-        reason: 'Faltan datos: es solo la suma de lo conocido.',
+        reason: t('questionnaire.calculations.faltan_datos_es_solo_la'),
       }
-    : { ...meta(t), status: 'unavailable', reason: 'Faltan los datos.' };
+    : {
+        ...meta(tally),
+        status: 'unavailable',
+        reason: t('questionnaire.calculations.faltan_los_datos'),
+      };
 }
 
 function unavailable(reason: string, ...from: Meta[]): Outcome {
@@ -82,7 +94,10 @@ function derive(
 ): Outcome {
   const metas = inputs.map(meta);
   if (inputs.some((t) => t.missing.length > 0)) {
-    return unavailable('Faltan datos para calcularlo.', ...metas);
+    return unavailable(
+      t('questionnaire.calculations.faltan_datos_para_calcularlo'),
+      ...metas,
+    );
   }
   const result = compute(...inputs);
   const base = unavailable('', ...metas);
@@ -156,7 +171,7 @@ function attribute(
   const mine = perspective === 'individual';
   if (!asked) {
     tally.assumptions.add(
-      `«${it.label}»: se atribuye solo a quien responde, al no haber otras personas implicadas.`,
+      t('questionnaire.calculations.se_atribuye_solo_a_quien', it.label),
     );
     tally.add(it.total, it.id);
   } else if (it.owner === null) {
@@ -238,7 +253,9 @@ function incomeDetail(facts: Facts, adult: Instance): IncomeDetail {
       },
       '',
     );
-    average.assumptions.add('Media de tres meses; no es un ingreso estable.');
+    average.assumptions.add(
+      t('questionnaire.calculations.media_de_tres_meses_no'),
+    );
   }
   const year = amount(facts, 'income_year', key);
   const twelve = new Tally();
@@ -253,21 +270,21 @@ function incomeDetail(facts: Facts, adult: Instance): IncomeDetail {
       ? outcome(current, 'annual')
       : changing
         ? outcome(next, 'annual')
-        : none('No se puede saber cuánto se ingresará.');
+        : none(t('questionnaire.calculations.no_se_puede_saber_cuanto'));
   return {
     member: key,
     current: regular
       ? outcome(current, 'annual')
-      : none('No hay un importe regular declarado.'),
+      : none(t('questionnaire.calculations.no_hay_un_importe_regular')),
     averageThreeMonths: months
       ? outcome(average, 'annual')
-      : none('No hay tres meses completos.'),
+      : none(t('questionnaire.calculations.no_hay_tres_meses_completos')),
     averageTwelveMonths: year
       ? outcome(twelve, 'annual')
-      : none('No se han dado los últimos doce meses.'),
+      : none(t('questionnaire.calculations.no_se_han_dado_los')),
     expected,
     sustainable: none(
-      'No hay un criterio aprobado para considerar un ingreso sostenible.',
+      t('questionnaire.calculations.no_hay_un_criterio_aprobado'),
     ),
   };
 }
@@ -276,7 +293,8 @@ function incomeDetail(facts: Facts, adult: Instance): IncomeDetail {
 function concentration(facts: Facts): Outcome {
   const total = tallyIncome(facts, 'household');
   return derive([total], () => {
-    if (total.min <= 0) return 'No hay ingresos con los que comparar.';
+    if (total.min <= 0)
+      return t('questionnaire.calculations.no_hay_ingresos_con_los');
     const parts = facts.adults.map((a) => {
       const own = adultIncome(facts, a);
       return {
@@ -310,7 +328,7 @@ function classified(facts: Facts, perspective: Perspective) {
     }
     for (const tally of [essential, other]) {
       tally.assumptions.add(
-        'Los gastos anuales o imprevistos no se clasifican.',
+        t('questionnaire.calculations.los_gastos_anuales_o_imprevistos'),
       );
     }
     if (isSplit(facts)) {
@@ -366,6 +384,10 @@ function cashTallies(facts: Facts, perspective: Perspective) {
   return { held, restricted, joint };
 }
 
+/**
+ * Results for one perspective. Money is integer cents: monthly for flows,
+ * as-is for balances. Ratios and coverage use the units noted below.
+ */
 export interface View {
   income: Outcome;
   expenses: Outcome;
@@ -392,6 +414,10 @@ export interface View {
   netWorth: Outcome;
 }
 
+/**
+ * Ratios and differences are ranges: the low end pairs the least favourable
+ * figures and the high end the most favourable ones.
+ */
 function view(facts: Facts, items: Item[], perspective: Perspective): View {
   const inc = tallyIncome(facts, perspective);
   const exp = tallyExpenses(facts, perspective);
@@ -437,7 +463,7 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
   const nothing = amount(facts, 'other_liabilities')?.max === 0;
   if (!nothing) addAnswer(liabilities, facts, otherId, undefined, amount);
 
-  const excess = 'Lo no disponible supera el dinero declarado.';
+  const excess = t('questionnaire.calculations.lo_no_disponible_supera_el');
   const available = () =>
     derive([held, restricted], (h, r) => {
       if (r!.min > h!.max) return excess;
@@ -450,7 +476,8 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
       const low = e!.min + (p?.min ?? 0);
       const high = e!.max + (p?.max ?? 0);
       if (r!.min > h!.max) return excess;
-      if (low <= 0) return 'No hay gasto esencial que cubrir.';
+      if (low <= 0)
+        return t('questionnaire.calculations.no_hay_gasto_esencial_que');
       const cash = difference(h!, r!);
       // Needs are annual cents: ×12 gives months, ×100 keeps hundredths.
       return {
@@ -481,7 +508,7 @@ function view(facts: Facts, items: Item[], perspective: Perspective): View {
             min: ratio(p!.min, i!.max, 10_000),
             max: ratio(p!.max, i!.min, 10_000),
           }
-        : 'Sin ingresos seguros no hay proporción que calcular.',
+        : t('questionnaire.calculations.sin_ingresos_seguros_no_hay'),
     ),
     debtExposure: exposure(facts, debts, perspective),
     debtBalance: outcome(balance, 'stock'),
@@ -507,6 +534,7 @@ export interface Calculation {
   dependants: number | null;
 }
 
+/** P02 entry point. Rules: docs/METHODOLOGY.md. */
 export function calculate(facts: Facts): Calculation {
   const items = [
     ...facts.assets.map((a) => item(facts, 'asset', a)),

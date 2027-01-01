@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../../lib/i18n';
 import {
   lazy,
   Suspense,
@@ -37,6 +38,10 @@ const FuturePlanning = import.meta.env.DEV
   ? lazy(() => import('./FuturePlanning'))
   : null;
 
+/**
+ * Both previews need a development build and an explicit switch. The switch
+ * alone does nothing in a published build, where the code is not bundled.
+ */
 const futurePreview = () =>
   import.meta.env.PUBLIC_READINESS_PREVIEW === 'true' ||
   (window as { enclaroReadinessPreview?: boolean }).enclaroReadinessPreview ===
@@ -73,12 +78,14 @@ function month() {
 const viewId = (v: View) => `${v.audience}-${v.perspective}`;
 
 function viewName(v: View) {
-  if (v.audience === 'shared') return 'Para compartir';
-  return v.perspective === 'individual' ? 'Tú' : 'Tu hogar';
+  if (v.audience === 'shared') return t('diagnosis_screen.para_compartir');
+  return v.perspective === 'individual'
+    ? t('diagnosis_screen.tu')
+    : t('diagnosis_screen.tu_hogar');
 }
 
 const about = (step: Step) =>
-  step.instance.label && step.instance.label !== 'Tú'
+  step.instance.label && step.instance.label !== t('diagnosis_screen.tu')
     ? `${step.instance.label}: ${step.text}`
     : step.text;
 
@@ -103,10 +110,10 @@ export function DiagnosisScreen(props: Props) {
   const answering = mode !== 'combined' || view === views[0];
   const whose =
     mode === 'personal' || view.perspective === 'individual'
-      ? 'Tu diagnóstico'
+      ? t('diagnosis_screen.tu_diagnostico')
       : safe
-        ? 'Diagnóstico del hogar'
-        : 'Diagnóstico de tu hogar';
+        ? t('diagnosis_screen.diagnostico_del_hogar')
+        : t('diagnosis_screen.diagnostico_de_tu_hogar');
 
   const FuturePlanningSection =
     import.meta.env.DEV && futurePreview() ? FuturePlanning : null;
@@ -137,7 +144,11 @@ export function DiagnosisScreen(props: Props) {
     <>
       <main className="app-main report">
         {views.length > 1 && (
-          <div className="report-switch" role="group" aria-label="Qué ver">
+          <div
+            className="report-switch"
+            role="group"
+            aria-label={t('diagnosis_screen.que_ver')}
+          >
             {views.map((v) => (
               <button
                 key={viewId(v)}
@@ -150,7 +161,10 @@ export function DiagnosisScreen(props: Props) {
             ))}
           </div>
         )}
-        <nav className="report-nav" aria-label="Secciones del informe">
+        <nav
+          className="report-nav"
+          aria-label={t('diagnosis_screen.secciones_del_informe')}
+        >
           {pages.map(([id, label]) => (
             <button
               key={id}
@@ -160,15 +174,19 @@ export function DiagnosisScreen(props: Props) {
             >
               {label}
               {/* Short enough for one row; the full name is still read. */}
-              {id === 'plan' && <span className="app-sr-only"> de mejora</span>}
+              {id === 'plan' && (
+                <span className="app-sr-only">
+                  {t('diagnosis_screen.de_mejora')}
+                </span>
+              )}
             </button>
           ))}
         </nav>
         {several && (
           <p className="report-privacy">
             {safe
-              ? 'Esta vista no muestra tus respuestas. Quien use este dispositivo puede cambiar de pestaña y verlas.'
-              : 'Si otras personas usan o miran este dispositivo, podrían ver lo que hay en pantalla.'}
+              ? t('diagnosis_screen.esta_vista_no_muestra_tus')
+              : t('diagnosis_screen.si_otras_personas_usan_o')}
           </p>
         )}
         <h1 ref={heading} tabIndex={-1}>
@@ -178,11 +196,11 @@ export function DiagnosisScreen(props: Props) {
             </span>
           )}
           {import.meta.env.DEV && showFuture
-            ? 'Planificación y futuro financiero'
+            ? t('diagnosis_screen.planificacion_y_futuro_financiero')
             : section === 'plan'
-              ? 'Tu plan de mejora financiera'
+              ? t('diagnosis_screen.tu_plan_de_mejora_financiera')
               : section === 'answers'
-                ? 'Revisar y completar'
+                ? t('diagnosis_screen.revisar_y_completar')
                 : view.situation.headline}
         </h1>
         {import.meta.env.DEV && showFuture && FuturePlanningSection ? (
@@ -208,17 +226,16 @@ export function DiagnosisScreen(props: Props) {
             />
             {import.meta.env.DEV && FuturePlanningSection && (
               <section aria-labelledby="future-entry">
-                <h2 id="future-entry">Planificación y futuro financiero</h2>
-                <p>
-                  Opcional y educativo. Lo primero sigue siendo tu plan de
-                  mejora.
-                </p>
+                <h2 id="future-entry">
+                  {t('diagnosis_screen.planificacion_y_futuro_financiero')}
+                </h2>
+                <p>{t('diagnosis_screen.opcional_y_educativo_lo_primero')}</p>
                 <button
                   type="button"
                   className="app-link"
                   onClick={() => open('future')}
                 >
-                  Abrir esta sección
+                  {t('diagnosis_screen.abrir_esta_seccion')}
                 </button>
               </section>
             )}
@@ -229,7 +246,7 @@ export function DiagnosisScreen(props: Props) {
               <Answers questionnaire={questionnaire} onOpen={onOpen} />
             ) : (
               <p className="app-muted">
-                Para completar o cambiar respuestas, vuelve a «Tú».
+                {t('diagnosis_screen.para_completar_o_cambiar_respuestas')}
               </p>
             )}
             <button
@@ -237,7 +254,7 @@ export function DiagnosisScreen(props: Props) {
               className="app-secondary"
               onClick={onOverview}
             >
-              Ver resumen provisional
+              {t('diagnosis_screen.ver_resumen_provisional')}
             </button>
           </>
         ) : (
@@ -271,7 +288,7 @@ export function DiagnosisScreen(props: Props) {
         {/* At the end, not pinned: a long reading needs the whole screen. */}
         <div className="report-actions">
           <a className="app-secondary" href="/">
-            Salir y borrar
+            {t('diagnosis_screen.salir_y_borrar')}
           </a>
         </div>
       </main>
@@ -279,17 +296,20 @@ export function DiagnosisScreen(props: Props) {
   );
 }
 
-const pages = [
-  ['diagnosis', 'Diagnóstico'],
-  ['plan', 'Plan'],
-  ['answers', 'Respuestas'],
-] as const;
+const pages = localised([
+  ['diagnosis', msg('diagnosis_screen.diagnostico')],
+  ['plan', msg('diagnosis_screen.plan')],
+  ['answers', msg('diagnosis_screen.respuestas')],
+] as const);
 
 /** «Tu diagnóstico» and «Diagnóstico de tu hogar» take different articles. */
 const greeting = (title: string) =>
-  title.startsWith('Tu ')
-    ? `este es t${title.slice(1)}`
-    : `este es el d${title.slice(1)}`;
+  t(
+    title === t('diagnosis_screen.tu_diagnostico')
+      ? 'diagnosis_screen.este_es_t'
+      : 'diagnosis_screen.este_es_el_d',
+    title.charAt(0).toLowerCase() + title.slice(1),
+  );
 
 /** Margin and coverage are already shown as figures right below. */
 function repeated(view: View, statement: Statement) {
@@ -314,14 +334,15 @@ function Limits({ view }: { view: View }) {
   ];
   return (
     <section aria-labelledby="report-limits">
-      <h2 id="report-limits">Lo que falta y hasta dónde fiarse</h2>
+      <h2 id="report-limits">{t('diagnosis_screen.lo_que_falta_y_hasta')}</h2>
       {view.missing.length === 0 && (
-        <p>No falta ningún dato que cambie las áreas revisadas.</p>
+        <p>{t('diagnosis_screen.no_falta_ningun_dato_que')}</p>
       )}
       {view.missing.length + limits.length > 0 && (
         <details>
           <summary>
-            Qué no se ha podido valorar ({view.missing.length + limits.length})
+            {t('diagnosis_screen.que_no_se_ha_podido')}
+            {view.missing.length + limits.length})
           </summary>
           <ul>
             {view.missing.map((s) => (
@@ -358,10 +379,10 @@ function Answers({
   const extra = steps.filter((s) => s.tier === 'extra' && !active[s.id]);
   // Zero counts say nothing, so they are left out.
   const tally = [
-    ['Respondidas', counts.known],
-    ['No lo sé', counts.unknown],
-    ['Prefiero no responder', counts.declined],
-    ['No me corresponde', counts.not_applicable],
+    [t('diagnosis_screen.respondidas'), counts.known],
+    [t('diagnosis_screen.no_lo_se'), counts.unknown],
+    [t('diagnosis_screen.prefiero_no_responder'), counts.declined],
+    [t('diagnosis_screen.no_me_corresponde'), counts.not_applicable],
   ]
     .filter(([, n]) => n)
     .map(([label, n]) => `${label}: ${n}.`)
@@ -382,12 +403,12 @@ function Answers({
     <>
       {pending.length > 0 && (
         <section>
-          <h2>Preguntas pendientes</h2>
+          <h2>{t('diagnosis_screen.preguntas_pendientes')}</h2>
           <ul className="app-list app-plain">
             {pending.map((step) => (
               <li key={step.id}>
                 <p>{about(step)}</p>
-                {button(step.id, 'Responder', about(step))}
+                {button(step.id, t('diagnosis_screen.responder'), about(step))}
               </li>
             ))}
           </ul>
@@ -396,40 +417,51 @@ function Answers({
 
       {gaps.length > 0 && (
         <section>
-          <h2>Información importante que falta</h2>
+          <h2>{t('diagnosis_screen.informacion_importante_que_falta')}</h2>
           <details>
-            <summary>Completar datos ({gaps.length})</summary>
+            <summary>
+              {t('diagnosis_screen.completar_datos')}
+              {gaps.length})
+            </summary>
             <ul className="app-list app-plain">
               {gaps.map((gap) => (
                 <li key={gap.stepId}>
                   <p>{gap.text}</p>
                   <p className="app-muted">{gap.impact}</p>
-                  {button(gap.stepId, 'Completar', gap.text)}
+                  {button(
+                    gap.stepId,
+                    t('diagnosis_screen.completar'),
+                    gap.text,
+                  )}
                 </li>
               ))}
             </ul>
           </details>
           <p className="app-muted">
-            No tienes que dar lo que no sepas o no quieras contar.
+            {t('diagnosis_screen.no_tienes_que_dar_lo')}
           </p>
         </section>
       )}
 
       {extra.length > 0 && (
         <section>
-          <h2>Preguntas opcionales</h2>
+          <h2>{t('diagnosis_screen.preguntas_opcionales')}</h2>
           <p className="app-muted">
-            No cambian las cifras. Añaden contexto sobre hábitos, apoyos y en
-            qué se va el gasto.
+            {t('diagnosis_screen.no_cambian_las_cifras_anaden')}
           </p>
-          {button(extra[0]!.id, 'Responder', 'preguntas opcionales')}
+          {button(
+            extra[0]!.id,
+            t('diagnosis_screen.responder'),
+            t('diagnosis_screen.preguntas_opcionales_2'),
+          )}
         </section>
       )}
 
       <section>
-        <h2>Tus respuestas</h2>
+        <h2>{t('diagnosis_screen.tus_respuestas')}</h2>
         <p className="app-muted">
-          Al cambiar una, se vuelve a calcular todo. {tally}
+          {t('diagnosis_screen.al_cambiar_una_se_vuelve')}
+          {tally}
         </p>
         {(Object.keys(sections) as SectionId[]).map((id) => {
           const list = steps.filter((s) => s.question.section === id);
@@ -441,8 +473,7 @@ function Answers({
               </summary>
               {shared(questionnaire) && (id === 'Q07' || id === 'Q08') && (
                 <p className="app-muted">
-                  Son respuestas personales. En un dispositivo compartido, otra
-                  persona podría verlas.
+                  {t('diagnosis_screen.son_respuestas_personales_en_un')}
                 </p>
               )}
               <ul className="app-list app-plain">
@@ -452,7 +483,11 @@ function Answers({
                     <p>
                       <strong>{describeAnswer(step, active[step.id])}</strong>
                     </p>
-                    {button(step.id, 'Cambiar', about(step))}
+                    {button(
+                      step.id,
+                      t('diagnosis_screen.cambiar'),
+                      about(step),
+                    )}
                   </li>
                 ))}
               </ul>

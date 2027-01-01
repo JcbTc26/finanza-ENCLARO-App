@@ -57,6 +57,10 @@ export const statement = (
   sensitive = false,
 ): Statement => ({ kind, role, text, refs, sensitive });
 
+/**
+ * A finding as the diagnosis sees it. Privacy invariant: `context` and
+ * `personal` are never copied.
+ */
 export const signalFrom = (f: Finding): Signal => ({
   id: f.id,
   rule: f.rule,

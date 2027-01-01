@@ -31,6 +31,10 @@ export function parsePercent(text: string): number | null {
   return bp <= FULL ? bp : null;
 }
 
+/**
+ * Splits a total by the declared shares. Never invents an equal split: a share
+ * not given stays null and its money stays unattributed.
+ */
 export function allocate(
   total: Range,
   shares: Record<string, Share>,

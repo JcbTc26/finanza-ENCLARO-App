@@ -1,23 +1,11 @@
 ---
+import { t } from '../lib/i18n';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import DiagnosisPreview from '../components/DiagnosisPreview.astro';
 
-const steps = [
-  {
-    title: 'Elige qué quieres evaluar',
-    text: 'Finanzas personales, familiares o ambas.',
-  },
-  {
-    title: 'Contesta lo esencial',
-    text: 'Verás un resumen provisional con tus cifras y lo que llama la atención.',
-  },
-  {
-    title: 'Completa el detalle, si quieres',
-    text: 'Solo te preguntamos lo que tiene sentido según tus respuestas.',
-  },
-];
+const steps = ['step1', 'step2', 'step3'] as const;
 ---
 
 <BaseLayout>
@@ -25,19 +13,18 @@ const steps = [
     <div class="container hero__grid">
       <div class="hero__content">
         <h1 id="hero-title">
-          Tus finanzas,
+          <span data-i18n="site.hero_1">{t('site.hero_1')}</span>
           <br />
-          <em>sin filtros.</em>
+          <em data-i18n="site.hero_2">{t('site.hero_2')}</em>
         </h1>
-        <p class="hero__lead">
-          Responde unas preguntas y mira con tus propias cifras cuánto entra,
-          cuánto sale y dónde puede haber un problema.
+        <p class="hero__lead" data-i18n="site.lead">
+          {t('site.lead')}
         </p>
         <div class="hero__actions">
           <Button href="/evaluacion" class="hero__cta">
-            Empezar evaluación
+            <span data-i18n="site.start">{t('site.start')}</span>
           </Button>
-          <p>Gratis, sin registro y sin conectar tu banco.</p>
+          <p data-i18n="site.free">{t('site.free')}</p>
         </div>
       </div>
       <div class="hero__visual">
@@ -48,18 +35,19 @@ const steps = [
 
   <section class="how" id="como-funciona" aria-labelledby="how-title">
     <div class="container how__inner">
-      <h2 id="how-title">Cómo funciona</h2>
+      <h2 id="how-title" data-i18n="site.how">
+        {t('site.how')}
+      </h2>
       <ol class="how__steps">
         {steps.map((step) => (
           <li>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
+            <h3 data-i18n={`site.${step}`}>{t(`site.${step}`)}</h3>
+            <p data-i18n={`site.${step}_text`}>{t(`site.${step}_text`)}</p>
           </li>
         ))}
       </ol>
-      <p class="how__note">
-        Puedes contestar «No lo sé» o «Prefiero no responder». ENCLARO no pone
-        nota a tus finanzas ni recomienda productos o inversiones.
+      <p class="how__note" data-i18n="site.how_note">
+        {t('site.how_note')}
       </p>
     </div>
   </section>
@@ -90,12 +78,10 @@ const steps = [
         </svg>
       </div>
       <div>
-        <h2 id="privacy-title">Tu información es tuya.</h2>
-        <p>
-          No hace falta registrarse, ni dar correo o teléfono. Decir tu nombre
-          es opcional. Ni el nombre ni las respuestas se guardan: si cierras o
-          recargas la página, se borran.
-        </p>
+        <h2 id="privacy-title" data-i18n="site.privacy_title">
+          {t('site.privacy_title')}
+        </h2>
+        <p data-i18n="site.privacy_text">{t('site.privacy_text')}</p>
       </div>
     </div>
   </section>
@@ -105,9 +91,11 @@ const steps = [
       <span class="closing-section__mark">
         <BrandIcon size={48} />
       </span>
-      <h2 id="closing-title">Empieza por saber dónde estás.</h2>
+      <h2 id="closing-title" data-i18n="site.closing">
+        {t('site.closing')}
+      </h2>
       <Button href="/evaluacion" variant="light">
-        Empezar evaluación
+        <span data-i18n="site.start">{t('site.start')}</span>
       </Button>
     </div>
   </section>

@@ -172,7 +172,7 @@ describe('P04.2 scenarios', () => {
       vehicle_fixed: '1200',
     });
     expect(vehicle(r).verdict).toBe('could_explain_alone');
-    expect(text(problem(r.view, 'shortfall'))).toContain(NOT_WASTE);
+    expect(text(problem(r.view, 'shortfall'))).toContain(NOT_WASTE());
   });
 
   it('S4: a smaller one only contributes', () => {
@@ -313,11 +313,11 @@ describe('P04.2 scenarios', () => {
     expect(problem(own!, 'member')!.anchor).toBe(
       'household.individual_vulnerability:individual',
     );
-    expect(own!.notices).toContain(DEVICE_NOTICE);
+    expect(own!.notices).toContain(DEVICE_NOTICE());
     expect(problem(home!, 'member')).toBeUndefined();
     expect(shared!.audience).toBe('shared');
     expect(text(shared)).not.toContain('individual');
-    expect(shared!.notices).toContain(SHARED_NOTICE);
+    expect(shared!.notices).toContain(SHARED_NOTICE());
     expect(state(own!, 'sustainability').state).toBe('attention');
     expect(own!.situation.headline).toBe(
       'El hogar llega, pero en lo tuyo salen más gastos que ingresos.',

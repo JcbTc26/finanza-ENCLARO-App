@@ -1,18 +1,19 @@
+import { localised, msg } from '../i18n';
 import type { Perspective } from '../assessment';
 import type { Range } from '../questionnaire/money';
 import type { SourceId } from './sources';
 
-export const categories = {
-  budget: 'Presupuesto',
-  debt: 'Deudas y crédito',
-  liquidity: 'Dinero disponible',
-  housing: 'Vivienda',
-  vehicle: 'Vehículo',
-  spending: 'Gastos pequeños',
-  subscriptions: 'Suscripciones',
-  income: 'Ingresos',
-  household: 'Equilibrio del hogar',
-} as const;
+export const categories = localised({
+  budget: msg('detection.types.presupuesto'),
+  debt: msg('detection.types.deudas_y_credito'),
+  liquidity: msg('detection.types.dinero_disponible'),
+  housing: msg('detection.types.vivienda'),
+  vehicle: msg('detection.types.vehiculo'),
+  spending: msg('detection.types.gastos_pequenos'),
+  subscriptions: msg('detection.types.suscripciones'),
+  income: msg('detection.types.ingresos'),
+  household: msg('detection.types.equilibrio_del_hogar'),
+} as const);
 export type Category = keyof typeof categories;
 
 /**
@@ -35,8 +36,14 @@ export interface Impact {
   kind: 'cost' | 'possible_saving';
   monthly: Range;
   annual: Range;
+  /** What the amount is made of; set where impacts of several findings meet. */
+  source?: string;
 }
 
+/**
+ * One detected situation. Severity and confidence are independent, and neither
+ * is a score.
+ */
 export interface Finding {
   /** Stable: `rule:perspective`, plus the member when it is about one. */
   id: string;

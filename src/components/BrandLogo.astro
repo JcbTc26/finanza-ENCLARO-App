@@ -3,6 +3,8 @@
  * Official ENCLARO lockups, served from public/brand.
  * `compact` drops the tagline, which is illegible at navigation sizes.
  */
+import { t, type MessageId } from '../lib/i18n';
+
 interface Props {
   variant?: 'horizontal' | 'compact' | 'stacked';
   inverse?: boolean;
@@ -22,22 +24,26 @@ const logos = {
     file: 'enclaro-logo-horizontal',
     width: 1671,
     height: 534,
-    alt: 'ENCLARO. Tus finanzas, sin filtros.',
+    alt: 'site.logo_full',
+    home: 'site.logo_full_home',
   },
   compact: {
     file: 'enclaro-logo-horizontal-compact',
     width: 1671,
     height: 533,
-    alt: 'ENCLARO',
+    alt: null,
+    home: 'site.logo_home',
   },
   stacked: {
     file: 'enclaro-logo-stacked',
     width: 1037,
     height: 939,
-    alt: 'ENCLARO. Tus finanzas, sin filtros.',
+    alt: 'site.logo_full',
+    home: 'site.logo_full_home',
   },
 };
 const logo = logos[variant];
+const altId = href ? logo.home : logo.alt;
 const Tag = href ? 'a' : 'span';
 ---
 
@@ -54,7 +60,8 @@ const Tag = href ? 'a' : 'span';
     src={`/brand/${logo.file}.svg`}
     width={logo.width}
     height={logo.height}
-    alt={href ? `${logo.alt}, inicio` : logo.alt}
+    alt={altId ? t(altId as MessageId) : 'ENCLARO'}
+    data-i18n-attr={altId ? `alt:${altId}` : undefined}
     decoding="async"
   />
 </Tag>

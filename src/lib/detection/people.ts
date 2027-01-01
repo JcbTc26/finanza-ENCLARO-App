@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { sharedExpenses } from '../questionnaire/totals';
 import type { Instance } from '../questionnaire/types';
 import {
@@ -13,8 +14,11 @@ import {
 import { debtRefs, incomeRefs, spendingRefs } from './budget';
 
 const whoIs = (adult: Instance) =>
-  adult.self ? 'tus ingresos' : `los de ${adult.label}`;
+  adult.self
+    ? t('detection.people.tus_ingresos')
+    : t('detection.people.los_de', adult.label);
 
+/** Irregular, falling or insecure income. */
 export function income(base: Base): void {
   const { facts } = base.questionnaire;
   const scope = base.main;
@@ -44,11 +48,11 @@ export function income(base: Base): void {
       perspective,
       status: 'insufficient',
       refs,
-      title: 'No sabemos cuánto se ingresa en temporada baja',
-      what: 'Indicas que hay épocas con bastantes menos ingresos.',
-      why: 'Los tres últimos meses pueden no reflejarlas.',
-      missing: ['Cuánto se ingresa al mes en esas épocas.'],
-      changes: ['Con esa cifra se podrá comparar con los gastos.'],
+      title: t('detection.people.no_sabemos_cuanto_se_ingresa'),
+      what: t('detection.people.indicas_que_hay_epocas_con'),
+      why: t('detection.people.los_tres_ultimos_meses_pueden'),
+      missing: [t('detection.people.cuanto_se_ingresa_al_mes')],
+      changes: [t('detection.people.con_esa_cifra_se_podra')],
     });
   }
 
@@ -59,6 +63,49 @@ export function income(base: Base): void {
       const low = base.amount('season_income', adult.key);
       const usual = base.monthlyIncome(adult);
       if (low && usual) worst -= Math.max(0, usual.min - low.min);
+    }
+    const { expenses, debtService } = scope.view;
+    const out =
+      expenses.status === 'complete' && debtService.status === 'complete'
+        ? add(expenses.value, debtService.value)
+        : null;
+    // Essentials may be covered while the rest is not. Only said when a normal
+    // month does cover everything: otherwise the deficit is already raised.
+    if (out && worst >= floor.min && worst < out.min && total.min >= out.max) {
+      const missing = { min: out.min - worst, max: out.max - worst };
+      base.emit({
+        rule: 'income.low_period',
+        category: 'income',
+        perspective,
+        status: 'warning',
+        severity: 'high',
+        confidence: 'medium',
+        figures: true,
+        refs,
+        calculations: [`${perspective}.income`],
+        title: t('season.title'),
+        what: t('season.what', money(worst), euros(out), euros(missing)),
+        why: t('season.why'),
+        evidence: [
+          { label: t('season.income_low'), value: money(worst) },
+          { label: t('season.income_normal'), value: euros(total) },
+          { label: t('season.outgoings'), value: euros(out) },
+          { label: t('season.gap'), value: euros(missing) },
+          ...(cash
+            ? [
+                {
+                  label: t('detection.people.dinero_disponible'),
+                  value: euros(cash),
+                },
+              ]
+            : []),
+        ],
+        context: [t('detection.people.la_media_de_tres_meses')],
+        missing: seasonal.length
+          ? [t('detection.people.cuantos_meses_dura_la_temporada')]
+          : [t('detection.people.si_hay_epocas_del_ano')],
+        changes: [t('detection.people.que_los_meses_bajos_sean')],
+      });
     }
     if (worst < floor.min && total.max >= floor.min) {
       const gap = floor.min - worst;
@@ -73,25 +120,44 @@ export function income(base: Base): void {
         figures: true,
         refs,
         calculations: [`${perspective}.income`],
-        title:
-          'En los meses bajos los ingresos no cubren los gastos esenciales',
-        what: `En un mes bajo entran ${money(worst)} y los gastos esenciales y las cuotas suman ${money(floor.min)}.`,
-        why: 'Hace falta dinero guardado para pasar esos meses.',
+        title: t('detection.people.en_los_meses_bajos_los'),
+        what: t(
+          'detection.people.en_un_mes_bajo_entran',
+          money(worst),
+          money(floor.min),
+        ),
+        why: t('detection.people.hace_falta_dinero_guardado_para'),
         evidence: [
-          { label: 'Ingreso en un mes bajo', value: money(worst) },
-          { label: 'Ingreso en los meses vistos', value: euros(total) },
-          { label: 'Gastos esenciales y cuotas al mes', value: euros(floor) },
-          ...(cash ? [{ label: 'Dinero disponible', value: euros(cash) }] : []),
+          {
+            label: t('detection.people.ingreso_en_un_mes_bajo'),
+            value: money(worst),
+          },
+          {
+            label: t('detection.people.ingreso_en_los_meses_vistos'),
+            value: euros(total),
+          },
+          {
+            label: t('detection.people.gastos_esenciales_y_cuotas_al'),
+            value: euros(floor),
+          },
+          ...(cash
+            ? [
+                {
+                  label: t('detection.people.dinero_disponible'),
+                  value: euros(cash),
+                },
+              ]
+            : []),
         ],
         context: [
-          'La media de tres meses no se trata como un ingreso estable.',
-          ...(committed ? [] : [PARTIAL_ESSENTIAL]),
-          ...(scope.cardExcluded ? [CARD_EXCLUDED] : []),
+          t('detection.people.la_media_de_tres_meses'),
+          ...(committed ? [] : [PARTIAL_ESSENTIAL()]),
+          ...(scope.cardExcluded ? [CARD_EXCLUDED()] : []),
         ],
         missing: seasonal.length
-          ? ['Cuántos meses dura la temporada baja.']
-          : ['Si hay épocas del año peores.'],
-        changes: ['Que los meses bajos sean excepcionales.'],
+          ? [t('detection.people.cuantos_meses_dura_la_temporada')]
+          : [t('detection.people.si_hay_epocas_del_ano')],
+        changes: [t('detection.people.que_los_meses_bajos_sean')],
       });
     }
   }
@@ -114,13 +180,15 @@ export function income(base: Base): void {
         confidence: 'medium',
         refs: [...refs, 'income_change', 'income_expected'],
         ask: ['income_expected'],
-        title: 'Se espera que bajen los ingresos',
+        title: t('detection.people.se_espera_que_bajen_los'),
         what: short
-          ? `Tras el cambio entrarían como mucho ${money(after!)}, menos de los gastos esenciales y las cuotas.`
-          : `Indicas que ${whoIs(adult)} van a bajar.`,
-        why: 'Lo que hoy alcanza puede dejar de hacerlo.',
-        missing: next ? [] : ['Cuánto se espera ingresar después.'],
-        changes: ['Que el cambio no llegue o sea menor.'],
+          ? t('detection.people.tras_el_cambio_entrarian_como', money(after!))
+          : t('detection.people.indicas_que_van_a_bajar', whoIs(adult)),
+        why: t('detection.people.lo_que_hoy_alcanza_puede'),
+        missing: next
+          ? []
+          : [t('detection.people.cuanto_se_espera_ingresar_despues')],
+        changes: [t('detection.people.que_el_cambio_no_llegue')],
       });
     }
     if (base.known('income_stability', key) === 'unstable') {
@@ -132,10 +200,10 @@ export function income(base: Base): void {
         status: 'context',
         confidence: 'medium',
         refs: ['income_stability', 'employment'],
-        title: 'Ingresos poco estables',
-        what: `Indicas que ${whoIs(adult)} son poco estables.`,
-        why: 'Conviene tenerlo en cuenta al mirar el colchón y las deudas.',
-        changes: ['Un contrato o una fuente más estable.'],
+        title: t('detection.people.ingresos_poco_estables'),
+        what: t('detection.people.indicas_que_son_poco_estables', whoIs(adult)),
+        why: t('detection.people.conviene_tenerlo_en_cuenta_al'),
+        changes: [t('detection.people.un_contrato_o_una_fuente')],
       });
     }
   }
@@ -146,14 +214,18 @@ export function income(base: Base): void {
       perspective,
       status: 'context',
       refs: ['one_payer', 'income_sources'],
-      title: 'Todo el ingreso depende de un solo pagador',
-      what: 'Indicas que todo el ingreso viene de una sola empresa, cliente o pagador.',
-      why: 'Si se corta, no hay otra fuente. No significa que el empleo sea inestable.',
-      changes: ['Otra fuente de ingresos.'],
+      title: t('detection.people.todo_el_ingreso_depende_de'),
+      what: t('detection.people.indicas_que_todo_el_ingreso'),
+      why: t('detection.people.si_se_corta_no_hay'),
+      changes: [t('detection.people.otra_fuente_de_ingresos')],
     });
   }
 }
 
+/**
+ * Differences between members. A shared view must not expose one person's
+ * own answers.
+ */
 export function household(base: Base): void {
   const { facts } = base.questionnaire;
   const { mode, adults } = facts;
@@ -181,29 +253,47 @@ export function household(base: Base): void {
         refs: [...incomeRefs, ...spendingRefs, ...debtRefs, 'earner_backup'],
         ask: ['earner_backup'],
         calculations: ['household.incomeConcentration'],
-        title: 'El hogar depende sobre todo de un ingreso',
-        what: `Sin ${top.adult.self ? 'tu ingreso' : `el de ${top.adult.label}`} quedarían ${money(rest)} al mes, menos que los gastos esenciales y las cuotas (${euros(home.floor)}).`,
-        why: 'Una baja, un despido o una separación dejaría pagos sin cubrir.',
+        title: t('detection.people.el_hogar_depende_sobre_todo'),
+        what: t(
+          'detection.people.sin_quedarian_al_mes_menos',
+          top.adult.self
+            ? t('detection.people.tu_ingreso')
+            : t('detection.people.el_de', top.adult.label),
+          money(rest),
+          euros(home.floor),
+        ),
+        why: t('detection.people.una_baja_un_despido_o'),
         evidence: [
-          { label: 'Ingreso principal', value: euros(top.income!) },
-          { label: 'Resto de ingresos', value: money(rest) },
           {
-            label: 'Gastos esenciales y cuotas al mes',
+            label: t('detection.people.ingreso_principal'),
+            value: euros(top.income!),
+          },
+          {
+            label: t('detection.people.resto_de_ingresos'),
+            value: money(rest),
+          },
+          {
+            label: t('detection.people.gastos_esenciales_y_cuotas_al'),
             value: euros(home.floor),
           },
         ],
         context: [
-          ...(home.committed ? [] : [PARTIAL_ESSENTIAL]),
-          ...(home.cardExcluded ? [CARD_EXCLUDED] : []),
+          ...(home.committed ? [] : [PARTIAL_ESSENTIAL()]),
+          ...(home.cardExcluded ? [CARD_EXCLUDED()] : []),
           ...(facts.dependants.length
-            ? [`Personas dependientes: ${facts.dependants.length}.`]
+            ? [
+                t(
+                  'detection.people.personas_dependientes',
+                  facts.dependants.length,
+                ),
+              ]
             : []),
           ...(base.known('earner_backup') === 'yes'
-            ? ['Indicas que otra persona podría empezar a ingresar pronto.']
+            ? [t('detection.people.indicas_que_otra_persona_podria')]
             : []),
         ],
-        missing: ['Prestaciones o seguros que entrarían en ese caso.'],
-        changes: ['Ahorro o ingresos que cubran esos meses.'],
+        missing: [t('detection.people.prestaciones_o_seguros_que_entrarian')],
+        changes: [t('detection.people.ahorro_o_ingresos_que_cubran')],
       });
     }
   }
@@ -219,16 +309,29 @@ export function household(base: Base): void {
       figures: true,
       refs: [...incomeRefs, ...spendingRefs, ...debtRefs],
       calculations: ['individual.cashFlow', 'household.cashFlow'],
-      title: 'El hogar cubre sus gastos, pero tus ingresos no cubren los tuyos',
-      what: `En conjunto quedan ${euros(home.flow)} al mes, pero a ti te faltan al menos ${money(-individual.flow!.max)}.`,
-      why: 'Dependes de lo que aporten otras personas o de tus ahorros.',
+      title: t('detection.people.el_hogar_cubre_sus_gastos'),
+      what: t(
+        'detection.people.en_conjunto_quedan_al_mes',
+        euros(home.flow),
+        money(-individual.flow!.max),
+      ),
+      why: t('detection.people.dependes_de_lo_que_aporten'),
       evidence: [
-        { label: 'Tus ingresos al mes', value: euros(individual.income!) },
-        { label: 'Tu margen al mes', value: euros(individual.flow!) },
-        { label: 'Margen del hogar', value: euros(home.flow) },
+        {
+          label: t('detection.people.tus_ingresos_al_mes'),
+          value: euros(individual.income!),
+        },
+        {
+          label: t('detection.people.tu_margen_al_mes'),
+          value: euros(individual.flow!),
+        },
+        {
+          label: t('detection.people.margen_del_hogar'),
+          value: euros(home.flow),
+        },
       ],
-      missing: ['Si otras personas te pasan dinero para cubrirlo.'],
-      changes: ['Que haya traspasos entre vosotros que no se hayan contado.'],
+      missing: [t('detection.people.si_otras_personas_te_pasan')],
+      changes: [t('detection.people.que_haya_traspasos_entre_vosotros')],
     });
   }
 
@@ -259,15 +362,25 @@ export function household(base: Base): void {
       severity: 'moderate',
       figures: true,
       refs: [...incomeRefs, 'exp_personal', ...debtRefs],
-      title: `Los ingresos de ${adult.label} no cubren lo suyo`,
-      what: `Ingresa ${euros(income)} y entre gastos propios y cuotas paga ${euros(needs)}, sin contar lo común.`,
-      why: 'Depende de otras personas del hogar.',
+      title: t('detection.people.los_ingresos_de_no_cubren', adult.label),
+      what: t(
+        'detection.people.ingresa_y_entre_gastos_propios',
+        euros(income),
+        euros(needs),
+      ),
+      why: t('detection.people.depende_de_otras_personas_del'),
       evidence: [
-        { label: 'Ingresos netos al mes', value: euros(income) },
-        { label: 'Gastos propios y cuotas', value: euros(needs) },
+        {
+          label: t('detection.people.ingresos_netos_al_mes'),
+          value: euros(income),
+        },
+        {
+          label: t('detection.people.gastos_propios_y_cuotas'),
+          value: euros(needs),
+        },
       ],
-      missing: ['Cuánto aporta a los gastos comunes.'],
-      changes: ['Que reciba dinero que no se haya indicado.'],
+      missing: [t('detection.people.cuanto_aporta_a_los_gastos')],
+      changes: [t('detection.people.que_reciba_dinero_que_no')],
     });
   }
 
@@ -295,19 +408,30 @@ export function household(base: Base): void {
         status: 'context',
         figures: true,
         refs: ['exp_contribution', ...incomeRefs, ...spendingRefs],
-        title: 'Aportas a lo común más de lo que pesan tus ingresos',
-        what: `Cubres al menos el ${percent(paying)} de los gastos comunes y tus ingresos son como mucho el ${percent(earning)} de los del hogar.`,
-        why: 'No es un problema por sí mismo: depende de lo que hayáis acordado.',
+        title: t('detection.people.aportas_a_lo_comun_mas'),
+        what: t(
+          'detection.people.cubres_al_menos_el_de',
+          percent(paying),
+          percent(earning),
+        ),
+        why: t('detection.people.no_es_un_problema_por'),
         evidence: [
-          { label: 'Tu aportación', value: euros(contribution) },
-          { label: 'Gastos comunes', value: money(common.max) },
-          { label: 'Tus ingresos', value: euros(mine) },
-          { label: 'Ingresos del hogar', value: euros(home.income) },
+          {
+            label: t('detection.people.tu_aportacion'),
+            value: euros(contribution),
+          },
+          {
+            label: t('detection.people.gastos_comunes'),
+            value: money(common.max),
+          },
+          { label: t('detection.people.tus_ingresos_2'), value: euros(mine) },
+          {
+            label: t('detection.people.ingresos_del_hogar'),
+            value: euros(home.income),
+          },
         ],
-        missing: [
-          'Cuánto aporta cada persona y qué se reparte fuera de estos gastos.',
-        ],
-        changes: ['Otros pagos que asuma la otra parte.'],
+        missing: [t('detection.people.cuanto_aporta_cada_persona_y')],
+        changes: [t('detection.people.otros_pagos_que_asuma_la')],
       });
     }
   }

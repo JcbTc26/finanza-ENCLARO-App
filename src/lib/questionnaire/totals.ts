@@ -1,3 +1,9 @@
+/*
+ * Sums of the declared answers. Invariants: unknown or withheld is never zero
+ * (it is listed in `missing`), and shared amounts are never split by assumption.
+ * See docs/METHODOLOGY.md.
+ */
+import { t } from '../i18n';
 import type { AssessmentMode, Perspective } from '../assessment';
 import { allocate, parsePercent, type Share } from './attribution';
 import { expenseCategories } from './catalog';
@@ -32,6 +38,10 @@ export interface Total extends Range {
   missing: string[];
 }
 
+/**
+ * Accumulates a range in integer cents. A null amount adds nothing to the sum
+ * and is recorded as missing, so the result reads as a known subtotal.
+ */
 export class Tally {
   min = 0;
   max = 0;
@@ -111,9 +121,7 @@ export function addOptional(
   if (range) tally.add(range, label(id, key));
   else if (facts.withheld(id, key)) tally.lack(label(id, key));
   else if (facts.asked(id, key)) {
-    tally.assumptions.add(
-      `Se ha dejado en blanco «${id}»: se considera que no hay ese importe.`,
-    );
+    tally.assumptions.add(t('questionnaire.totals.se_ha_dejado_en_blanco', id));
   }
 }
 
@@ -148,7 +156,7 @@ export function adultIncome(facts: Facts, adult: Instance): Tally {
         '',
       );
       tally.assumptions.add(
-        'Ingreso irregular: intervalo entre el menor y el mayor de los tres últimos meses.',
+        t('questionnaire.totals.ingreso_irregular_intervalo_entre_el'),
       );
     }
   } else tally.lack(label('income_regularity', adult.key));
@@ -156,6 +164,10 @@ export function adultIncome(facts: Facts, adult: Instance): Tally {
   return tally;
 }
 
+/**
+ * Annual cents. The individual view counts only the respondent (the first
+ * adult); dependants' income belongs to the household alone.
+ */
 export function tallyIncome(facts: Facts, perspective: Perspective): Tally {
   const tally = new Tally();
   const people =
@@ -169,6 +181,7 @@ export function tallyIncome(facts: Facts, perspective: Perspective): Tally {
   return tally;
 }
 
+/** True when the respondent's figures and the home's differ. */
 export const isSplit = (facts: Facts) =>
   facts.mode !== 'personal' && facts.adults.length > 1;
 
@@ -184,6 +197,10 @@ export function sharedExpenses(facts: Facts): Tally {
   return tally;
 }
 
+/**
+ * Annual cents. Invariant: the contribution to common costs counts in the
+ * individual view only; in the household view it would count the money twice.
+ */
 export function tallyExpenses(facts: Facts, perspective: Perspective): Tally {
   if (perspective === 'individual' && isSplit(facts)) {
     const tally = new Tally();
@@ -225,14 +242,14 @@ export function tallyPayments(facts: Facts, perspective: Perspective): Tally {
   for (const debt of facts.debts) {
     if (settledCard(facts, debt)) {
       tally.assumptions.add(
-        `«${debt.label}»: se paga entera cada mes; no se suma porque esas compras ya están en los gastos.`,
+        t('questionnaire.totals.se_paga_entera_cada_mes', debt.label),
       );
       continue;
     }
     const full = () => addAnswer(tally, facts, 'debt_payment', debt.key);
     if (!facts.asked('debt_payer', debt.key)) {
       tally.assumptions.add(
-        `«${debt.label}»: se considera que la paga quien responde, al no haber otras personas implicadas.`,
+        t('questionnaire.totals.se_considera_que_la_paga', debt.label),
       );
       full();
       continue;

@@ -1,3 +1,4 @@
+import { localised, msg } from '../i18n';
 import type { Perspective } from '../assessment';
 import type { Range } from '../questionnaire/money';
 
@@ -33,6 +34,11 @@ export interface Params {
   cushionMonths: number;
 }
 
+/**
+ * Experimental values (S1-S8, approved with conditions, not expert-validated).
+ * Changing any of them changes the method: bump SCORE_VERSION and update the
+ * methodology document.
+ */
 export const PARAMS: Params = {
   weights: { balance: 40, liquidity: 30, debt: 15, stability: 15 },
   curves: {
@@ -120,11 +126,11 @@ export interface Cap {
   removes: Range;
 }
 
-export const bands = [
-  { from: 0, label: 'Vulnerable' },
-  { from: 40, label: 'Ajustada' },
-  { from: 80, label: 'Sólida' },
-] as const;
+export const bands = localised([
+  { from: 0, label: msg('score.score.vulnerable') },
+  { from: 40, label: msg('score.score.ajustada') },
+  { from: 80, label: msg('score.score.solida') },
+] as const);
 export const bandOf = (score: number) =>
   bands.filter((b) => score >= b.from).at(-1)!.label;
 
@@ -155,6 +161,7 @@ export interface Score {
   limitations: Limitation[];
 }
 
+/** Linear interpolation on a curve, flat beyond its ends. */
 export function points(curve: Curve, value: number): number {
   const [first, last] = [curve[0]!, curve.at(-1)!];
   if (value <= first[0]) return first[1];
@@ -354,6 +361,14 @@ const span = (a: number, b: number): Range => ({
   max: Math.round(Math.max(a, b)),
 });
 
+/**
+ * Invariants:
+ * - Missing or contradictory input gives no score; dimensions are never
+ *   re-weighted to fill a gap.
+ * - A range spanning two bands is not shown (S5).
+ * - Confidence is separate from the number and never raises or lowers it.
+ * - Limits only lower it.
+ */
 export function scoreFrom(input: ScoreInputs, params: Params = PARAMS): Score {
   const low = at(input, 'low', params.curves);
   const high = at(input, 'high', params.curves);

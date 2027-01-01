@@ -206,6 +206,17 @@ Con situación incompatible se emite `spending.affordability` como aviso; con si
 
 **Sigue sin recogerse:** alcohol (no se infiere ningún hábito), permanencias de otros contratos y el uso de servicios distintos de las suscripciones.
 
+## Correcciones de interpretación (QA-05)
+
+Sin umbrales nuevos ni cambios en las fórmulas de P02.
+
+- **Importes con nombre.** Cada «coste» de un problema dice de qué es. El gasto no imprescindible enumera sus categorías y nunca se presenta como coste de las suscripciones.
+- **Meses bajos.** `income.low_period` avisa también cuando el mes normal cubre todos los gastos y cuotas declarados, el mes bajo cubre lo esencial pero no el total. Cualquier falta cuenta. No se supone duración ni importe.
+- **Orden.** Con una falta conocida en meses bajos, la estrategia I1 pasa a «Estabilidad» y a la categoría de déficit, por delante de los ajustes pequeños. Cambia el orden de P05.1 y necesita revisión experta.
+- **Ahorro simulado.** Lo apartado no es gasto: se muestra margen libre, apartado al mes y acumulado en 12 meses.
+- **Colchón y pago próximo.** Objetivo, dinero disponible, falta, pago y suma van por separado. La suma solo vale si el pago es adicional al objetivo.
+- **Sin «no hay señales»** cuando hay un mes bajo con falta o sin importe conocido.
+
 ## Puntuación (P06, sin aprobar)
 
 La metodología experimental, sus decisiones pendientes y su sensibilidad están en [P06](P06-FINANCIAL-SCORING-METHODOLOGY.md) (`p06-experimental-0.3`). No forma parte de los resultados que ve el público.

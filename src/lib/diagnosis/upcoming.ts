@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../i18n';
 import { euros } from '../detection/base';
 import type { Questionnaire } from '../questionnaire/engine';
 import type { Range } from '../questionnaire/money';
@@ -29,6 +30,10 @@ const monthsAfter = (asOf: string, n: number) => {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 };
 
+/**
+ * One adult's expected income in a future month, as a range over the declared
+ * changes and low season.
+ */
 function personMonth(ctx: Ctx, adult: Instance, month: string): Month {
   const { base } = ctx;
   const key = adult.key;
@@ -64,6 +69,11 @@ function personMonth(ctx: Ctx, adult: Instance, month: string): Month {
   };
 }
 
+/**
+ * Whether cash plus three months of income covers three months of costs and the
+ * known payments. Yearly costs may be the same payments as `upcoming`, so the
+ * low end does not count both.
+ */
 export function project(ctx: Ctx): Projection {
   const { base, figures, people, asOf } = ctx;
   const upcoming = base.amount('upcoming');
@@ -148,8 +158,8 @@ export function project(ctx: Ctx): Projection {
   };
 }
 
-export const DATE_WARNING =
-  'Aunque el total alcance, un pago puede vencer antes de que llegue el dinero.';
+export const DATE_WARNING = () =>
+  t('diagnosis.upcoming.aunque_el_total_alcance_un');
 
 export function upcomingSignal(ctx: Ctx, p: Projection): Signal | null {
   if (!ctx.main) return null;
@@ -168,27 +178,41 @@ export function upcomingSignal(ctx: Ctx, p: Projection): Signal | null {
     severity: sure ? 'high' : 'moderate',
     confidence: doubtful ? 'low' : 'medium',
     title: sure
-      ? 'Los pagos de los próximos tres meses no quedan cubiertos'
-      : 'Los pagos de los próximos tres meses podrían no quedar cubiertos',
-    what: `En tres meses harían falta ${euros(p.need!)} y, con el dinero disponible y los ingresos previstos, habría ${p.resources ? euros(p.resources) : 'menos de lo necesario'}. Es una proyección.`,
-    why: 'Si no llega, habría que aplazar pagos o pedir prestado.',
+      ? t('diagnosis.upcoming.los_pagos_de_los_proximos')
+      : t('diagnosis.upcoming.los_pagos_de_los_proximos_2'),
+    what: t(
+      'diagnosis.upcoming.en_tres_meses_harian_falta',
+      euros(p.need!),
+      p.resources
+        ? euros(p.resources)
+        : t('diagnosis.upcoming.menos_de_lo_necesario'),
+    ),
+    why: t('diagnosis.upcoming.si_no_llega_habria_que'),
     evidence: [
-      { label: 'Haría falta en tres meses', value: euros(p.need!) },
+      {
+        label: t('diagnosis.upcoming.haria_falta_en_tres_meses'),
+        value: euros(p.need!),
+      },
       ...(p.resources
-        ? [{ label: 'Habría en tres meses', value: euros(p.resources) }]
+        ? [
+            {
+              label: t('diagnosis.upcoming.habria_en_tres_meses'),
+              value: euros(p.resources),
+            },
+          ]
         : []),
     ],
     refs: p.refs,
-    missing: ['En qué fecha vence cada pago grande.'],
+    missing: [t('diagnosis.upcoming.en_que_fecha_vence_cada')],
     impact: null,
   };
 }
 
-const distress: Record<string, string> = {
-  embargo: 'un embargo',
-  eviction: 'un desahucio, una ejecución o una demanda por impago',
-  insolvency: 'un concurso o una exoneración de deudas',
-};
+const distress: Record<string, string> = localised({
+  embargo: msg('diagnosis.upcoming.un_embargo'),
+  eviction: msg('diagnosis.upcoming.un_desahucio_una_ejecucion_o'),
+  insolvency: msg('diagnosis.upcoming.un_concurso_o_una_exoneracion'),
+});
 
 /** What the person reports: there is no rule to infer it from figures. */
 export function distressSignal(questionnaire: Questionnaire): Signal | null {
@@ -206,12 +230,12 @@ export function distressSignal(questionnaire: Questionnaire): Signal | null {
     status: 'problem',
     severity: 'critical',
     confidence: 'high',
-    title: 'Hay un proceso grave por deudas en marcha',
-    what: `Indicas ${list.join(' y ')}.`,
-    why: 'Un proceso así suele tener plazos y conviene conocerlos cuanto antes.',
+    title: t('diagnosis.upcoming.hay_un_proceso_grave_por'),
+    what: t('diagnosis.upcoming.indicas', list.join(t('diagnosis.upcoming.y'))),
+    why: t('diagnosis.upcoming.un_proceso_asi_suele_tener'),
     evidence: [],
     refs: ['answer:distress'],
-    missing: ['En qué fase está y qué plazos hay.'],
+    missing: [t('diagnosis.upcoming.en_que_fase_esta_y')],
     impact: null,
   };
 }

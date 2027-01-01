@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 import { useEffect, useState, type SyntheticEvent } from 'react';
 import { firstNameSchema, getGreeting } from '../lib/name';
 
@@ -13,7 +14,10 @@ export function StartAssessment() {
     event.preventDefault();
     const result = firstNameSchema.safeParse(name);
     if (!result.success) {
-      setError(result.error.issues[0]?.message ?? 'Revisa el nombre.');
+      setError(
+        result.error.issues[0]?.message ??
+          t('start_assessment.revisa_el_nombre'),
+      );
       return;
     }
     setError('');
@@ -30,26 +34,28 @@ export function StartAssessment() {
           </span>
           <h2>{getGreeting(name)}</h2>
           <p>
-            La evaluación estará disponible próximamente. Podrás hacerla sin
-            registrarte y a tu ritmo.
+            {t('start_assessment.la_evaluacion_estara_disponible_proximamente')}
           </p>
           <button
             type="button"
             className="text-button"
             onClick={() => setStarted(false)}
           >
-            Volver al inicio
+            {t('start_assessment.volver_al_inicio')}
           </button>
         </div>
       ) : (
         <form onSubmit={handleSubmit} noValidate>
-          <p className="start-card__eyebrow">EMPIEZA POR AQUÍ</p>
-          <h2>Un poco más de claridad empieza hoy.</h2>
+          <p className="start-card__eyebrow">
+            {t('start_assessment.empieza_por_aqui')}
+          </p>
+          <h2>{t('start_assessment.un_poco_mas_de_claridad')}</h2>
           <p className="start-card__intro">
-            Tu nombre es opcional. Puedes continuar directamente.
+            {t('start_assessment.tu_nombre_es_opcional_puedes')}
           </p>
           <label htmlFor="first-name">
-            ¿Cómo te llamas? <span>(opcional)</span>
+            {t('start_assessment.como_te_llamas')}
+            <span>{t('start_assessment.opcional')}</span>
           </label>
           <input
             id="first-name"
@@ -58,7 +64,7 @@ export function StartAssessment() {
             disabled={!ready}
             autoComplete="given-name"
             maxLength={41}
-            placeholder="Tu nombre"
+            placeholder={t('start_assessment.tu_nombre')}
             value={name}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? 'name-error' : 'name-help'}
@@ -73,8 +79,7 @@ export function StartAssessment() {
             </p>
           ) : (
             <p className="start-card__help" id="name-help">
-              Solo lo usamos para hablarte de forma más cercana en esta
-              pantalla.
+              {t('start_assessment.solo_lo_usamos_para_hablarte')}
             </p>
           )}
           <button
@@ -82,7 +87,7 @@ export function StartAssessment() {
             type="submit"
             disabled={!ready}
           >
-            Empezar mi evaluación
+            {t('start_assessment.empezar_mi_evaluacion')}
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path
                 d="M4 10h11m-4-4 4 4-4 4"
@@ -94,7 +99,7 @@ export function StartAssessment() {
             </svg>
           </button>
           <p className="start-card__footnote">
-            Sin cuenta. Sin datos bancarios. Sin prisas.
+            {t('start_assessment.sin_cuenta_sin_datos_bancarios')}
           </p>
         </form>
       )}

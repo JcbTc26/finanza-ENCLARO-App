@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import type { ReactNode } from 'react';
 import { euros, percent } from '../../lib/detection/base';
 import { monthsText } from '../../lib/diagnosis/insights';
@@ -36,7 +37,7 @@ function Statements({ items }: { items: Statement[] }) {
     <ul>
       {items.map((s) => (
         <li key={s.text}>
-          {s.kind === 'unknown' && 'Falta saber: '}
+          {s.kind === 'unknown' && t('report.falta_saber')}
           {s.text}
         </li>
       ))}
@@ -50,9 +51,9 @@ function Personal({ items, hide }: { items: Statement[]; hide: boolean }) {
   if (!hide) return <Statements items={items} />;
   return (
     <details>
-      <summary>Ver algo que es solo sobre ti</summary>
+      <summary>{t('report.ver_algo_que_es_solo')}</summary>
       <p className="app-muted">
-        En un dispositivo compartido, otra persona podría verlo.
+        {t('report.en_un_dispositivo_compartido_otra')}
       </p>
       <Statements items={items} />
     </details>
@@ -75,14 +76,17 @@ function Tile(props: {
             <strong>
               <Amount range={flow.amount} />
             </strong>
-            <span>al mes</span>
+            <span>{t('report.al_mes')}</span>
             <span className="report-figure__more">
-              <Amount range={flow.annual} /> al año
+              <Amount range={flow.annual} />
+              {t('report.al_ano')}
             </span>
             {note && <span className="report-figure__more">{note}</span>}
           </>
         ) : (
-          <strong className="report-figure__none">Faltan datos</strong>
+          <strong className="report-figure__none">
+            {t('report.faltan_datos')}
+          </strong>
         )}
       </dd>
     </div>
@@ -97,12 +101,14 @@ function KeyFigures({ view }: { view: View }) {
   return (
     <section aria-labelledby="report-figures">
       <h2 id="report-figures" className="app-sr-only">
-        Resumen mensual
+        {t('report.resumen_mensual')}
       </h2>
       <dl className="report-figures report-tiles">
         <Tile
-          label="Margen mensual"
-          note={margin?.ratio && `${share(margin.ratio)} de los ingresos`}
+          label={t('report.margen_mensual')}
+          note={
+            margin?.ratio && t('report.de_los_ingresos', share(margin.ratio))
+          }
           tone={margin?.amount && margin.amount.min < 0 ? 'bad' : undefined}
           flow={
             margin?.amount && margin.annual
@@ -111,7 +117,7 @@ function KeyFigures({ view }: { view: View }) {
           }
         />
         <div className="report-figure">
-          <dt>El dinero disponible cubre</dt>
+          <dt>{t('report.el_dinero_disponible_cubre')}</dt>
           <dd>
             {covered?.months ? (
               <>
@@ -121,16 +127,18 @@ function KeyFigures({ view }: { view: View }) {
                   </span>
                 </strong>
                 <span className="report-figure__more">
-                  de gastos esenciales y cuotas
+                  {t('report.de_gastos_esenciales_y_cuotas')}
                 </span>
               </>
             ) : (
-              <strong className="report-figure__none">Faltan datos</strong>
+              <strong className="report-figure__none">
+                {t('report.faltan_datos')}
+              </strong>
             )}
           </dd>
         </div>
-        <Tile label="Ingresos netos" flow={income} />
-        <Tile label="Gastos y cuotas" flow={out} />
+        <Tile label={t('report.ingresos_netos')} flow={income} />
+        <Tile label={t('report.gastos_y_cuotas')} flow={out} />
       </dl>
       {margin?.note && <p className="app-muted">{margin.note}</p>}
     </section>
@@ -141,17 +149,14 @@ function KeyFigures({ view }: { view: View }) {
 function Holdings({ view }: { view: View }) {
   const find = (id: string) => view.figures.find((f) => f.id === id);
   const rows = [
-    ['available_cash', 'Disponible para pagos'],
+    ['available_cash', t('report.disponible_para_pagos')],
     ['restricted_cash', ''],
-    [
-      'net_worth',
-      'Bienes y dinero menos deudas. No equivale a dinero disponible',
-    ],
+    ['net_worth', t('report.bienes_y_dinero_menos_deudas')],
   ] as const;
   if (!find('available_cash') && !find('net_worth')) return null;
   return (
     <section aria-labelledby="report-holdings">
-      <h2 id="report-holdings">Dinero y patrimonio</h2>
+      <h2 id="report-holdings">{t('report.dinero_y_patrimonio')}</h2>
       <dl className="report-figures">
         {rows.map(([id, note]) => {
           const f = find(id);
@@ -187,15 +192,15 @@ function Distribution({ view }: { view: View }) {
   );
   return (
     <section aria-labelledby="report-distribution">
-      <h2 id="report-distribution">Distribución del gasto</h2>
+      <h2 id="report-distribution">{t('report.distribucion_del_gasto')}</h2>
       {slices.length === 0 ? (
-        <p>Faltan datos de gastos o cuotas para repartirlos.</p>
+        <p>{t('report.faltan_datos_de_gastos_o')}</p>
       ) : (
         <ul className="report-bars">
           {income && (
             <li data-kind="income">
               <p>
-                <span>Ingresos al mes</span>
+                <span>{t('report.ingresos_al_mes')}</span>
                 <strong>
                   <Amount range={income.amount} />
                 </strong>
@@ -213,7 +218,10 @@ function Distribution({ view }: { view: View }) {
               </p>
               {bar(s.amount)}
               {s.share && (
-                <p className="app-muted">{share(s.share)} de los ingresos</p>
+                <p className="app-muted">
+                  {share(s.share)}
+                  {t('report.de_los_ingresos_2')}
+                </p>
               )}
             </li>
           ))}
@@ -229,37 +237,50 @@ function Impact({ problem }: { problem: Problem }) {
   const lines: [string, string, ReactNode][] = [];
   const both = (monthly: Range, annual: Range) => (
     <>
-      <Amount range={monthly} /> al mes, <Amount range={annual} /> al año
+      <Amount range={monthly} />
+      {t('report.al_mes_2')}
+      <Amount range={annual} />
+      {t('report.al_ano')}
     </>
   );
   if (essentialGap && essentialGap.max > 0) {
     lines.push([
       'essential',
-      'Falta para los gastos esenciales y las cuotas',
+      t('report.falta_para_los_gastos_esenciales'),
       <>
-        <Amount range={essentialGap} /> al mes
+        <Amount range={essentialGap} />
+        {t('report.al_mes_3')}
       </>,
     ]);
   }
   if (monthlyGap && annualGap) {
-    lines.push(['total', 'Falta en total', both(monthlyGap, annualGap)]);
+    lines.push([
+      'total',
+      t('report.falta_en_total'),
+      both(monthlyGap, annualGap),
+    ]);
   }
   if (periodGap && periodGap.max > 0) {
     lines.push([
       'period',
-      'En tres meses podrían faltar',
+      t('report.en_tres_meses_podrian_faltar'),
       <>
-        hasta <Amount range={{ min: periodGap.max, max: periodGap.max }} />
+        {t('report.hasta')}
+        <Amount range={{ min: periodGap.max, max: periodGap.max }} />
       </>,
     ]);
   }
   problem.impact.cost.forEach((i, at) =>
-    lines.push([`cost${at}`, 'Coste estimado', both(i.monthly, i.annual)]),
+    lines.push([
+      `cost${at}`,
+      i.source ?? t('report.coste_estimado'),
+      both(i.monthly, i.annual),
+    ]),
   );
   problem.impact.possibleSaving.forEach((i, at) =>
     lines.push([
       `saving${at}`,
-      'Ahorro posible estimado, solo si se cambia',
+      `${t('report.ahorro_posible_estimado_solo_si')}${i.source ? ` (${i.source.toLowerCase()})` : ''}`,
       both(i.monthly, i.annual),
     ]),
   );
@@ -284,23 +305,24 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
   const urgent = problem.effectiveLevel <= 2;
   const why = (
     <p>
-      <strong>Por qué importa:</strong> {problem.why}
+      <strong>{t('report.por_que_importa')}</strong> {problem.why}
     </p>
   );
   return (
     <li className="report-problem" data-level={urgent ? 'high' : 'mid'}>
       <p className="report-problem__tag">
-        Prioridad {at} · {urgencyLabels[problem.urgency]}
+        {t('report.prioridad')}
+        {at} · {urgencyLabels[problem.urgency]}
         {problem.severity && ` · ${severityLabels[problem.severity]}`}
       </p>
       <h3>{problem.title}</h3>
       {problem.confirmFirst ? (
         <p className="app-muted">
-          No está confirmado: antes conviene revisar los datos.
+          {t('report.no_esta_confirmado_antes_conviene')}
         </p>
       ) : (
         !problem.confirmed && (
-          <p className="app-muted">Es una señal, no está confirmado.</p>
+          <p className="app-muted">{t('report.es_una_senal_no_esta')}</p>
         )
       )}
       <p>{detected!.text}</p>
@@ -308,7 +330,9 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
       <Impact problem={problem} />
       <details>
         <summary>
-          {urgent ? 'En qué se basa' : 'Por qué importa y en qué se basa'}
+          {urgent
+            ? t('report.en_que_se_basa')
+            : t('report.por_que_importa_y_en')}
           <span className="app-sr-only">: {problem.title}</span>
         </summary>
         {!urgent && why}
@@ -325,12 +349,12 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
         {open.length > 0 && <Statements items={open} />}
         {problem.explanations.length > 0 && (
           <>
-            <h4>Cuánto pesa cada pago</h4>
+            <h4>{t('report.cuanto_pesa_cada_pago')}</h4>
             <ul>
               {problem.explanations.map((x) => (
                 <li key={x.component}>
                   {x.label}
-                  {x.amount && `: ${euros(x.amount)} al mes`}. {x.text}
+                  {x.amount && t('report.al_mes_4', euros(x.amount))}. {x.text}
                 </li>
               ))}
             </ul>
@@ -338,7 +362,8 @@ function ProblemItem(props: { problem: Problem; at: number; hide: boolean }) {
         )}
         <Personal items={habits} hide={hide} />
         <p className="app-muted">
-          Confianza en los datos: {confidences[problem.confidence]}.
+          {t('report.confianza_en_los_datos')}
+          {confidences[problem.confidence]}.
         </p>
       </details>
     </li>
@@ -359,18 +384,18 @@ function Problems({ view, hide }: { view: View; hide: boolean }) {
   );
   return (
     <section aria-labelledby="report-problems">
-      <h2 id="report-problems">Prioridades</h2>
+      <h2 id="report-problems">{t('report.prioridades')}</h2>
       {problems.length === 0 ? (
-        <p>
-          No vemos problemas en lo que se ha podido revisar. No significa que
-          todo vaya bien: mira lo que queda sin valorar.
-        </p>
+        <p>{t('report.no_vemos_problemas_en_lo')}</p>
       ) : (
         list(0, SHOWN)
       )}
       {problems.length > SHOWN && (
         <details>
-          <summary>Otros asuntos ({problems.length - SHOWN})</summary>
+          <summary>
+            {t('report.otros_asuntos')}
+            {problems.length - SHOWN})
+          </summary>
           {list(SHOWN)}
         </details>
       )}
@@ -382,13 +407,15 @@ function Help({ view }: { view: View }) {
   if (!view.resources.length) return null;
   return (
     <section aria-labelledby="report-help">
-      <h2 id="report-help">Dónde pedir ayuda</h2>
+      <h2 id="report-help">{t('report.donde_pedir_ayuda')}</h2>
       <ul className="report-help">
         {view.resources.map((r) => (
           <li key={r.id}>
             <a href={r.url} target="_blank" rel="noreferrer">
               {r.organisation}
-              <span className="app-sr-only"> (se abre en otra pestaña)</span>
+              <span className="app-sr-only">
+                {t('report.se_abre_en_otra_pestana')}
+              </span>
             </a>
             <p className="app-muted">
               {r.summary} {r.eligibility}
@@ -404,9 +431,9 @@ function figureValue(f: Figure) {
   if (f.months) return monthsText(f.months);
   if (!f.amount) return f.ratio ? share(f.ratio) : '';
   const per = {
-    month: ' al mes',
-    year: ' al año',
-    quarter: ' en tres meses',
+    month: t('report.al_mes_3'),
+    year: t('report.al_ano'),
+    quarter: t('report.en_tres_meses'),
     once: '',
   }[f.period ?? 'once'];
   return `${signed(f.amount)}${per}`;
@@ -427,7 +454,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
   );
   return (
     <details className="report-more">
-      <summary>Más cifras</summary>
+      <summary>{t('report.mas_cifras')}</summary>
       {figures.length > 0 && (
         <dl className="report-evidence">
           {figures.map((f) => (
@@ -436,10 +463,18 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
               <dd>
                 {figureValue(f)}
                 {f.amount && f.annual && f.period === 'month' && (
-                  <span> · {euros(f.annual)} al año</span>
+                  <span>
+                    {' '}
+                    · {euros(f.annual)}
+                    {t('report.al_ano')}
+                  </span>
                 )}
                 {f.amount && f.ratio && (
-                  <span> · {share(f.ratio)} de los ingresos</span>
+                  <span>
+                    {' '}
+                    · {share(f.ratio)}
+                    {t('report.de_los_ingresos_2')}
+                  </span>
                 )}
               </dd>
               {f.note && <dd className="app-muted">{f.note}</dd>}
@@ -449,14 +484,15 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
       )}
       {view.debts.length > 0 && (
         <>
-          <h3>Deudas</h3>
+          <h3>{t('report.deudas')}</h3>
           <ul>
             {view.debts.map((d) => (
               <li key={d.id}>
-                {d.label}: {d.balance ? euros(d.balance) : 'saldo sin conocer'},{' '}
+                {d.label}:{' '}
+                {d.balance ? euros(d.balance) : t('report.saldo_sin_conocer')},{' '}
                 {d.payment
-                  ? `cuota de ${euros(d.payment)}`
-                  : 'cuota sin conocer'}
+                  ? t('report.cuota_de', euros(d.payment))
+                  : t('report.cuota_sin_conocer')}
                 , {d.rate}.
               </li>
             ))}
@@ -465,7 +501,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
       )}
       {view.declared.length > 0 && (
         <>
-          <h3>Tu valoración ante imprevistos</h3>
+          <h3>{t('report.tu_valoracion_ante_imprevistos')}</h3>
           <Personal
             items={view.declared.filter((s) => s.sensitive)}
             hide={hide}
@@ -475,7 +511,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
       )}
       {view.independence.length > 0 && (
         <>
-          <h3>Tu dinero propio</h3>
+          <h3>{t('report.tu_dinero_propio')}</h3>
           <Personal items={view.independence} hide={hide} />
         </>
       )}
@@ -506,7 +542,7 @@ function Details({ view, hide }: { view: View; hide: boolean }) {
 function Areas({ view }: { view: View }) {
   return (
     <section aria-labelledby="report-areas">
-      <h2 id="report-areas">Análisis por áreas</h2>
+      <h2 id="report-areas">{t('report.analisis_por_areas')}</h2>
       <ul className="report-areas">
         {view.dimensions.map((d) => (
           <li key={d.id} data-state={d.state} data-area={d.id}>
@@ -515,7 +551,7 @@ function Areas({ view }: { view: View }) {
                 <span>{d.label}</span>
                 <span className="report-state">
                   {stateLabels[d.state]}
-                  {d.incomplete && ' · faltan datos'}
+                  {d.incomplete && t('report.faltan_datos_2')}
                 </span>
               </summary>
               {d.note && <p>{d.note}</p>}
@@ -526,12 +562,9 @@ function Areas({ view }: { view: View }) {
                   ))}
                 </ul>
               ) : d.note ? null : d.signals.length ? (
-                <p>Lo explicamos arriba, en «Prioridades».</p>
+                <p>{t('report.lo_explicamos_arriba_en_prioridades')}</p>
               ) : (
-                <p>
-                  Con los datos que has dado no aparece nada que señalar. No es
-                  una garantía.
-                </p>
+                <p>{t('report.con_los_datos_que_has')}</p>
               )}
             </details>
           </li>
@@ -568,7 +601,7 @@ function Strengths({ view }: { view: View }) {
   if (!view.strengths.length) return null;
   return (
     <section aria-labelledby="report-strengths">
-      <h2 id="report-strengths">Puntos fuertes</h2>
+      <h2 id="report-strengths">{t('report.puntos_fuertes')}</h2>
       <ul className="report-strengths">
         {view.strengths.map((s) => (
           <li key={s.id}>{s.text}</li>
@@ -582,8 +615,10 @@ function Scenarios({ view }: { view: View }) {
   if (!view.scenarios.length) return null;
   return (
     <section aria-labelledby="report-scenarios">
-      <h2 id="report-scenarios">Simulaciones</h2>
-      <p className="app-muted">Son cálculos orientativos, no predicciones.</p>
+      <h2 id="report-scenarios">{t('report.simulaciones')}</h2>
+      <p className="app-muted">
+        {t('report.son_calculos_orientativos_no_predicciones')}
+      </p>
       <ul className="report-scenarios">
         {view.scenarios.map((s) => (
           <li key={s.id}>
@@ -591,7 +626,7 @@ function Scenarios({ view }: { view: View }) {
             <p>{s.text.replace(/^Simulación: /, '')}</p>
             <details>
               <summary>
-                Qué se supone
+                {t('report.que_se_supone')}
                 <span className="app-sr-only">: {s.title}</span>
               </summary>
               <p>{s.assumption}</p>

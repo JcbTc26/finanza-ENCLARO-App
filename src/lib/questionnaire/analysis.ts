@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { Perspective } from '../assessment';
 import { debtTypes } from './catalog';
 import {
@@ -79,8 +80,8 @@ export function findContradictions(facts: Facts): Contradiction[] {
     const whose =
       facts.mode === 'combined'
         ? perspective === 'individual'
-          ? ' (tus cifras)'
-          : ' (el hogar)'
+          ? t('questionnaire.analysis.tus_cifras')
+          : t('questionnaire.analysis.el_hogar')
         : '';
     const earn = income(facts, perspective);
     const spend = expenses(facts, perspective);
@@ -90,7 +91,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         `deficit_${perspective}`,
         perspective,
-        `Los gastos y cuotas superan a los ingresos${whose}.`,
+        t('questionnaire.analysis.los_gastos_y_cuotas_superan', whose),
         'exp_housing',
         earn.max,
         out,
@@ -111,7 +112,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         `saving_${perspective}`,
         perspective,
-        `El ahorro mensual supera el margen de un mes habitual${whose}.`,
+        t('questionnaire.analysis.el_ahorro_mensual_supera_el', whose),
         savingId,
         saving.min,
         earn.max - usual,
@@ -132,7 +133,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         `nopayment_${debt.key}`,
         'data',
-        `Queda saldo en «${name}», pero no hay cuota ni atrasos.`,
+        t('questionnaire.analysis.queda_saldo_en_pero_no', name),
         `debt_payment:${debt.key}`,
         balance.min,
       );
@@ -141,7 +142,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         `overpayment_${debt.key}`,
         'data',
-        `La cuota de «${name}» es mayor que lo que queda por pagar.`,
+        t('questionnaire.analysis.la_cuota_de_es_mayor', name),
         `debt_balance:${debt.key}`,
         payment.min,
         balance.max,
@@ -159,7 +160,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
     flag(
       'credit_without_debt',
       'data',
-      'Indicas que usas crédito para lo básico, pero ninguna deuda.',
+      t('questionnaire.analysis.indicas_que_usas_credito_para'),
       'debt_types',
       1,
     );
@@ -170,7 +171,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
     flag(
       'food_zero',
       'data',
-      'El gasto en alimentación es cero.',
+      t('questionnaire.analysis.el_gasto_en_alimentacion_es'),
       'exp_food',
       0,
     );
@@ -183,7 +184,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         'contribution_shared',
         'data',
-        'Tu aportación es mayor que todos los gastos comunes.',
+        t('questionnaire.analysis.tu_aportacion_es_mayor_que'),
         'exp_contribution',
         contribution.min,
         shared.max,
@@ -194,7 +195,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         'contribution_income',
         'data',
-        'Tu aportación a los gastos comunes es mayor que tus ingresos.',
+        t('questionnaire.analysis.tu_aportacion_a_los_gastos'),
         'exp_contribution',
         contribution.min,
         own.max,
@@ -216,55 +217,55 @@ export function findContradictions(facts: Facts): Contradiction[] {
     'restricted_own',
     'restricted_amount',
     'restricted_own',
-    'Tu dinero no disponible supera el total no disponible.',
+    t('questionnaire.analysis.tu_dinero_no_disponible_supera'),
   );
   exceeds(
     'restricted_own',
     'cash_own',
     'restricted_cash_own',
-    'Tu dinero no disponible supera tu propio dinero.',
+    t('questionnaire.analysis.tu_dinero_no_disponible_supera_2'),
   );
   exceeds(
     'other_overdue_amount',
     'other_liabilities',
     'overdue_total',
-    'Lo vencido supera lo que indicas que debes además.',
+    t('questionnaire.analysis.lo_vencido_supera_lo_que'),
   );
   exceeds(
     'other_liabilities_own',
     'other_liabilities',
     'liabilities_own',
-    'Lo que debes tú supera el total de otras deudas.',
+    t('questionnaire.analysis.lo_que_debes_tu_supera'),
   );
   exceeds(
     'cash_own',
     'cash',
     'cash_own',
-    'Tu parte del dinero supera el total del hogar.',
+    t('questionnaire.analysis.tu_parte_del_dinero_supera'),
   );
   exceeds(
     'saving_own',
     'saving_monthly',
     'saving_own',
-    'Tu ahorro supera el ahorro del hogar.',
+    t('questionnaire.analysis.tu_ahorro_supera_el_ahorro'),
   );
   exceeds(
     'reserve',
     'cash',
     'reserve',
-    'La reserva para emergencias supera el dinero disponible.',
+    t('questionnaire.analysis.la_reserva_para_emergencias_supera'),
   );
   exceeds(
     'restricted_amount',
     'cash',
     'restricted',
-    'El dinero no disponible supera el total.',
+    t('questionnaire.analysis.el_dinero_no_disponible_supera'),
   );
   exceeds(
     'unexpected_cover',
     'cash',
     'cushion',
-    'El imprevisto que podrías pagar supera el dinero que hay.',
+    t('questionnaire.analysis.el_imprevisto_que_podrias_pagar'),
   );
 
   for (const [kind, list] of [
@@ -279,7 +280,10 @@ export function findContradictions(facts: Facts): Contradiction[] {
           'error',
           `shares_${item.key}`,
           'data',
-          `Las partes de «${item.label.toLowerCase()}» suman más que el total.`,
+          t(
+            'questionnaire.analysis.las_partes_de_suman_mas',
+            item.label.toLowerCase(),
+          ),
           `${kind}_owner:${item.key}`,
           [
             split.unattributed.max,
@@ -304,7 +308,10 @@ export function findContradictions(facts: Facts): Contradiction[] {
         'error',
         `payers_${debt.key}`,
         'data',
-        `Lo que paga cada persona de «${debt.label.toLowerCase()}» supera la cuota.`,
+        t(
+          'questionnaire.analysis.lo_que_paga_cada_persona',
+          debt.label.toLowerCase(),
+        ),
         `debt_payment:${debt.key}`,
         [paid, payment.max],
       );
@@ -320,8 +327,11 @@ export function findContradictions(facts: Facts): Contradiction[] {
         `essential_${adult.key}`,
         'data',
         adult.self
-          ? 'Los gastos esenciales superan tus gastos personales.'
-          : `Los gastos esenciales superan los gastos personales de ${adult.label}.`,
+          ? t('questionnaire.analysis.los_gastos_esenciales_superan_tus')
+          : t(
+              'questionnaire.analysis.los_gastos_esenciales_superan_los',
+              adult.label,
+            ),
         `exp_personal_essential:${adult.key}`,
         [part.min, all.max],
       );
@@ -342,7 +352,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       'error',
       'cash_split',
       'data',
-      'Tu dinero y el de las cuentas conjuntas superan el total del hogar.',
+      t('questionnaire.analysis.tu_dinero_y_el_de'),
       'cash',
       [own.min, joint.min, cashTotal.max],
     );
@@ -363,7 +373,14 @@ export function findContradictions(facts: Facts): Contradiction[] {
         flag(
           `duplicate_${item.key}`,
           'data',
-          `«${first}» y «${item.label}» tienen las mismas cifras: ¿es ${kind === 'debt' ? 'la misma deuda' : 'el mismo bien'}?`,
+          t(
+            'questionnaire.analysis.y_tienen_las_mismas_cifras',
+            first,
+            item.label,
+            kind === 'debt'
+              ? t('questionnaire.analysis.la_misma_deuda')
+              : t('questionnaire.analysis.el_mismo_bien'),
+          ),
           `${kind === 'debt' ? 'debt_balance' : 'asset_value'}:${item.key}`,
           ...values.map((v) => v!.min),
         );
@@ -390,7 +407,7 @@ export function findContradictions(facts: Facts): Contradiction[] {
       flag(
         'months_cover',
         'data',
-        'El dinero disponible no alcanza para el tiempo que indicas sin ingresos.',
+        t('questionnaire.analysis.el_dinero_disponible_no_alcanza'),
         'loss_months',
         need,
         cash.max,

@@ -1,3 +1,5 @@
+import { localised, msg, t } from '../../lib/i18n';
+import { impactLabel } from '../../lib/detection/base';
 import { sources } from '../../lib/detection/sources';
 import {
   categories,
@@ -7,12 +9,12 @@ import {
 } from '../../lib/detection/types';
 import { formatEuros, type Range } from '../../lib/questionnaire/money';
 
-const statuses: Record<Status, string> = {
-  problem: 'Problema detectado',
-  warning: 'Posible señal de alerta',
-  insufficient: 'Falta información',
-  context: 'Para tener en cuenta',
-};
+const statuses: Record<Status, string> = localised({
+  problem: msg('findings.problema_detectado'),
+  warning: msg('findings.posible_senal_de_alerta'),
+  insufficient: msg('findings.falta_informacion'),
+  context: msg('findings.para_tener_en_cuenta'),
+});
 const confidences: Record<Confidence, string> = {
   high: 'alta',
   medium: 'media',
@@ -22,7 +24,7 @@ const confidences: Record<Confidence, string> = {
 const euros = ({ min, max }: Range) =>
   min === max
     ? formatEuros(min)
-    : `entre ${formatEuros(min)} y ${formatEuros(max)}`;
+    : t('findings.entre_y', formatEuros(min), formatEuros(max));
 
 interface Props {
   findings: Finding[];
@@ -50,14 +52,15 @@ function List({ label, items }: { label: string; items: string[] }) {
 /** Own habits. With more people at home, shown only when asked for. */
 function Personal({ items, shared }: { items: string[]; shared: boolean }) {
   if (items.length === 0) return null;
-  if (!shared) return <List label="Lo que has contado" items={items} />;
+  if (!shared)
+    return <List label={t('findings.lo_que_has_contado')} items={items} />;
   return (
     <details>
-      <summary>Ver algo que es solo sobre ti</summary>
+      <summary>{t('findings.ver_algo_que_es_solo')}</summary>
       <p className="app-muted">
-        En un dispositivo compartido, otra persona podría verlo.
+        {t('findings.en_un_dispositivo_compartido_otra')}
       </p>
-      <List label="Lo que has contado" items={items} />
+      <List label={t('findings.lo_que_has_contado')} items={items} />
     </details>
   );
 }
@@ -70,13 +73,14 @@ function Card(props: { finding: Finding; whose: boolean; shared: boolean }) {
       <p className="app-finding__status">
         {statuses[finding.status]} · {categories[finding.category]}
         {whose &&
-          ` · ${finding.perspective === 'individual' ? 'Sobre ti' : 'El hogar'}`}
+          ` · ${finding.perspective === 'individual' ? t('findings.sobre_ti') : t('findings.el_hogar')}`}
       </p>
       <h3>{finding.title}</h3>
       <p>{finding.what}</p>
       <details>
         <summary>
-          En qué se basa<span className="app-sr-only">: {finding.title}</span>
+          {t('findings.en_que_se_basa')}
+          <span className="app-sr-only">: {finding.title}</span>
         </summary>
         <p>{finding.why}</p>
         {finding.evidence.length > 0 && (
@@ -92,24 +96,31 @@ function Card(props: { finding: Finding; whose: boolean; shared: boolean }) {
         {impact && (
           <p>
             {impact.kind === 'possible_saving'
-              ? 'Ahorro posible estimado, solo si se cambia'
-              : 'Coste estimado'}
-            : {euros(impact.monthly)} al mes, {euros(impact.annual)} al año.
+              ? t('findings.ahorro_posible_estimado_solo_si')
+              : impactLabel(finding)}
+            : {euros(impact.monthly)}
+            {t('findings.al_mes')}
+            {euros(impact.annual)}
+            {t('findings.al_ano')}
           </p>
         )}
-        <List label="A tener en cuenta" items={finding.context} />
+        <List label={t('findings.a_tener_en_cuenta')} items={finding.context} />
         <Personal items={finding.personal ?? []} shared={shared} />
-        <List label="Falta saber" items={finding.missing} />
-        <List label="Qué cambiaría la conclusión" items={finding.changes} />
+        <List label={t('findings.falta_saber')} items={finding.missing} />
+        <List
+          label={t('findings.que_cambiaria_la_conclusion')}
+          items={finding.changes}
+        />
         {finding.status !== 'insufficient' && (
           <p className="app-muted">
-            Confianza en los datos: {confidences[finding.confidence]}.
+            {t('findings.confianza_en_los_datos')}
+            {confidences[finding.confidence]}.
             {finding.followUps.length > 0 &&
-              ' Todavía hay preguntas sobre esto sin responder.'}
+              t('findings.todavia_hay_preguntas_sobre_esto')}
           </p>
         )}
         <List
-          label="Fuente"
+          label={t('findings.fuente')}
           items={finding.sources.map((id) => sources[id].name)}
         />
       </details>
@@ -123,14 +134,9 @@ export function Findings({ findings, title, showWhose, shared }: Props) {
   return (
     <section>
       <h2>{title}</h2>
-      <p className="app-muted">
-        Sale de lo que has indicado. No es una valoración ni un consejo.
-      </p>
+      <p className="app-muted">{t('findings.sale_de_lo_que_has')}</p>
       {seen.length === 0 ? (
-        <p>
-          No vemos señales en lo que hemos podido revisar. No significa que todo
-          vaya bien.
-        </p>
+        <p>{t('findings.no_vemos_senales_en_lo')}</p>
       ) : (
         <ul className="app-list">
           {seen.map((finding) => (
@@ -146,7 +152,8 @@ export function Findings({ findings, title, showWhose, shared }: Props) {
       {unchecked.length > 0 && (
         <details>
           <summary>
-            Lo que no hemos podido comprobar ({unchecked.length})
+            {t('findings.lo_que_no_hemos_podido')}
+            {unchecked.length})
           </summary>
           <ul className="app-list">
             {unchecked.map((finding) => (

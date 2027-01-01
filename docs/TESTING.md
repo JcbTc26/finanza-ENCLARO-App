@@ -353,3 +353,20 @@ Pixel 8 Pro, instalación desde staging por HTTPS:
 | Vista para compartir sin nombre ni respuestas                  | PASS      |
 
 No probado: modo avión, horizontal en el móvil, iOS, Safari, Firefox, TalkBack y personas.
+
+## I18N-01, CODE-DOC-01 y QA-05 (1 de enero de 2027)
+
+| Comprobación                                                         | Resultado                                                                                                 |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `check`, `lint`, `format:check`, `build`                             | PASS                                                                                                      |
+| `npm test`                                                           | PASS: 541, 1 omitida                                                                                      |
+| `test:e2e`                                                           | 89 de 90 en la pasada completa; tras corregir una aserción desfasada, su archivo y QA-05 pasan (22 de 22) |
+| Pixel 8 Pro (ADB, build local): QA-05, simulación y cambio de idioma | PASS                                                                                                      |
+| Pixel 8 Pro: recarga sin servidor en inglés y español                | PASS                                                                                                      |
+
+- `src/lib/qa-05.test.ts` y `tests/e2e/qa-05.spec.ts`: un caso por defecto.
+- `src/lib/i18n/i18n.test.ts` y `tests/e2e/i18n.spec.ts`: traducciones completas, mismas cifras y cambio sin perder respuestas.
+- En el Pixel, un botón mide 43,995 px por redondeo: se comprobó con tolerancia de décimas.
+- Las capturas de elementos largos en Android repiten franjas; es un defecto de la captura.
+
+No probado: iOS, Safari, Firefox, TalkBack, horizontal en el móvil, personas ni revisión del inglés por una persona nativa.

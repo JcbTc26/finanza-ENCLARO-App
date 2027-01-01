@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../../lib/i18n';
 import type { Perspective } from '../../lib/assessment';
 import { scoreAssessment, type ScoreSource } from '../../lib/score/assess';
 import {
@@ -17,87 +18,87 @@ import './score.css';
  * scoring engine returns, and recalculates on every render.
  */
 
-const dimensionNames: Record<DimensionId, string> = {
-  balance: 'Margen de cada mes',
-  liquidity: 'Dinero disponible para imprevistos',
-  debt: 'Peso de las cuotas',
-  stability: 'Estabilidad de los ingresos',
-};
+const dimensionNames: Record<DimensionId, string> = localised({
+  balance: msg('score_panel.margen_de_cada_mes'),
+  liquidity: msg('score_panel.dinero_disponible_para_imprevistos'),
+  debt: msg('score_panel.peso_de_las_cuotas'),
+  stability: msg('score_panel.estabilidad_de_los_ingresos'),
+});
 
-const dimensionHelp: Record<DimensionId, string> = {
-  balance: 'Lo que queda de los ingresos después de gastos y cuotas.',
-  liquidity:
-    'Meses de gastos esenciales y cuotas que cubre tu dinero, una vez apartados los pagos grandes que ya conoces.',
-  debt: 'Parte de los ingresos que se va en cuotas.',
-  stability: 'Si un mes flojo seguiría cubriendo lo imprescindible.',
-};
+const dimensionHelp: Record<DimensionId, string> = localised({
+  balance: msg('score_panel.lo_que_queda_de_los'),
+  liquidity: msg('score_panel.meses_de_gastos_esenciales_y'),
+  debt: msg('score_panel.parte_de_los_ingresos_que'),
+  stability: msg('score_panel.si_un_mes_flojo_seguiria'),
+});
 
 /** What is certain and what only may happen are worded apart. */
-const warningTexts: Record<WarningId, [sure: string, possible: string]> = {
-  distress: [
-    'Hay un embargo, desahucio o concurso en marcha.',
-    'Puede haber un proceso por deudas en marcha.',
-  ],
-  arrears: ['Hay pagos atrasados.', 'Puede haber pagos atrasados.'],
-  uncovered: [
-    'Los ingresos no cubren los gastos esenciales y las cuotas.',
-    'Los ingresos podrían no cubrir los gastos esenciales y las cuotas.',
-  ],
-  upcoming: [
-    'Los pagos grandes de los próximos tres meses no quedan cubiertos.',
-    'Los pagos grandes de los próximos tres meses podrían no quedar cubiertos.',
-  ],
-  deficit: [
-    'Cada mes sale más dinero del que entra.',
-    'Puede que cada mes salga más dinero del que entra.',
-  ],
-  cushion: [
-    'El dinero disponible cubre menos de un mes.',
-    'El dinero disponible podría cubrir menos de un mes.',
-  ],
-  low_month: [
-    'Algún mes los ingresos no cubren lo imprescindible.',
-    'Algún mes los ingresos podrían no cubrir lo imprescindible.',
-  ],
-};
+const warningTexts: Record<WarningId, [sure: string, possible: string]> =
+  localised({
+    distress: [
+      msg('score_panel.hay_un_embargo_desahucio_o'),
+      msg('score_panel.puede_haber_un_proceso_por'),
+    ],
+    arrears: [
+      msg('score_panel.hay_pagos_atrasados'),
+      msg('score_panel.puede_haber_pagos_atrasados'),
+    ],
+    uncovered: [
+      msg('score_panel.los_ingresos_no_cubren_los'),
+      msg('score_panel.los_ingresos_podrian_no_cubrir'),
+    ],
+    upcoming: [
+      msg('score_panel.los_pagos_grandes_de_los'),
+      msg('score_panel.los_pagos_grandes_de_los_2'),
+    ],
+    deficit: [
+      msg('score_panel.cada_mes_sale_mas_dinero'),
+      msg('score_panel.puede_que_cada_mes_salga'),
+    ],
+    cushion: [
+      msg('score_panel.el_dinero_disponible_cubre_menos'),
+      msg('score_panel.el_dinero_disponible_podria_cubrir'),
+    ],
+    low_month: [
+      msg('score_panel.algun_mes_los_ingresos_no'),
+      msg('score_panel.algun_mes_los_ingresos_podrian'),
+    ],
+  });
 
-const missingTexts: Record<string, string> = {
-  income: 'los ingresos',
-  outgoings: 'todos los gastos y cuotas',
-  instalments: 'las cuotas de las deudas',
-  essentials: 'qué gastos son esenciales y cuánto suman',
-  cash: 'el dinero disponible',
-  upcoming: 'los pagos grandes de los próximos tres meses',
-  arrears: 'si hay pagos atrasados',
-  lowest_income: 'cuánto entra en los meses flojos',
-  inconsistent_figures: 'revisar las cifras que no coinciden entre sí',
-  wide_range:
-    'afinar las cifras aproximadas: con ellas el resultado puede cambiar demasiado',
-};
+const missingTexts: Record<string, string> = localised({
+  income: msg('score_panel.los_ingresos'),
+  outgoings: msg('score_panel.todos_los_gastos_y_cuotas'),
+  instalments: msg('score_panel.las_cuotas_de_las_deudas'),
+  essentials: msg('score_panel.que_gastos_son_esenciales_y'),
+  cash: msg('score_panel.el_dinero_disponible'),
+  upcoming: msg('score_panel.los_pagos_grandes_de_los_3'),
+  arrears: msg('score_panel.si_hay_pagos_atrasados'),
+  lowest_income: msg('score_panel.cuanto_entra_en_los_meses'),
+  inconsistent_figures: msg('score_panel.revisar_las_cifras_que_no'),
+  wide_range: msg('score_panel.afinar_las_cifras_aproximadas_con'),
+});
 
-const confidenceTexts = {
-  high: 'Alta: cifras exactas y coherentes, tal como se han declarado.',
-  medium: 'Media: hay cifras aproximadas o detalles sin confirmar.',
-} as const;
+const confidenceTexts = localised({
+  high: msg('score_panel.alta_cifras_exactas_y_coherentes'),
+  medium: msg('score_panel.media_hay_cifras_aproximadas_o'),
+} as const);
 
-const limitationTexts = {
-  no_future_guarantee:
-    'Describe el momento actual. No garantiza que no vaya a haber problemas.',
-  members_not_assessed:
-    'Valora las cuentas del hogar en conjunto, no la situación de cada persona.',
-} as const;
+const limitationTexts = localised({
+  no_future_guarantee: msg('score_panel.describe_el_momento_actual_no'),
+  members_not_assessed: msg('score_panel.valora_las_cuentas_del_hogar'),
+} as const);
 
 const number = ({ min, max }: Range) =>
-  min === max ? `${min}` : `De ${min} a ${max}`;
+  min === max ? `${min}` : t('score_panel.de_a', min, max);
 
 /** Said next to the band, so that savings never make it read as fine. */
-const flags: Partial<Record<WarningId, string>> = {
-  distress: 'con un proceso por deudas',
-  arrears: 'con pagos atrasados',
-  uncovered: 'sin cubrir lo imprescindible',
-  upcoming: 'con pagos próximos sin cubrir',
-  deficit: 'con déficit cada mes',
-};
+const flags: Partial<Record<WarningId, string>> = localised({
+  distress: msg('score_panel.con_un_proceso_por_deudas'),
+  arrears: msg('score_panel.con_pagos_atrasados'),
+  uncovered: msg('score_panel.sin_cubrir_lo_imprescindible'),
+  upcoming: msg('score_panel.con_pagos_proximos_sin_cubrir'),
+  deficit: msg('score_panel.con_deficit_cada_mes'),
+});
 
 /** A confirmed deficit is always named, also next to a graver one. */
 const flagged = (warnings: Warning[]) =>
@@ -116,25 +117,35 @@ function situation(score: number, warnings: Warning[]) {
       : text.charAt(0).toUpperCase() + text.slice(1);
   }
   const open = warnings.some((w) => w.critical);
-  return open && score >= 80 ? `${band}, con avisos por confirmar` : band;
+  return open && score >= 80
+    ? t('score_panel.con_avisos_por_confirmar', band)
+    : band;
 }
 
 const tone = (score: number, alert: boolean) =>
   alert || score < 40 ? 'bad' : score < 80 ? 'mid' : 'good';
 
-const pointsText = (n: number) => `${n} ${n === 1 ? 'punto' : 'puntos'}`;
+const pointsText = (n: number) =>
+  t(n === 1 ? 'common.punto' : 'common.puntos', n);
 const upTo = ({ min, max }: Range) =>
-  min === max ? pointsText(max) : `entre ${min} y ${pointsText(max)}`;
+  min === max
+    ? pointsText(max)
+    : t('score_panel.entre_y', min, pointsText(max));
 
 function Warnings({ items }: { items: Warning[] }) {
   if (!items.length) return null;
   return (
     <div className="score-warnings">
-      <h3>Avisos importantes</h3>
+      <h3>{t('score_panel.avisos_importantes')}</h3>
       <ul>
         {items.map((w) => (
           <li key={w.id} data-critical={w.critical && w.confirmed}>
-            <strong>{w.confirmed ? 'Confirmado' : 'Posible'}:</strong>{' '}
+            <strong>
+              {w.confirmed
+                ? t('score_panel.confirmado')
+                : t('score_panel.posible')}
+              :
+            </strong>{' '}
             {warningTexts[w.id][w.confirmed ? 0 : 1]}
           </li>
         ))}
@@ -157,7 +168,7 @@ function Factors({ score }: { score: Score }) {
     <div className="score-factors">
       {adds.length > 0 && (
         <div>
-          <h3>Lo que suma</h3>
+          <h3>{t('score_panel.lo_que_suma')}</h3>
           <ul>
             {adds.map((d) => (
               <li key={d.id}>
@@ -169,7 +180,7 @@ function Factors({ score }: { score: Score }) {
       )}
       {(loses.length > 0 || score.caps.length > 0) && (
         <div>
-          <h3>Lo que falta para llegar a 100</h3>
+          <h3>{t('score_panel.lo_que_falta_para_llegar')}</h3>
           <ul>
             {score.caps.map((c) => (
               <li key={c.id}>
@@ -192,13 +203,15 @@ function Explanation({ score }: { score: Score }) {
   return (
     <>
       <details>
-        <summary>Resultado por áreas</summary>
+        <summary>{t('score_panel.resultado_por_areas')}</summary>
         <dl className="report-evidence">
           {score.dimensions.map((d) => (
             <div key={d.id}>
               <dt>{dimensionNames[d.id]}</dt>
               <dd>
-                {d.points ? `${number(d.points)} sobre 100` : 'Faltan datos'}
+                {d.points
+                  ? t('common.sobre_100', number(d.points))
+                  : t('score_panel.faltan_datos')}
               </dd>
               <dd className="app-muted">{dimensionHelp[d.id]}</dd>
             </div>
@@ -206,23 +219,20 @@ function Explanation({ score }: { score: Score }) {
         </dl>
       </details>
       <details>
-        <summary>Cómo se calcula</summary>
+        <summary>{t('score_panel.como_se_calcula')}</summary>
         <p>
-          Se parte de dos áreas: el margen de cada mes ({PARAMS.weights.balance}{' '}
-          partes) y el dinero disponible ({PARAMS.weights.liquidity} partes).
-          Las cuotas pueden restar hasta {PARAMS.weights.debt} puntos y los
-          ingresos inestables hasta {PARAMS.weights.stability}. No tener deudas
-          no suma puntos.
+          {t('score_panel.se_parte_de_dos_areas')}
+          {PARAMS.weights.balance}{' '}
+          {t('score_panel.partes_y_el_dinero_disponible')}
+          {PARAMS.weights.liquidity}
+          {t('score_panel.partes_las_cuotas_pueden_restar')}
+          {PARAMS.weights.debt}
+          {t('score_panel.puntos_y_los_ingresos_inestables')}
+          {PARAMS.weights.stability}
+          {t('score_panel.no_tener_deudas_no_suma')}
         </p>
-        <p>
-          Los pagos atrasados, un proceso por deudas o no cubrir lo
-          imprescindible limitan además el resultado. No cuentan el nivel de
-          ingresos, el patrimonio, los hábitos ni en qué se gasta.
-        </p>
-        <p>
-          Situación: de 0 a 39, Vulnerable; de 40 a 79, Ajustada; de 80 a 100,
-          Sólida. Los pesos y los cortes son provisionales.
-        </p>
+        <p>{t('score_panel.los_pagos_atrasados_un_proceso')}</p>
+        <p>{t('score_panel.situacion_de_0_a_39')}</p>
       </details>
     </>
   );
@@ -246,18 +256,19 @@ export default function ScorePanel(props: Props) {
     <section className="score" aria-labelledby="score-title">
       <h2 id="score-title">
         {perspective === 'household'
-          ? 'Salud financiera del hogar'
-          : 'Tu salud financiera'}
+          ? t('score_panel.salud_financiera_del_hogar')
+          : t('score_panel.tu_salud_financiera')}
       </h2>
       <p className="score-preview">
-        Vista previa experimental: la metodología no está aprobada.
+        {t('score_panel.vista_previa_experimental_la_metodologia')}
       </p>
       {/* Before the number: they hold whatever it says. */}
       <Warnings items={score.warnings} />
       {value ? (
         <>
           <p className="score-value">
-            <strong>{number(value)}</strong> <span>sobre 100</span>
+            <strong>{number(value)}</strong>{' '}
+            <span>{t('score_panel.sobre_100')}</span>
           </p>
           <div className="score-meter" data-tone={colour} aria-hidden>
             <span className="score-fill" style={{ width: `${value.min}%` }} />
@@ -272,22 +283,26 @@ export default function ScorePanel(props: Props) {
             )}
           </div>
           <p className="score-band">
-            Situación (nombre provisional):{' '}
+            {t('score_panel.situacion_nombre_provisional')}{' '}
             <strong>{situation(value.min, score.warnings)}</strong>
           </p>
-          <p>Confianza {confidenceTexts[score.confidence!]}</p>
+          <p>
+            {t('score_panel.confianza')}
+            {confidenceTexts[score.confidence!]}
+          </p>
         </>
       ) : (
         <>
           <p>
-            <strong>Todavía no podemos calcular la puntuación.</strong> Falta:
+            <strong>{t('score_panel.todavia_no_podemos_calcular_la')}</strong>
+            {t('score_panel.falta')}
           </p>
           <ul>
             {[...new Set(score.missing)].map((m) => (
               <li key={m}>{missingTexts[m] ?? m}</li>
             ))}
           </ul>
-          <p className="app-muted">Lo que no sabemos no se cuenta como cero.</p>
+          <p className="app-muted">{t('score_panel.lo_que_no_sabemos_no')}</p>
         </>
       )}
       {value && <Factors score={score} />}
@@ -296,17 +311,11 @@ export default function ScorePanel(props: Props) {
         {score.limitations.map((l) => (
           <li key={l}>{limitationTexts[l]}</li>
         ))}
-        <li>
-          Depender de un solo ingreso o tener personas a cargo no resta puntos:
-          son factores de vulnerabilidad, no fallos. Míralos en el diagnóstico.
-        </li>
-        <li>
-          No mide tu solvencia para pedir crédito ni es una recomendación de
-          inversión.
-        </li>
+        <li>{t('score_panel.depender_de_un_solo_ingreso')}</li>
+        <li>{t('score_panel.no_mide_tu_solvencia_para')}</li>
       </ul>
       <button type="button" className="app-secondary" onClick={onPlan}>
-        Ir al plan de mejora
+        {t('score_panel.ir_al_plan_de_mejora')}
       </button>
     </section>
   );

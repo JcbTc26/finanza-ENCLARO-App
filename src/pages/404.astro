@@ -1,14 +1,17 @@
 ---
+import { t } from '../lib/i18n';
 import AppLayout from '../layouts/AppLayout.astro';
 ---
 
-<AppLayout title="Página no encontrada — ENCLARO">
+<AppLayout title="site.not_found_title">
   <div class="app-screen">
     <main class="app-main">
-      <h1>Esta página no existe.</h1>
-      <p>Revisa la dirección o vuelve al inicio.</p>
+      <h1 data-i18n="site.not_found">{t('site.not_found')}</h1>
+      <p data-i18n="site.not_found_text">{t('site.not_found_text')}</p>
       <p>
-        <a href="/">Ir al inicio</a>
+        <a href="/" data-i18n="site.go_home">
+          {t('site.go_home')}
+        </a>
       </p>
     </main>
   </div>

@@ -1,16 +1,17 @@
+import { localised, msg } from '../../lib/i18n';
 import type { SectionId } from '../../lib/questionnaire/types';
 
 /** One friendly line when a topic starts: what comes, and why it matters. */
-export const topicIntros: Record<SectionId, string> = {
-  Q01: 'Empezamos por tu hogar, para preguntar solo lo que corresponde.',
-  Q02: 'Ingresos: la base para valorar si cubren los gastos.',
-  Q03: 'Gastos. Si no conoces la cifra exacta, puedes indicar un intervalo.',
-  Q04: 'Deudas pendientes y cuotas mensuales.',
-  Q05: 'Dinero disponible: sirve para valorar tu colchón de seguridad.',
-  Q06: 'Patrimonio: vivienda, vehículos o inversiones, si los hay.',
-  Q07: 'Hábitos financieros. No hay respuestas correctas ni incorrectas.',
-  Q08: 'Imprevistos: cómo afectaría una bajada de ingresos.',
-  Q11: 'Algunos detalles más, según tus respuestas.',
-  Q09: 'Conviene aclarar un dato. Puede tener una explicación.',
-  Q10: 'Último repaso.',
-};
+export const topicIntros: Record<SectionId, string> = localised({
+  Q01: msg('topics.empezamos_por_tu_hogar_para'),
+  Q02: msg('topics.ingresos_la_base_para_valorar'),
+  Q03: msg('topics.gastos_si_no_conoces_la'),
+  Q04: msg('topics.deudas_pendientes_y_cuotas_mensuales'),
+  Q05: msg('topics.dinero_disponible_sirve_para_valorar'),
+  Q06: msg('topics.patrimonio_vivienda_vehiculos_o_inversiones'),
+  Q07: msg('topics.habitos_financieros_no_hay_respuestas'),
+  Q08: msg('topics.imprevistos_como_afectaria_una_bajada'),
+  Q11: msg('topics.algunos_detalles_mas_segun_tus'),
+  Q09: msg('topics.conviene_aclarar_un_dato_puede'),
+  Q10: msg('topics.ultimo_repaso'),
+});

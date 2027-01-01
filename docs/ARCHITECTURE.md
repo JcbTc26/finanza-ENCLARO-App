@@ -69,6 +69,23 @@ Despliegue continuo previsto: cada `git push` a la rama `staging` de GitHub publ
 
 Sigue siendo posible subir un borrador a mano con `npx netlify-cli deploy --dir=dist`, sin `--prod`.
 
+## Idiomas (I18N-01)
+
+Español de España (referencia) e inglés en-GB, en `src/lib/i18n`.
+
+- `es.ts` y `en.ts`: catálogos con identificadores estables y parámetros `{0}`. El tipo obliga a que `en` tenga las mismas claves.
+- `t()` traduce al llamarse. `msg()` con `localised()` sirve para tablas creadas al cargar el módulo. Nunca se copia un texto traducido al cargar.
+- `locale.ts`: idioma del navegador (español si no es compatible), elección guardada en `enclaro-lang` y formatos con `Intl`.
+- `useLocale.ts` vuelve a pintar las islas React sin perder respuestas; `dom.ts` traduce las páginas estáticas con `data-i18n`.
+- Los importes se leen y calculan en formato es-ES; `decimal.ts` solo intercambia separadores en los campos.
+- El idioma no cambia cifras, reglas, moneda (EUR) ni mercado de referencia (España).
+
+## Limitaciones conocidas
+
+- El manifiesto de la aplicación instalada y los nombres oficiales de las fuentes siguen en español.
+- El HTML compilado es español: en inglés puede verse un instante en español antes de cargar, y sin JavaScript no se traduce.
+- El prototipo de desarrollo no está traducido.
+
 ## Organización
 
 `pages` compone `layouts` y `components`; la lógica de validación reside en `lib`; el sistema visual en `styles`. Las futuras funciones de evaluación deberán añadirse de forma aislada y con pruebas específicas antes de conectarse a la interfaz.

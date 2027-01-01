@@ -1,3 +1,5 @@
+import { intlTag } from '../i18n/locale';
+import { localised, msg, t } from '../i18n';
 import type { Instance } from '../questionnaire/types';
 import {
   euros,
@@ -12,19 +14,22 @@ import {
 import { debtRefs, flowRefs, incomeRefs } from './budget';
 import { screening } from './sources';
 
-const credit: Record<string, string> = {
-  sometimes: 'alguna vez',
-  often: 'varias veces al año',
-  monthly: 'casi todos los meses',
-};
-const causes: Record<string, string> = {
-  income: 'los ingresos no alcanzan',
-  irregular: 'los ingresos cambian',
-  unexpected: 'hay gastos imprevistos',
-  timing: 'las fechas de cobro y pago no coinciden',
-  spending: 'se gasta más de lo previsto',
-};
+const credit: Record<string, string> = localised({
+  sometimes: msg('detection.debt.alguna_vez'),
+  often: msg('detection.debt.varias_veces_al_ano'),
+  monthly: msg('detection.debt.casi_todos_los_meses'),
+});
+const causes: Record<string, string> = localised({
+  income: msg('detection.debt.los_ingresos_no_alcanzan'),
+  irregular: msg('detection.debt.los_ingresos_cambian'),
+  unexpected: msg('detection.debt.hay_gastos_imprevistos'),
+  timing: msg('detection.debt.las_fechas_de_cobro_y'),
+  spending: msg('detection.debt.se_gasta_mas_de_lo'),
+});
 
+/**
+ * Arrears, revolving credit, cash advances, credit for essentials and burden.
+ */
 export function debt(base: Base): void {
   const { facts } = base.questionnaire;
   const main = base.main.perspective;
@@ -36,8 +41,12 @@ export function debt(base: Base): void {
     return {
       label: d.label,
       value: [
-        b ? `quedan ${euros(b)}` : 'saldo sin conocer',
-        typeof rate === 'string' ? `TAE ${rate} %` : 'TAE sin indicar',
+        b
+          ? t('detection.debt.quedan', euros(b))
+          : t('detection.debt.saldo_sin_conocer'),
+        typeof rate === 'string'
+          ? t('detection.debt.tae', rate)
+          : t('detection.debt.tae_sin_indicar'),
       ].join(', '),
     };
   };
@@ -53,12 +62,15 @@ export function debt(base: Base): void {
       status: 'problem',
       severity: 'critical',
       refs: ['debt_arrears', 'debt_balance', 'debt_rate'],
-      title: 'Hay pagos atrasados',
-      what: `Indicas atrasos en: ${late.map(name).join(', ').toLowerCase()}.`,
-      why: 'Los atrasos suelen añadir intereses y comisiones, y pueden acabar en reclamación.',
+      title: t('detection.debt.hay_pagos_atrasados'),
+      what: t(
+        'detection.debt.indicas_atrasos_en',
+        late.map(name).join(', ').toLowerCase(),
+      ),
+      why: t('detection.debt.los_atrasos_suelen_anadir_intereses'),
       evidence: late.map(balance),
-      missing: ['Importe atrasado y desde cuándo.'],
-      changes: ['Que los pagos ya estén al día.'],
+      missing: [t('detection.debt.importe_atrasado_y_desde_cuando')],
+      changes: [t('detection.debt.que_los_pagos_ya_esten')],
     });
   }
 
@@ -72,16 +84,21 @@ export function debt(base: Base): void {
       status: 'problem',
       severity: 'critical',
       refs: ['other_overdue', 'other_overdue_amount', 'other_liabilities'],
-      title: 'Hay impuestos o recibos vencidos sin pagar',
+      title: t('detection.debt.hay_impuestos_o_recibos_vencidos'),
       what: overdue
-        ? `Indicas ${euros(overdue)} vencidos y sin pagar.`
-        : 'Indicas que hay pagos vencidos, sin el importe.',
-      why: 'Pueden sumar recargos o provocar el corte de un servicio.',
+        ? t('detection.debt.indicas_vencidos_y_sin_pagar', euros(overdue))
+        : t('detection.debt.indicas_que_hay_pagos_vencidos'),
+      why: t('detection.debt.pueden_sumar_recargos_o_provocar'),
       evidence: overdue
-        ? [{ label: 'Vencido sin pagar', value: euros(overdue) }]
+        ? [
+            {
+              label: t('detection.debt.vencido_sin_pagar'),
+              value: euros(overdue),
+            },
+          ]
         : [],
-      missing: overdue ? [] : ['Cuánto está vencido.'],
-      changes: ['Que ya estén pagados o aplazados con un acuerdo.'],
+      missing: overdue ? [] : [t('detection.debt.cuanto_esta_vencido')],
+      changes: [t('detection.debt.que_ya_esten_pagados_o')],
     });
   }
 
@@ -95,13 +112,15 @@ export function debt(base: Base): void {
       perspective: main,
       status: 'insufficient',
       refs: ['debt_types', 'debt_arrears'],
-      title: 'No sabemos cómo están las deudas',
-      what: 'Falta saber qué deudas hay o si alguna lleva pagos atrasados.',
-      why: 'Los atrasos cambian mucho la situación.',
+      title: t('detection.debt.no_sabemos_como_estan_las'),
+      what: t('detection.debt.falta_saber_que_deudas_hay'),
+      why: t('detection.debt.los_atrasos_cambian_mucho_la'),
       missing: unknownArrears.length
-        ? unknownArrears.map((d) => `Atrasos en ${d.label.toLowerCase()}.`)
-        : ['Qué deudas hay.'],
-      changes: ['Con ese dato se podrá descartar o confirmar impagos.'],
+        ? unknownArrears.map((d) =>
+            t('detection.debt.atrasos_en', d.label.toLowerCase()),
+          )
+        : [t('detection.debt.que_deudas_hay')],
+      changes: [t('detection.debt.con_ese_dato_se_podra')],
     });
   }
 
@@ -118,19 +137,27 @@ export function debt(base: Base): void {
       severity: regular ? 'high' : 'moderate',
       refs: ['credit_essentials', 'credit_amount', 'credit_cause'],
       ask: ['credit_amount', 'credit_cause'],
-      title: 'Se usa crédito para pagar gastos básicos',
-      what: `Indicas que ${credit[use]} usas crédito para comida, recibos u otros gastos básicos.`,
-      why: 'El gasto básico se paga más tarde y puede costar intereses.',
+      title: t('detection.debt.se_usa_credito_para_pagar'),
+      what: t('detection.debt.indicas_que_usas_credito_para', credit[use]),
+      why: t('detection.debt.el_gasto_basico_se_paga'),
       evidence: size
-        ? [{ label: 'Cantidad en un mes en que ocurre', value: euros(size) }]
+        ? [
+            {
+              label: t('detection.debt.cantidad_en_un_mes_en'),
+              value: euros(size),
+            },
+          ]
         : [],
       context: Array.isArray(why)
         ? [
-            `Motivo que indicas: ${(why as string[]).flatMap((c) => causes[c] ?? []).join(', ')}.`,
+            t(
+              'detection.debt.motivo_que_indicas',
+              (why as string[]).flatMap((c) => causes[c] ?? []).join(', '),
+            ),
           ]
         : [],
-      missing: size ? [] : ['Cuánto se cubre con crédito.'],
-      changes: ['Que haya sido algo puntual y ya esté devuelto.'],
+      missing: size ? [] : [t('detection.debt.cuanto_se_cubre_con_credito')],
+      changes: [t('detection.debt.que_haya_sido_algo_puntual')],
     });
   }
 
@@ -152,15 +179,15 @@ export function debt(base: Base): void {
       severity: minimum ? 'high' : 'moderate',
       refs: ['card_payment', 'debt_balance', 'debt_payment', 'debt_rate'],
       title: minimum
-        ? 'En la tarjeta se paga solo el mínimo'
-        : 'La tarjeta no se paga entera',
-      what: 'Parte del saldo queda aplazado de un mes a otro.',
-      why: 'El saldo aplazado genera intereses. Con cuotas bajas la deuda puede tardar muchísimo en bajar, o incluso crecer.',
+        ? t('detection.debt.en_la_tarjeta_se_paga')
+        : t('detection.debt.la_tarjeta_no_se_paga'),
+      what: t('detection.debt.parte_del_saldo_queda_aplazado'),
+      why: t('detection.debt.el_saldo_aplazado_genera_intereses'),
       evidence: revolving.map(balance),
       missing: revolving.some((d) => !base.known('debt_rate', d.key))
-        ? ['El interés (TAE) de la tarjeta.']
+        ? [t('detection.debt.el_interes_tae_de_la')]
         : [],
-      changes: ['Que el aplazamiento sea sin intereses y con fecha de fin.'],
+      changes: [t('detection.debt.que_el_aplazamiento_sea_sin')],
       sources: ['bdeRevolving'],
     });
   }
@@ -176,12 +203,12 @@ export function debt(base: Base): void {
       status: 'warning',
       severity: 'high',
       refs: ['card_advance'],
-      title: 'Se saca efectivo a crédito',
-      what: 'Indicas que se saca dinero en efectivo con cargo a la tarjeta.',
-      why: 'Suele tener comisiones e intereses, y es señal de que falta efectivo.',
+      title: t('detection.debt.se_saca_efectivo_a_credito'),
+      what: t('detection.debt.indicas_que_se_saca_dinero'),
+      why: t('detection.debt.suele_tener_comisiones_e_intereses'),
       evidence: advance.map(balance),
-      missing: ['Cuánto y con qué frecuencia.'],
-      changes: ['Que sea algo excepcional.'],
+      missing: [t('detection.debt.cuanto_y_con_que_frecuencia')],
+      changes: [t('detection.debt.que_sea_algo_excepcional')],
     });
   }
 
@@ -203,23 +230,28 @@ export function debt(base: Base): void {
         `${scope.perspective}.debtService`,
         `${scope.perspective}.income`,
       ],
-      title: 'Las cuotas representan una parte muy elevada de los ingresos',
-      what: `Las cuotas suponen al menos el ${percent(paid / income.max)} de los ingresos netos.`,
-      why: 'Deja poco para el resto de gastos y poco margen si algo cambia.',
+      title: t('detection.debt.las_cuotas_representan_una_parte'),
+      what: t(
+        'detection.debt.las_cuotas_suponen_al_menos',
+        percent(paid / income.max),
+      ),
+      why: t('detection.debt.deja_poco_para_el_resto'),
       evidence: [
-        { label: 'Cuotas al mes', value: money(paid) },
-        { label: 'Ingresos netos al mes', value: euros(income) },
+        { label: t('detection.debt.cuotas_al_mes'), value: money(paid) },
+        {
+          label: t('detection.debt.ingresos_netos_al_mes'),
+          value: euros(income),
+        },
       ],
-      context: [
-        'El Banco de España considera carga alta más del 40 % de la renta bruta. Aquí se compara con ingresos netos, así que es solo una señal.',
-      ],
-      missing: ['Ingresos brutos, para comparar igual que la fuente.'],
-      changes: ['Que queden pocas cuotas por pagar.'],
+      context: [t('detection.debt.el_banco_de_espana_considera')],
+      missing: [t('detection.debt.ingresos_brutos_para_comparar_igual')],
+      changes: [t('detection.debt.que_queden_pocas_cuotas_por')],
       sources: ['bdeDebtBurden'],
     });
   }
 }
 
+/** Cash against essentials and instalments, and against a monthly shortfall. */
 export function liquidity(base: Base): void {
   const { facts } = base.questionnaire;
   // Cash is declared for everyone at home; one person's share has no
@@ -244,11 +276,11 @@ export function liquidity(base: Base): void {
       ...common,
       rule: 'liquidity.insufficient',
       status: 'insufficient',
-      title: 'No sabemos cuánto dinero hay disponible',
-      what: 'Falta el dinero en cuentas, o saber qué parte no se puede usar.',
-      why: 'Sin ese dato no se puede saber cuánto se aguantaría un imprevisto.',
+      title: t('detection.debt.no_sabemos_cuanto_dinero_hay'),
+      what: t('detection.debt.falta_el_dinero_en_cuentas'),
+      why: t('detection.debt.sin_ese_dato_no_se'),
       missing: base.gaps(scope.view.availableCash),
-      changes: ['Con ese dato se podrá comparar con los gastos.'],
+      changes: [t('detection.debt.con_ese_dato_se_podra_2')],
     });
     return;
   }
@@ -256,32 +288,33 @@ export function liquidity(base: Base): void {
   const context: string[] = [];
   const worth = value(scope.view.netWorth);
   if (worth && worth.min > 0) {
-    context.push(
-      'El patrimonio es positivo, pero viviendas, vehículos o inversiones no sirven para pagar de inmediato.',
-    );
+    context.push(t('detection.debt.el_patrimonio_es_positivo_pero'));
   }
   const soon = base.amount('upcoming');
   if (soon && soon.max > 0) {
-    context.push(
-      `En los próximos tres meses hay pagos grandes por ${euros(soon)}.`,
-    );
+    context.push(t('detection.debt.en_los_proximos_tres_meses', euros(soon)));
   }
   if (facts.dependants.length) {
-    context.push(`Personas dependientes: ${facts.dependants.length}.`);
+    context.push(
+      t('detection.debt.personas_dependientes', facts.dependants.length),
+    );
   }
   if (
     facts.adults.some(
       (a) => facts.known('income_regularity', a.key) === 'irregular',
     )
   ) {
-    context.push(
-      'Con ingresos irregulares conviene mirar el colchón con más margen.',
-    );
+    context.push(t('detection.debt.con_ingresos_irregulares_conviene_mirar'));
   }
   const evidence = [
-    { label: 'Dinero disponible', value: euros(cash) },
+    { label: t('detection.debt.dinero_disponible'), value: euros(cash) },
     ...(floor
-      ? [{ label: 'Gastos esenciales y cuotas al mes', value: euros(floor) }]
+      ? [
+          {
+            label: t('detection.debt.gastos_esenciales_y_cuotas_al'),
+            value: euros(floor),
+          },
+        ]
       : []),
   ];
 
@@ -293,12 +326,15 @@ export function liquidity(base: Base): void {
       status: 'problem',
       severity: 'critical',
       figures: true,
-      title: 'El dinero disponible no cubre el descuadre de un mes',
-      what: `Faltan al menos ${money(gap)} al mes y hay ${euros(cash)} disponibles.`,
-      why: 'Algún pago de este mes tendría que aplazarse o pagarse con deuda.',
-      evidence: [...evidence, { label: 'Margen al mes', value: euros(flow!) }],
+      title: t('detection.debt.el_dinero_disponible_no_cubre'),
+      what: t('detection.debt.faltan_al_menos_al_mes', money(gap), euros(cash)),
+      why: t('detection.debt.algun_pago_de_este_mes'),
+      evidence: [
+        ...evidence,
+        { label: t('detection.debt.margen_al_mes'), value: euros(flow!) },
+      ],
       context,
-      changes: ['Un cobro próximo o dinero que no se haya indicado.'],
+      changes: [t('detection.debt.un_cobro_proximo_o_dinero')],
     });
   } else if (floor && cash.max < screening.bufferMonths * floor.min) {
     const months = cash.max / floor.min;
@@ -310,19 +346,22 @@ export function liquidity(base: Base): void {
       status: 'warning',
       severity: months < 1 ? 'high' : 'moderate',
       confidence: 'medium',
-      title: 'El colchón de seguridad es reducido',
-      what: `El dinero disponible cubre como mucho ${months.toLocaleString('es-ES', { maximumFractionDigits: 1 })} meses de gasto esencial y cuotas.`,
+      title: t('detection.debt.el_colchon_de_seguridad_es'),
+      what: t(
+        'detection.debt.el_dinero_disponible_cubre_como',
+        months.toLocaleString(intlTag(), { maximumFractionDigits: 1 }),
+      ),
       why: monthShort
-        ? 'Un mes sin ingresos podría no quedar cubierto con el dinero disponible.'
-        : 'Alcanza para un primer tiempo sin ingresos, pero una falta más larga o un imprevisto grande podría no quedar cubierto.',
+        ? t('detection.debt.un_mes_sin_ingresos_podria')
+        : t('detection.debt.alcanza_para_un_primer_tiempo'),
       evidence,
       context: [
         ...context,
-        ...(committed ? [] : [PARTIAL_ESSENTIAL]),
-        ...(scope.cardExcluded ? [CARD_EXCLUDED] : []),
-        'La orientación de Finanzas para Todos es de tres a seis meses de gastos fijos, y depende de cada caso.',
+        ...(committed ? [] : [PARTIAL_ESSENTIAL()]),
+        ...(scope.cardExcluded ? [CARD_EXCLUDED()] : []),
+        t('detection.debt.la_orientacion_de_finanzas_para'),
       ],
-      changes: ['Ahorro accesible que no se haya indicado.'],
+      changes: [t('detection.debt.ahorro_accesible_que_no_se')],
       sources: ['bdeEmergencyFund'],
     });
   } else if (!committed) {
@@ -330,12 +369,12 @@ export function liquidity(base: Base): void {
       ...common,
       rule: 'liquidity.insufficient',
       status: 'insufficient',
-      title: 'No sabemos cuánto tiempo daría el dinero disponible',
-      what: 'Falta parte del gasto esencial o de las cuotas.',
-      why: 'El mismo saldo puede ser mucho o poco según lo que haya que pagar.',
+      title: t('detection.debt.no_sabemos_cuanto_tiempo_daria'),
+      what: t('detection.debt.falta_parte_del_gasto_esencial'),
+      why: t('detection.debt.el_mismo_saldo_puede_ser'),
       evidence,
       missing: base.gaps(scope.view.essentialExpenses, scope.view.debtService),
-      changes: ['Con esos datos se sabrá cuántos meses cubre.'],
+      changes: [t('detection.debt.con_esos_datos_se_sabra')],
     });
   }
 }

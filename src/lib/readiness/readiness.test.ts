@@ -73,7 +73,7 @@ describe('escenarios P07.1', () => {
     expect(with_.personal.capacity.value).toBe('limited');
     expect(with_.views).toEqual(without.views);
     expect(with_.personal.capacity).toEqual(without.personal.capacity);
-    expect(with_.personal.tolerance?.notes).toEqual([TOLERANCE_WARNING]);
+    expect(with_.personal.tolerance?.notes).toEqual([TOLERANCE_WARNING()]);
     // Already limited: horizon and effect of a loss cannot change it.
     expect(with_.questions.map((q) => q.id)).not.toContain('rk_horizon');
     expect(with_.questions).toHaveLength(8);
@@ -130,7 +130,7 @@ describe('escenarios P07.1', () => {
     const r = assess('personal', steady, { ...bold, rk_horizon: 'lt2' });
     expect(own(r).readiness.state).toBe('foundations');
     expect(r.personal.capacity.value).toBe('limited');
-    expect(r.personal.tolerance?.notes).toEqual([TOLERANCE_WARNING]);
+    expect(r.personal.tolerance?.notes).toEqual([TOLERANCE_WARNING()]);
     expect(r.questions.map((q) => q.id)).not.toContain('rk_loss_effect');
   });
 
@@ -213,7 +213,7 @@ describe('otros criterios de aceptación', () => {
       rk_drop_reaction: 'all',
       rk_drop_bearable: 'more',
     });
-    expect(r.personal.tolerance?.notes).toEqual([TOLERANCE_CONTRADICTION]);
+    expect(r.personal.tolerance?.notes).toEqual([TOLERANCE_CONTRADICTION()]);
   });
 
   it('saltarse todo es válido y no inventa nada', () => {

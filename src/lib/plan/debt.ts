@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../i18n';
 import type { Range } from '../questionnaire/money';
 import { NOT_GUARANTEED, type Simulation } from './simulate';
 import type { Baseline } from './types';
@@ -28,12 +29,20 @@ export interface Payoff {
   interest: number;
 }
 
+/**
+ * Fifty years in months: a debt not cleared by then is treated as never paid.
+ */
 const HORIZON = 600;
 const valid = (v: number | undefined) =>
   v === undefined || (Number.isSafeInteger(v) && v >= 0);
+/**
+ * Monthly interest. `rate` is the nominal annual rate in basis points, hence
+ * 12 months x 10 000. Rounded to the cent each month.
+ */
 const interestOf = (balance: number, rate: number) =>
   Math.round((balance * rate) / 120_000);
 
+/** Level monthly payment, rounded up so the debt is cleared within `months`. */
 export function annuity(balance: number, rate: number, months: number): number {
   const r = rate / 120_000;
   return Math.ceil(
@@ -68,28 +77,28 @@ function schedule(debt: DebtTerms): { payment: number; plan: Payoff } | string {
     ) ||
     !balance
   ) {
-    return `${debt.label}: hay un dato que no es válido.`;
+    return t('plan.debt.hay_un_dato_que_no', debt.label);
   }
   if (nominalRate === undefined) {
-    return `${debt.label}: falta el tipo de interés nominal. Con la TAE no se puede calcular.`;
+    return t('plan.debt.falta_el_tipo_de_interes', debt.label);
   }
   const payment =
     debt.payment ??
     (remainingMonths ? annuity(balance, nominalRate, remainingMonths) : 0);
-  if (!payment) return `${debt.label}: falta la cuota o el plazo restante.`;
+  if (!payment) return t('plan.debt.falta_la_cuota_o_el', debt.label);
   const plan = payoff(balance, nominalRate, payment);
-  if (!plan) return `${debt.label}: con esta cuota la deuda no bajaría.`;
+  if (!plan) return t('plan.debt.con_esta_cuota_la_deuda', debt.label);
   if (remainingMonths && Math.abs(plan.months - remainingMonths) > 1) {
-    return `${debt.label}: la cuota, el tipo y el plazo no cuadran entre sí.`;
+    return t('plan.debt.la_cuota_el_tipo_y', debt.label);
   }
   return { payment, plan };
 }
 
-const assumptions = [
-  NOT_GUARANTEED,
-  'Cuota constante e interés mensual de una doceava parte del tipo nominal.',
-  'Tipo sin cambios, sin compras ni disposiciones nuevas y sin seguros asociados.',
-];
+const assumptions = localised([
+  msg('plan.simulate.es_una_simulacion_con_las'),
+  msg('plan.debt.cuota_constante_e_interes_mensual'),
+  msg('plan.debt.tipo_sin_cambios_sin_compras'),
+]);
 
 const none = (uses: string[], ...warnings: string[]) => ({
   kind: 'simulation' as const,
@@ -110,6 +119,10 @@ export interface ExtraSimulation extends Simulation {
   cushionAfter: Range | null;
 }
 
+/**
+ * Effect of paying more each month. Educational arithmetic on the terms typed
+ * in, not an offer or a recommendation.
+ */
 export function payExtra(
   baseline: Baseline,
   debt: DebtTerms,
@@ -125,27 +138,22 @@ export function payExtra(
     cushionAfter: null,
   });
   if (!valid(monthly) || !valid(lump) || (!monthly && !lump))
-    return fail('Falta el importe extra.');
-  if (debt.arrears)
-    return fail(
-      'Con pagos atrasados, antes hay que ponerse al día o acordarlo.',
-    );
+    return fail(t('plan.debt.falta_el_importe_extra'));
+  if (debt.arrears) return fail(t('plan.debt.con_pagos_atrasados_antes_hay'));
   const plan = schedule(debt);
   if (typeof plan === 'string') return fail(plan);
   const { cash, committed, margin, upcoming, referenceMonths } = baseline;
   if (monthly && (!margin || margin.min < monthly)) {
-    return fail(
-      'Ese extra no sale de lo que queda libre en un mes de menores ingresos.',
-    );
+    return fail(t('plan.debt.ese_extra_no_sale_de'));
   }
   if (lump && (!cash || lump > cash.min))
-    return fail('Ese pago supera el dinero disponible.');
+    return fail(t('plan.debt.ese_pago_supera_el_dinero'));
 
   const left = debt.balance - Math.min(lump, debt.balance);
   const after = left
     ? payoff(left, debt.nominalRate!, plan.payment + monthly)
     : { months: 0, interest: 0 };
-  if (!after) return fail('No se puede calcular.');
+  if (!after) return fail(t('plan.debt.no_se_puede_calcular'));
   const rest = cash && Math.max(0, cash.min - lump - (upcoming?.max ?? 0));
   const cushionAfter =
     rest !== null && committed && committed.min > 0
@@ -159,17 +167,15 @@ export function payExtra(
       : null;
   const warnings = [
     ...(debt.earlyFee === undefined
-      ? [
-          'No se conoce la comisión por pagar antes: el ahorro puede ser menor o no existir.',
-        ]
+      ? [t('plan.debt.no_se_conoce_la_comision')]
       : []),
     ...(debt.remainingMonths === undefined
-      ? ['Sin el plazo restante no se puede comprobar la cuota.']
+      ? [t('plan.debt.sin_el_plazo_restante_no')]
       : []),
     ...(!cushionAfter
-      ? ['No se puede comprobar cómo queda el colchón.']
+      ? [t('plan.debt.no_se_puede_comprobar_como')]
       : cushionAfter.min < referenceMonths * 100
-        ? ['El colchón quedaría por debajo de la referencia de protección.']
+        ? [t('plan.debt.el_colchon_quedaria_por_debajo')]
         : []),
   ];
   const saved = plan.plan.interest - after.interest - (debt.earlyFee ?? 0);
@@ -180,7 +186,7 @@ export function payExtra(
     margin: margin && { min: margin.min - monthly, max: margin.max - monthly },
     warnings:
       saved <= 0
-        ? [...warnings, 'Con la comisión, adelantar no ahorra.']
+        ? [...warnings, t('plan.debt.con_la_comision_adelantar_no')]
         : warnings,
     assumptions,
     uses,
@@ -206,6 +212,9 @@ export interface OfferSimulation extends Simulation {
   months: { now: number; offer: number } | null;
 }
 
+/**
+ * Compares a refinancing offer the user typed in. ENCLARO never supplies one.
+ */
 export function compareOffer(
   baseline: Baseline,
   debts: DebtTerms[],
@@ -226,12 +235,10 @@ export function compareOffer(
     !offer.payment ||
     !offer.months
   ) {
-    return fail('Falta un dato de la oferta.');
+    return fail(t('plan.debt.falta_un_dato_de_la'));
   }
   if (debts.some((d) => !d.payment || !d.remainingMonths)) {
-    return fail(
-      'Sin la cuota y el plazo que queda de cada deuda no se puede comparar el coste total.',
-    );
+    return fail(t('plan.debt.sin_la_cuota_y_el'));
   }
   const paying = debts.reduce((n, d) => n + d.payment!, 0);
   const today = debts.reduce((n, d) => n + d.payment! * d.remainingMonths!, 0);
@@ -247,13 +254,8 @@ export function compareOffer(
       max: baseline.margin.max + change.max,
     },
     warnings:
-      totalDifference > 0
-        ? ['La oferta cuesta más en total, aunque la cuota pueda bajar.']
-        : [],
-    assumptions: [
-      NOT_GUARANTEED,
-      'El total actual se estima como cuota por meses restantes.',
-    ],
+      totalDifference > 0 ? [t('plan.debt.la_oferta_cuesta_mas_en')] : [],
+    assumptions: [NOT_GUARANTEED(), t('plan.debt.el_total_actual_se_estima')],
     uses,
     totalDifference,
     months: {
@@ -314,6 +316,7 @@ function run(debts: (DebtTerms & { payment: number })[], extra: number) {
   return { months: null, interest: null, firstClosedMonth };
 }
 
+/** Orders for paying several debts off, side by side, without picking one. */
 export function compareMethods(
   baseline: Baseline,
   debts: DebtTerms[],
@@ -331,34 +334,31 @@ export function compareMethods(
     warnings,
     assumptions: [],
   });
-  if (eligible.length < 2)
-    return fail('Hacen falta al menos dos deudas sin contar la hipoteca.');
-  if (!valid(extra) || !extra) return fail('Falta el importe extra.');
+  if (eligible.length < 2) return fail(t('plan.debt.hacen_falta_al_menos_dos'));
+  if (!valid(extra) || !extra)
+    return fail(t('plan.debt.falta_el_importe_extra'));
   if (eligible.some((d) => d.arrears))
-    return fail(
-      'Con pagos atrasados, antes hay que ponerse al día o acordarlo.',
-    );
+    return fail(t('plan.debt.con_pagos_atrasados_antes_hay'));
   if (!baseline.margin || baseline.margin.min < extra) {
-    return fail(
-      'Ese extra no sale de lo que queda libre en un mes de menores ingresos.',
-    );
+    return fail(t('plan.debt.ese_extra_no_sale_de'));
   }
   if (eligible.some((d) => !d.payment || !d.balance))
-    return fail('Falta el saldo o la cuota de alguna deuda.');
+    return fail(t('plan.debt.falta_el_saldo_o_la'));
   const list = eligible as (DebtTerms & { payment: number })[];
   const snowballOrder = [...list].sort(
     (a, b) => a.balance - b.balance || a.id.localeCompare(b.id),
   );
   const fees = list.some((d) => d.earlyFee === undefined || d.earlyFee > 0)
-    ? [
-        'Las comisiones por pagar antes no están incluidas y pueden cambiar la comparación.',
-      ]
+    ? [t('plan.debt.las_comisiones_por_pagar_antes')]
     : [];
   const unrated = list.filter((d) => d.nominalRate === undefined);
   if (unrated.length) {
     return {
       ...fail(
-        `Falta el tipo nominal de: ${unrated.map((d) => d.label).join(', ')}. Solo se puede mostrar el orden por saldo, sin importes.`,
+        t(
+          'plan.debt.falta_el_tipo_nominal_de',
+          unrated.map((d) => d.label).join(', '),
+        ),
       ),
       snowball: {
         order: snowballOrder.map((d) => d.id),
@@ -393,9 +393,6 @@ export function compareMethods(
         : snowball.interest - avalanche.interest,
     excluded,
     warnings: fees,
-    assumptions: [
-      ...assumptions,
-      'La cuota que se libera al cerrar una deuda se suma al extra.',
-    ],
+    assumptions: [...assumptions, t('plan.debt.la_cuota_que_se_libera')],
   };
 }

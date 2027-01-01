@@ -1,3 +1,5 @@
+import { intlTag } from '../i18n/locale';
+import { t } from '../i18n';
 import type { Perspective } from '../assessment';
 import {
   calculate,
@@ -15,13 +17,34 @@ import { adultIncome, amount, settledCard } from '../questionnaire/totals';
 import type { Instance } from '../questionnaire/types';
 import type { Confidence, Finding } from './types';
 
+/**
+ * Names the money behind a finding's amount. A problem can carry the amounts of
+ * related findings, and an unnamed one reads as the cost of its title (QA-05).
+ */
+export function impactLabel(finding: {
+  rule: string;
+  evidence: { label: string }[];
+}): string {
+  if (finding.rule === 'spending.affordability')
+    return t(
+      'impact.optional_spending',
+      finding.evidence.map((e) => e.label.toLowerCase()).join(', '),
+    );
+  if (finding.rule.startsWith('subscriptions.'))
+    return t('impact.subscriptions');
+  if (finding.rule === 'spending.small_recurring')
+    return t('impact.small_spending');
+  if (finding.rule.startsWith('vehicle.')) return t('impact.vehicle');
+  return t('impact.other');
+}
+
 export const euros = ({ min, max }: Range) =>
   min === max
     ? formatEuros(min)
-    : `entre ${formatEuros(min)} y ${formatEuros(max)}`;
+    : t('detection.base.entre_y', formatEuros(min), formatEuros(max));
 export const money = (cents: number) => formatEuros(cents);
 export const percent = (ratio: number) =>
-  `${Math.round(ratio * 100).toLocaleString('es-ES')} %`;
+  t('common.percent', Math.round(ratio * 100).toLocaleString(intlTag()));
 export const value = (outcome: Outcome) =>
   outcome.status === 'complete' ? outcome.value : null;
 export const add = (...ranges: Range[]): Range => ({
@@ -83,11 +106,10 @@ export interface Draft extends Omit<
   sources?: Finding['sources'];
 }
 
-export const PARTIAL_ESSENTIAL =
-  'Falta parte del gasto esencial o de las cuotas: la cifra real puede ser mayor.';
+export const PARTIAL_ESSENTIAL = () =>
+  t('detection.base.falta_parte_del_gasto_esencial');
 
-export const CARD_EXCLUDED =
-  'La tarjeta que se paga entera no se suma como cuota: esas compras ya están en los gastos.';
+export const CARD_EXCLUDED = () => t('detection.base.la_tarjeta_que_se_paga');
 
 /** Short of money in every case the figures allow. */
 export const short = (scope: Scope) =>
@@ -185,7 +207,7 @@ function guard(questionnaire: Questionnaire, draft: Draft): Finding {
     confidence,
     context: [
       ...(rest.context ?? []),
-      ...(doubtful ? ['Hay datos que no coinciden: conviene revisarlos.'] : []),
+      ...(doubtful ? [t('detection.base.hay_datos_que_no_coinciden')] : []),
     ],
     answers,
     followUps: steps
@@ -194,6 +216,11 @@ function guard(questionnaire: Questionnaire, draft: Draft): Finding {
   };
 }
 
+/**
+ * Shared reading of one assessment for every rule. All findings must go
+ * through `emit`, which applies the confidence guard: doubtful data can never
+ * appear as a confirmed problem.
+ */
 export function createBase(questionnaire: Questionnaire, out: Finding[]): Base {
   const { facts, steps } = questionnaire;
   const result = calculate(facts);

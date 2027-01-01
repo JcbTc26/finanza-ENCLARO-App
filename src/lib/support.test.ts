@@ -8,6 +8,8 @@ import {
 } from './support';
 
 describe('MON-01: voluntary support', () => {
+  // Changing this expectation publishes the link: do it only once the
+  // compliance items in docs/ROADMAP.md (MON-01) are closed.
   it('is authorised, but not published while compliance is open', () => {
     expect(SUPPORT_OWNER_AUTHORISED).toBe(true);
     expect(SUPPORT_COMPLIANCE_VERIFIED).toBe(false);

@@ -1,3 +1,5 @@
+import { intlTag } from '../i18n/locale';
+import { t } from '../i18n';
 import { CARD_EXCLUDED } from '../detection/base';
 import { euros, money, percent } from '../detection/base';
 import { screening } from '../detection/sources';
@@ -47,12 +49,13 @@ const share = (part: Range, whole: Range): Range | null =>
     : null;
 export const monthsText = ({ min, max }: Range) => {
   const show = (n: number) =>
-    (n / 100).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+    (n / 100).toLocaleString(intlTag(), { maximumFractionDigits: 1 });
   return show(min) === show(max)
-    ? `${show(min)} meses`
-    : `entre ${show(min)} y ${show(max)} meses`;
+    ? t('common.meses', show(min))
+    : t('diagnosis.insights.entre_y_meses', show(min), show(max));
 };
 
+/** Headline figures of a view, taken from P02 rather than recalculated. */
 export function figures(ctx: Ctx, projection: Projection): Figure[] {
   const out: Figure[] = [];
   const view = ctx.figures;
@@ -82,21 +85,27 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
     // A negative margin weighs most against the lowest income.
     const of = (part: number, whole: number) =>
       Math.round((part * 10_000) / whole);
-    monthly('monthly_margin', 'Margen mensual', flow, calc(ctx, 'cashFlow'), {
-      ...(income &&
-        income.min > 0 && {
-          ratio: {
-            min: of(flow.min, flow.min < 0 ? income.min : income.max),
-            max: of(flow.max, flow.max < 0 ? income.max : income.min),
-          },
-        }),
-    });
+    monthly(
+      'monthly_margin',
+      t('diagnosis.insights.margen_mensual'),
+      flow,
+      calc(ctx, 'cashFlow'),
+      {
+        ...(income &&
+          income.min > 0 && {
+            ratio: {
+              min: of(flow.min, flow.min < 0 ? income.min : income.max),
+              max: of(flow.max, flow.max < 0 ? income.max : income.min),
+            },
+          }),
+      },
+    );
   }
   const cash = ctx.main ? complete(view.availableCash) : null;
   if (cash) {
     push({
       id: 'available_cash',
-      label: 'Dinero disponible',
+      label: t('diagnosis.insights.dinero_disponible'),
       kind: 'calculation',
       amount: cash,
       period: 'once',
@@ -107,7 +116,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   if (restricted && restricted.max > 0) {
     push({
       id: 'restricted_cash',
-      label: 'Dinero que no está disponible y no se cuenta',
+      label: t('diagnosis.insights.dinero_que_no_esta_disponible'),
       kind: 'calculation',
       amount: restricted,
       period: 'once',
@@ -118,7 +127,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   if (worth) {
     push({
       id: 'net_worth',
-      label: 'Patrimonio neto',
+      label: t('diagnosis.insights.patrimonio_neto'),
       kind: 'calculation',
       amount: worth,
       period: 'once',
@@ -133,12 +142,12 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
       const ratio = income && share(amount, income);
       monthly(
         'housing_burden',
-        'Vivienda (alquiler o comunidad e hipoteca)',
+        t('diagnosis.insights.vivienda_alquiler_o_comunidad_e'),
         amount,
         answered(ctx, 'exp_housing', 'debt_payment'),
         {
           ...(ratio && { ratio }),
-          note: 'No incluye suministros ni gastos anuales de la vivienda.',
+          note: t('diagnosis.insights.no_incluye_suministros_ni_gastos'),
         },
       );
     }
@@ -147,10 +156,16 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
     );
     if (car) {
       const ratio = income && share(car.impact!.monthly, income);
-      monthly('vehicle_burden', 'Vehículo', car.impact!.monthly, car.refs, {
-        ...(ratio && { ratio }),
-        note: 'Forma parte de gastos y cuotas ya contados.',
-      });
+      monthly(
+        'vehicle_burden',
+        t('diagnosis.insights.vehiculo'),
+        car.impact!.monthly,
+        car.refs,
+        {
+          ...(ratio && { ratio }),
+          note: t('diagnosis.insights.forma_parte_de_gastos_y'),
+        },
+      );
     }
   }
   const debt = complete(view.debtService);
@@ -158,7 +173,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
     const ratio = complete(view.debtServiceRatio);
     monthly(
       'debt_commitments',
-      'Cuotas de deudas',
+      t('diagnosis.insights.cuotas_de_deudas'),
       debt,
       calc(ctx, 'debtService', 'debtServiceRatio'),
       { ...(ratio && { ratio }) },
@@ -169,16 +184,16 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
     const overdue = base.known('other_overdue');
     push({
       id: 'other_owed',
-      label: 'Impuestos, recibos y otros importes que debes además',
+      label: t('diagnosis.insights.impuestos_recibos_y_otros_importes'),
       kind: 'calculation',
       amount: owed,
       period: 'once',
       note:
         overdue === 'no'
-          ? 'Indicas que no hay nada vencido.'
+          ? t('diagnosis.insights.indicas_que_no_hay_nada')
           : overdue === 'yes'
-            ? 'Incluye lo vencido: no se suma aparte.'
-            : 'No sabemos si está vencido.',
+            ? t('diagnosis.insights.incluye_lo_vencido_no_se')
+            : t('diagnosis.insights.no_sabemos_si_esta_vencido'),
       refs: answered(ctx, 'other_liabilities', 'other_overdue'),
     });
   }
@@ -186,8 +201,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   if (main && covered) {
     push({
       id: 'emergency_coverage',
-      label:
-        'Meses de gastos esenciales y cuotas que cubre el dinero disponible',
+      label: t('diagnosis.insights.meses_de_gastos_esenciales_y'),
       kind: 'calculation',
       months: covered,
       refs: calc(ctx, 'availableCash', 'essentialAndDebtCoverage'),
@@ -202,7 +216,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   if (concentration) {
     push({
       id: 'income_concentration',
-      label: 'Parte del ingreso del hogar que aporta una sola persona',
+      label: t('diagnosis.insights.parte_del_ingreso_del_hogar'),
       kind: 'calculation',
       ratio: concentration,
       refs: calc(ctx, 'income'),
@@ -218,14 +232,14 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
       amount: signal.impact.monthly,
       period: 'month',
       annual: signal.impact.annual,
-      note: 'Es parte del gasto ya contado. No se suma con otros.',
+      note: t('diagnosis.insights.es_parte_del_gasto_ya'),
       refs: signal.refs,
     });
   }
   if (main && projection.upcoming && projection.upcoming.max > 0) {
     push({
       id: 'upcoming_payments',
-      label: 'Pagos grandes en los próximos tres meses',
+      label: t('diagnosis.insights.pagos_grandes_en_los_proximos'),
       kind: 'estimate',
       amount: projection.upcoming,
       period: 'quarter',
@@ -234,7 +248,7 @@ export function figures(ctx: Ctx, projection: Projection): Figure[] {
   }
   if (scope.cardExcluded && flow) {
     const margin = out.find((f) => f.id === 'monthly_margin')!;
-    margin.note = CARD_EXCLUDED;
+    margin.note = CARD_EXCLUDED();
   }
   return out;
 }
@@ -276,11 +290,15 @@ export function distribution(ctx: Ctx): Distribution {
         max: essential.max + other.max + irregular.max,
       });
     if (split) {
-      add('essential', 'Gastos esenciales', essential);
-      add('non_essential', 'Gastos prescindibles', other);
-      add('irregular', 'Gastos anuales, repartidos por mes', irregular);
-    } else add('spending', 'Gastos', spending);
-    add('debt', 'Cuotas de deudas', debt);
+      add('essential', t('diagnosis.insights.gastos_esenciales'), essential);
+      add('non_essential', t('diagnosis.insights.gastos_prescindibles'), other);
+      add(
+        'irregular',
+        t('diagnosis.insights.gastos_anuales_repartidos_por_mes'),
+        irregular,
+      );
+    } else add('spending', t('diagnosis.insights.gastos'), spending);
+    add('debt', t('diagnosis.insights.cuotas_de_deudas'), debt);
   }
   return {
     income: income ? flow(income) : null,
@@ -320,11 +338,22 @@ export function scenarios(ctx: Ctx): Scenario[] {
     const parts = [
       flow &&
         (flow.min >= 0
-          ? `Quedarían ${euros(flow)} al mes.`
+          ? t('diagnosis.insights.quedarian_al_mes', euros(flow))
           : flow.max < 0
-            ? `Faltarían ${euros({ min: -flow.max, max: -flow.min })} al mes.`
-            : `El margen iría de ${money(flow.min)} a ${money(flow.max)}.`),
-      months && `El dinero disponible daría para ${monthsText(months)}.`,
+            ? t(
+                'diagnosis.insights.faltarian_al_mes',
+                euros({ min: -flow.max, max: -flow.min }),
+              )
+            : t(
+                'diagnosis.insights.el_margen_iria_de_a',
+                money(flow.min),
+                money(flow.max),
+              )),
+      months &&
+        t(
+          'diagnosis.insights.el_dinero_disponible_daria_para',
+          monthsText(months),
+        ),
     ].filter(Boolean);
     out.push({
       id,
@@ -333,7 +362,7 @@ export function scenarios(ctx: Ctx): Scenario[] {
       assumption,
       monthlyMargin: flow,
       monthsCovered: months,
-      text: `Simulación: ${parts.join(' ')}`,
+      text: t('diagnosis.insights.simulacion', parts.join(' ')),
       refs,
     });
   };
@@ -345,8 +374,8 @@ export function scenarios(ctx: Ctx): Scenario[] {
     });
     add(
       'income_drop_30',
-      'Si los ingresos bajaran un 30 %',
-      'Ingresos un 30 % menores, con los mismos gastos y cuotas. El 30 % es la hipótesis de la propia pregunta del cuestionario.',
+      t('diagnosis.insights.si_los_ingresos_bajaran_un'),
+      t('diagnosis.insights.ingresos_un_30_menores_con'),
       flow,
       lasts(flow),
       calc(ctx, 'income', 'expenses', 'debtService'),
@@ -355,8 +384,8 @@ export function scenarios(ctx: Ctx): Scenario[] {
   if (cash && need) {
     add(
       'no_income',
-      'Si dejara de entrar dinero',
-      'Sin ningún ingreso ni prestación, pagando solo los gastos esenciales y las cuotas.',
+      t('diagnosis.insights.si_dejara_de_entrar_dinero'),
+      t('diagnosis.insights.sin_ningun_ingreso_ni_prestacion'),
       null,
       monthsOf(cash, need),
       calc(ctx, 'availableCash', 'essentialExpenses', 'debtService'),
@@ -374,8 +403,8 @@ export function scenarios(ctx: Ctx): Scenario[] {
       if (top.min > 0) {
         add(
           'without_main_income',
-          'Sin el ingreso más alto del hogar',
-          'Desaparece el ingreso mayor, sin prestaciones ni seguros, con los mismos gastos y cuotas.',
+          t('diagnosis.insights.sin_el_ingreso_mas_alto'),
+          t('diagnosis.insights.desaparece_el_ingreso_mayor_sin'),
           flow,
           lasts(flow),
           calc(ctx, 'income', 'expenses', 'debtService'),
@@ -394,8 +423,8 @@ export function scenarios(ctx: Ctx): Scenario[] {
     });
     add(
       `expected_drop:${adult.key}`,
-      'Cuando llegue la bajada prevista',
-      'El ingreso esperado que has indicado, con los mismos gastos y cuotas.',
+      t('diagnosis.insights.cuando_llegue_la_bajada_prevista'),
+      t('diagnosis.insights.el_ingreso_esperado_que_has'),
       flow,
       lasts(flow),
       answered(ctx, 'income_change', 'income_expected'),
@@ -421,7 +450,7 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
   if (flow && flow.min > 0 && clean('sustainability')) {
     add(
       'positive_margin',
-      `Cada mes quedan ${euros(flow)} después de gastos y cuotas.`,
+      t('diagnosis.insights.cada_mes_quedan_despues_de', euros(flow)),
       calc(ctx, 'cashFlow'),
     );
   }
@@ -439,7 +468,11 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
       lumpyExpenses(facts, ctx.perspective).max > 0;
     add(
       'saves',
-      `Indicas un ahorro de ${euros(saving)} en un mes normal.${apart ? ` Los pagos que no son de cada mes salen aparte: repartiéndolos, de media quedan ${euros(flow)} al mes.` : ''}`,
+      t(
+        'diagnosis.insights.indicas_un_ahorro_de_en',
+        euros(saving),
+        apart ? t('diagnosis.insights.los_pagos_que_no_son', euros(flow)) : '',
+      ),
       answered(ctx, savingId),
     );
   }
@@ -452,7 +485,10 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
   ) {
     add(
       'buffer',
-      `El dinero disponible cubre ${monthsText(covered)} de gastos esenciales y cuotas.`,
+      t(
+        'diagnosis.insights.el_dinero_disponible_cubre_de',
+        monthsText(covered),
+      ),
       calc(ctx, 'availableCash', 'essentialAndDebtCoverage'),
     );
   }
@@ -465,12 +501,16 @@ export function strengths(ctx: Ctx, list: Dimension[]): Strength[] {
   if (onTime && !late(ctx) && !find(ctx, 'distress.reported')) {
     add(
       'no_arrears',
-      'Indicas que no hay pagos atrasados.',
+      t('diagnosis.insights.indicas_que_no_hay_pagos'),
       answered(ctx, 'debt_types', 'debt_arrears', 'other_overdue'),
     );
   }
   if (Array.isArray(types) && !facts.debts.length) {
-    add('no_debt', 'Indicas que no hay deudas.', answered(ctx, 'debt_types'));
+    add(
+      'no_debt',
+      t('diagnosis.insights.indicas_que_no_hay_deudas'),
+      answered(ctx, 'debt_types'),
+    );
   }
   return out;
 }
@@ -493,10 +533,10 @@ export function declared(ctx: Ctx): Statement[] {
 
   const months = base.known('loss_months') as string | undefined;
   const bands: Record<string, [string, number, number]> = {
-    under1: ['menos de un mes', 0, 99],
-    '1to3': ['entre uno y tres meses', 100, 300],
-    '3to6': ['entre tres y seis meses', 300, 600],
-    over6: ['más de seis meses', 600, Infinity],
+    under1: [t('diagnosis.insights.menos_de_un_mes'), 0, 99],
+    '1to3': [t('diagnosis.insights.entre_uno_y_tres_meses'), 100, 300],
+    '3to6': [t('diagnosis.insights.entre_tres_y_seis_meses'), 300, 600],
+    over6: [t('diagnosis.insights.mas_de_seis_meses'), 600, Infinity],
   };
   const band = months ? bands[months] : undefined;
   if (band) {
@@ -505,29 +545,51 @@ export function declared(ctx: Ctx): Statement[] {
     compared = Boolean(apart);
     say(
       'loss_months',
-      `Indicas que sin ingresos aguantarías ${label}.${apart ? ` No coincide con las cifras: el dinero disponible daría para ${monthsText(covered)}. Puede que cuentes con recortes o recursos que no has indicado.` : ''}`,
+      t(
+        'diagnosis.insights.indicas_que_sin_ingresos_aguantarias',
+        label,
+        apart
+          ? t(
+              'diagnosis.insights.no_coincide_con_las_cifras',
+              monthsText(covered),
+            )
+          : '',
+      ),
       apart ? calc(ctx, 'essentialAndDebtCoverage') : [],
     );
   }
   for (const [id, prefix, words] of [
-    ['unexpected_cover', 'cushion', 'podrías pagar un imprevisto de'],
-    ['reserve', 'reserve', 'hay guardado para emergencias'],
+    [
+      'unexpected_cover',
+      'cushion',
+      t('diagnosis.insights.podrias_pagar_un_imprevisto_de'),
+    ],
+    [
+      'reserve',
+      'reserve',
+      t('diagnosis.insights.hay_guardado_para_emergencias'),
+    ],
   ] as const) {
     const amount = base.amount(id);
     if (!amount || unsettled(prefix)) continue;
     const apart = cash && amount.min > cash.max;
     say(
       id,
-      `Indicas que ${words} ${euros(amount)}.${apart ? ' Supera el dinero disponible que has indicado.' : ''}`,
+      t(
+        'diagnosis.insights.indicas_que',
+        words,
+        euros(amount),
+        apart ? t('diagnosis.insights.supera_el_dinero_disponible_que') : '',
+      ),
       apart ? calc(ctx, 'availableCash') : [],
     );
   }
   const drop = base.known('drop30') as string | undefined;
   const answers: Record<string, string> = {
-    fine: 'se podría pagar todo',
-    cut: 'habría que recortar gastos no básicos',
-    essentials: 'costaría pagar gastos básicos',
-    debts: 'no se podrían pagar las deudas',
+    fine: t('diagnosis.insights.se_podria_pagar_todo'),
+    cut: t('diagnosis.insights.habria_que_recortar_gastos_no'),
+    essentials: t('diagnosis.insights.costaria_pagar_gastos_basicos'),
+    debts: t('diagnosis.insights.no_se_podrian_pagar_las'),
   };
   if (drop && answers[drop]) {
     const income = complete(view.income);
@@ -539,7 +601,18 @@ export function declared(ctx: Ctx): Statement[] {
       income.max * 0.7 < need.min;
     say(
       'drop30',
-      `Indicas que con un 30 % menos ${answers[drop]}.${apart ? ` Según las cifras, con un 30 % menos los ingresos no bastarían para los gastos esenciales y las cuotas.${cash && cash.min > 0 ? ' La diferencia podría salir un tiempo del dinero disponible.' : ''}` : ''}`,
+      t(
+        'diagnosis.insights.indicas_que_con_un_30',
+        answers[drop],
+        apart
+          ? t(
+              'diagnosis.insights.segun_las_cifras_con_un',
+              cash && cash.min > 0
+                ? t('diagnosis.insights.la_diferencia_podria_salir_un')
+                : '',
+            )
+          : '',
+      ),
       apart ? calc(ctx, 'income', 'essentialExpenses') : [],
     );
   }
@@ -555,7 +628,7 @@ export function declared(ctx: Ctx): Statement[] {
       statement(
         'fact',
         'resilience',
-        'Indicas que alguien podría ayudarte. No se cuenta como dinero disponible.',
+        t('diagnosis.insights.indicas_que_alguien_podria_ayudarte'),
         answered(ctx, 'support'),
         true,
       ),
@@ -581,7 +654,10 @@ export function debts(ctx: Ctx): DebtLine[] {
         label: i.label,
         balance: i.total,
         payment: ctx.base.amount('debt_payment', i.id),
-        rate: typeof rate === 'string' ? `TAE ${rate} %` : 'TAE sin indicar',
+        rate:
+          typeof rate === 'string'
+            ? t('diagnosis.insights.tae', rate)
+            : t('diagnosis.insights.tae_sin_indicar'),
         refs: [
           `answer:debt_balance:${i.id}`,
           `answer:debt_payment:${i.id}`,
@@ -602,30 +678,40 @@ export function independence(ctx: Ctx): Statement[] {
       statement(
         range ? 'fact' : 'unknown',
         'note',
-        `${label}: ${range ? euros(range) : 'sin conocer'}.`,
+        `${label}: ${range ? euros(range) : t('diagnosis.insights.sin_conocer')}.`,
         refs,
         true,
       ),
     );
-  say('Ingreso propio al mes', complete(view.income), calc(ctx, 'income'));
+  say(
+    t('diagnosis.insights.ingreso_propio_al_mes'),
+    complete(view.income),
+    calc(ctx, 'income'),
+  );
   if (facts.asked('cash_own')) {
     say(
-      'Dinero solo tuyo',
+      t('diagnosis.insights.dinero_solo_tuyo'),
       ctx.base.amount('cash_own'),
       answered(ctx, 'cash_own'),
     );
   } else {
     out.push(
-      statement('unknown', 'note', 'Dinero propio: no preguntado.', [], true),
+      statement(
+        'unknown',
+        'note',
+        t('diagnosis.insights.dinero_propio_no_preguntado'),
+        [],
+        true,
+      ),
     );
   }
   say(
-    'Deudas de las que respondes',
+    t('diagnosis.insights.deudas_de_las_que_respondes'),
     complete(view.debtExposure),
     calc(ctx, 'debtExposure'),
   );
   say(
-    'Cuotas que pagas al mes',
+    t('diagnosis.insights.cuotas_que_pagas_al_mes'),
     complete(view.debtService),
     calc(ctx, 'debtService'),
   );
@@ -643,17 +729,20 @@ export function lenses(ctx: Ctx): Lens[] {
       notes.push(statement('fact', 'habit', text, answered(ctx, id), true));
     const often = (id: string) =>
       ['often', 'always'].includes(base.known(id) as string);
-    if (often('impulse')) say('impulse', 'Compras no planificadas a menudo.');
+    if (often('impulse'))
+      say('impulse', t('diagnosis.insights.compras_no_planificadas_a_menudo'));
     if (often('unneeded'))
-      say('unneeded', 'A menudo compras cosas que apenas utilizas.');
-    if (base.known('budget') === 'no') say('budget', 'No tienes presupuesto.');
-    if (often('avoidance')) say('avoidance', 'Dejas para luego mirar cuentas.');
+      say('unneeded', t('diagnosis.insights.a_menudo_compras_cosas_que'));
+    if (base.known('budget') === 'no')
+      say('budget', t('diagnosis.insights.no_tienes_presupuesto'));
+    if (often('avoidance'))
+      say('avoidance', t('diagnosis.insights.dejas_para_luego_mirar_cuentas'));
     if (often('hidden')) {
-      say('hidden', 'Hay compras o deudas que en casa no conocen.');
+      say('hidden', t('diagnosis.insights.hay_compras_o_deudas_que'));
     }
     out.push({
       id: 'behaviour',
-      label: 'Comportamiento financiero',
+      label: t('diagnosis.insights.comportamiento_financiero'),
       state: notes.length
         ? 'watch'
         : ids.every((id) => base.known(id) !== undefined)
@@ -667,14 +756,23 @@ export function lenses(ctx: Ctx): Lens[] {
   const refs = calc(ctx, 'assets', 'liabilities', 'netWorth');
   out.push({
     id: 'net_worth',
-    label: 'Patrimonio neto',
+    label: t('diagnosis.insights.patrimonio_neto'),
     state: !worth ? 'not_assessable' : worth.min >= 0 ? 'no_signals' : 'watch',
     statements: worth
       ? [
           statement(
             'calculation',
             'note',
-            `Bienes y dinero menos deudas: ${worth.min === worth.max ? formatEuros(worth.min) : `entre ${formatEuros(worth.min)} y ${formatEuros(worth.max)}`}. No es dinero disponible para pagar.`,
+            t(
+              'diagnosis.insights.bienes_y_dinero_menos_deudas',
+              worth.min === worth.max
+                ? formatEuros(worth.min)
+                : t(
+                    'diagnosis.insights.entre_y',
+                    formatEuros(worth.min),
+                    formatEuros(worth.max),
+                  ),
+            ),
             refs,
           ),
         ]
@@ -682,7 +780,7 @@ export function lenses(ctx: Ctx): Lens[] {
           statement(
             'unknown',
             'missing',
-            'Faltan datos de bienes o deudas.',
+            t('diagnosis.insights.faltan_datos_de_bienes_o'),
             refs,
           ),
         ],
@@ -712,41 +810,58 @@ export function situation(
   const ahead = find(ctx, 'obligations.upcoming_shortfall');
   // Confirmed only when no figures within the answers would cover them.
   const unmet = ahead?.severity === 'high';
+  // A known weak spot is never summed up as "no signals".
+  const season = find(ctx, 'income.low_period');
 
   const headline = uncovered
-    ? 'Los ingresos no cubren los gastos esenciales y las cuotas.'
+    ? t('diagnosis.insights.los_ingresos_no_cubren_los')
     : find(ctx, 'household.individual_vulnerability')
-      ? 'El hogar llega, pero en lo tuyo salen más gastos que ingresos.'
+      ? t('diagnosis.insights.el_hogar_llega_pero_en')
       : noCash
         ? flow && flow.max < 0
-          ? 'Los gastos superan a los ingresos y algún pago de este mes está en riesgo.'
-          : 'Algún pago de este mes está en riesgo.'
+          ? t('diagnosis.insights.los_gastos_superan_a_los')
+          : t('diagnosis.insights.algun_pago_de_este_mes')
         : flow && flow.max < 0
           ? behind
-            ? 'Los gastos superan a los ingresos y hay pagos atrasados.'
+            ? t('diagnosis.insights.los_gastos_superan_a_los_2')
             : unmet
-              ? 'Los gastos superan a los ingresos y no se cubren los pagos próximos.'
-              : 'Los gastos superan a los ingresos: la situación no es sostenible.'
+              ? t('diagnosis.insights.los_gastos_superan_a_los_3')
+              : t('diagnosis.insights.los_gastos_superan_a_los_4')
           : behind
-            ? 'Hay pagos atrasados o un proceso por deudas: es lo primero que conviene mirar.'
+            ? t('diagnosis.insights.hay_pagos_atrasados_o_un')
             : unmet
-              ? 'Los pagos de los próximos tres meses no quedan cubiertos.'
+              ? t('diagnosis.insights.los_pagos_de_los_proximos')
               : !flow
-                ? 'Con lo que has contado no se puede saber si el dinero alcanza.'
+                ? t('diagnosis.insights.con_lo_que_has_contado')
                 : flow.min < 0
-                  ? 'Algunos meses podría faltar dinero.'
-                  : ahead
-                    ? 'Los ingresos cubren el mes, pero los pagos de los próximos tres meses podrían no quedar cubiertos.'
-                    : short
-                      ? 'Los ingresos cubren el mes, pero el colchón de seguridad es reducido.'
-                      : found.length
-                        ? `Los ingresos cubren el mes. Lo primero a revisar: ${found[0]!.title.replace(/\.$/, '').toLowerCase()}.`
-                        : ctx.limited
-                          ? 'Los ingresos cubren el mes. Esta vista no permite descartar otros problemas.'
-                          : list.find((d) => d.id === 'sustainability')!
-                                .state === 'no_signals'
-                            ? 'No vemos señales de presión en lo que has contado.'
-                            : 'Los ingresos cubren el mes, pero faltan datos para valorar el resto.';
+                  ? t('diagnosis.insights.algunos_meses_podria_faltar_dinero')
+                  : season
+                    ? t('season.headline')
+                    : find(ctx, 'income.season_unknown')
+                      ? t('season.unknown_headline')
+                      : ahead
+                        ? t('diagnosis.insights.los_ingresos_cubren_el_mes')
+                        : short
+                          ? t('diagnosis.insights.los_ingresos_cubren_el_mes_2')
+                          : found.length
+                            ? t(
+                                'diagnosis.insights.los_ingresos_cubren_el_mes_3',
+                                found[0]!.title
+                                  .replace(/\.$/, '')
+                                  .toLowerCase(),
+                              )
+                            : ctx.limited
+                              ? t(
+                                  'diagnosis.insights.los_ingresos_cubren_el_mes_4',
+                                )
+                              : list.find((d) => d.id === 'sustainability')!
+                                    .state === 'no_signals'
+                                ? t(
+                                    'diagnosis.insights.no_vemos_senales_de_presion',
+                                  )
+                                : t(
+                                    'diagnosis.insights.los_ingresos_cubren_el_mes_5',
+                                  );
 
   const statements: Statement[] = [];
   if (flow) {
@@ -755,10 +870,17 @@ export function situation(
         'calculation',
         'note',
         flow.min >= 0
-          ? `Quedan ${euros(flow)} al mes.`
+          ? t('diagnosis.insights.quedan_al_mes', euros(flow))
           : flow.max < 0
-            ? `Faltan ${euros({ min: -flow.max, max: -flow.min })} al mes.`
-            : `El margen va de ${money(flow.min)} a ${money(flow.max)}.`,
+            ? t(
+                'diagnosis.insights.faltan_al_mes',
+                euros({ min: -flow.max, max: -flow.min }),
+              )
+            : t(
+                'diagnosis.insights.el_margen_va_de_a',
+                money(flow.min),
+                money(flow.max),
+              ),
         calc(ctx, 'cashFlow'),
       ),
     );
@@ -768,7 +890,10 @@ export function situation(
       statement(
         'calculation',
         'note',
-        `El dinero disponible cubre ${monthsText(covered)} de gastos esenciales y cuotas.`,
+        t(
+          'diagnosis.insights.el_dinero_disponible_cubre_de',
+          monthsText(covered),
+        ),
         calc(ctx, 'essentialAndDebtCoverage'),
       ),
     );
@@ -779,7 +904,10 @@ export function situation(
       statement(
         'calculation',
         'note',
-        `Las cuotas suponen el ${percent(ratio.min / 10_000)} o más de los ingresos.`,
+        t(
+          'diagnosis.insights.las_cuotas_suponen_el_o',
+          percent(ratio.min / 10_000),
+        ),
         calc(ctx, 'debtServiceRatio'),
       ),
     );
@@ -796,7 +924,10 @@ export function situation(
       statement(
         'unknown',
         'missing',
-        `Sin valorar: ${unknown.map((d) => dimensionLabels[d.id].toLowerCase()).join(', ')}.`,
+        t(
+          'diagnosis.insights.sin_valorar',
+          unknown.map((d) => dimensionLabels[d.id].toLowerCase()).join(', '),
+        ),
         unknown.flatMap((d) => d.blockers.flatMap((b) => b.refs)),
       ),
     );

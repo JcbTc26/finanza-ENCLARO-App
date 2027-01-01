@@ -1,3 +1,5 @@
+import { localDecimal } from '../../lib/i18n/decimal';
+import { t } from '../../lib/i18n';
 import type { KeyboardEvent } from 'react';
 import {
   partsOf,
@@ -26,7 +28,7 @@ interface Props {
 const shown = ({ min, max }: Range) =>
   min === max
     ? formatSummary(min)
-    : `entre ${formatSummary(min)} y ${formatSummary(max)}`;
+    : t('breakdown.entre_y', formatSummary(min), formatSummary(max));
 
 /** The same total, added up by the app instead of by the person. */
 export function Breakdown(props: Props) {
@@ -58,7 +60,7 @@ export function Breakdown(props: Props) {
 
   return (
     <div className="app-breakdown">
-      <p className="app-item__help">Pon 0 en lo que no pagues.</p>
+      <p className="app-item__help">{t('breakdown.pon_0_en_lo_que')}</p>
       {list.map(({ id: key, label }, at) => (
         <div key={key}>
           <FormField
@@ -66,11 +68,11 @@ export function Breakdown(props: Props) {
             id={at === 0 ? id : `${id}-${key}`}
             label={label}
             hint=""
-            value={read(key).min}
-            onChange={(e) => set(key, { min: e.target.value })}
+            value={localDecimal(read(key).min)}
+            onChange={(e) => set(key, { min: localDecimal(e.target.value) })}
             after={
               <select
-                aria-label={`Cada cuánto: ${label}`}
+                aria-label={t('breakdown.cada_cuanto', label)}
                 value={read(key).period}
                 onChange={(e) => set(key, { period: e.target.value as Period })}
               >
@@ -86,23 +88,27 @@ export function Breakdown(props: Props) {
             <FormField
               {...input}
               id={`${id}-${key}-max`}
-              label={`Máximo: ${label.toLowerCase()}`}
+              label={t('breakdown.maximo', label.toLowerCase())}
               hint=""
-              value={read(key).max}
-              onChange={(e) => set(key, { max: e.target.value })}
+              value={localDecimal(read(key).max ?? '')}
+              onChange={(e) => set(key, { max: localDecimal(e.target.value) })}
             />
           )}
         </div>
       ))}
       <p className="app-breakdown__total" role="status">
         {total
-          ? `Total: ${shown(annual)} al año · ${shown(month)} al mes.`
+          ? t('breakdown.total_al_ano_al_mes', shown(annual), shown(month))
           : missing.length < list.length
-            ? `Suma incompleta: al menos ${formatSummary(annual.min)} al año. Falta: ${list
-                .filter((p) => missing.includes(p.id))
-                .map((p) => p.label.toLowerCase())
-                .join(', ')}.`
-            : 'El total se calcula al completar las partes.'}
+            ? t(
+                'breakdown.suma_incompleta_al_menos_al',
+                formatSummary(annual.min),
+                list
+                  .filter((p) => missing.includes(p.id))
+                  .map((p) => p.label.toLowerCase())
+                  .join(', '),
+              )
+            : t('breakdown.el_total_se_calcula_al')}
       </p>
     </div>
   );

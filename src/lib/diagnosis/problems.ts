@@ -1,4 +1,5 @@
-import { euros, money } from '../detection/base';
+import { localised, msg, t } from '../i18n';
+import { euros, impactLabel, money } from '../detection/base';
 import { order as detectionOrder } from '../detection/detect';
 import { mortgagePayments } from '../detection/triggers';
 import type { Confidence, Severity } from '../detection/types';
@@ -162,6 +163,11 @@ interface Grouped {
   related: { signal: Signal; role: Role }[];
 }
 
+/**
+ * One underlying problem per group: related findings become causes or symptoms
+ * of an anchor, and each finding is used once. Context findings may explain a
+ * problem but never open one.
+ */
 function consolidate(signals: Signal[]): Grouped[] {
   const taken = new Set<string>();
   const found: Grouped[] = [];
@@ -205,15 +211,15 @@ function consolidate(signals: Signal[]): Grouped[] {
 
 /* ---- Attribution (§7) ---- */
 
-const labels: Record<Component, string> = {
-  income: 'Ingresos frente a los gastos esenciales y las cuotas',
-  housing: 'Vivienda',
-  vehicle: 'Vehículo',
-  instalments: 'Cuotas de deudas',
-  discretionary: 'Gastos prescindibles',
-  subscriptions: 'Suscripciones que sobran',
-  small_spending: 'Compras pequeñas',
-};
+const labels: Record<Component, string> = localised({
+  income: msg('diagnosis.problems.ingresos_frente_a_los_gastos'),
+  housing: msg('diagnosis.problems.vivienda'),
+  vehicle: msg('diagnosis.problems.vehiculo'),
+  instalments: msg('diagnosis.problems.cuotas_de_deudas'),
+  discretionary: msg('diagnosis.problems.gastos_prescindibles'),
+  subscriptions: msg('diagnosis.problems.suscripciones_que_sobran'),
+  small_spending: msg('diagnosis.problems.compras_pequenas'),
+});
 const overlaps: Record<Component, Component[]> = {
   income: [],
   housing: ['instalments'],
@@ -223,14 +229,14 @@ const overlaps: Record<Component, Component[]> = {
   subscriptions: ['discretionary'],
   small_spending: ['discretionary'],
 };
-const verdicts: Record<Explanation['verdict'], string> = {
-  could_explain_alone: 'Este pago es igual o mayor que lo que falta.',
-  contributes: 'Este pago es parte, pero no explica todo.',
-  depends: 'Según las cifras, podría explicarlo o no.',
-  unknown: 'No sabemos cuánto supone.',
-};
+const verdicts: Record<Explanation['verdict'], string> = localised({
+  could_explain_alone: msg('diagnosis.problems.este_pago_es_igual_o'),
+  contributes: msg('diagnosis.problems.este_pago_es_parte_pero'),
+  depends: msg('diagnosis.problems.segun_las_cifras_podria_explicarlo'),
+  unknown: msg('diagnosis.problems.no_sabemos_cuanto_supone'),
+});
 
-export const NOT_WASTE = 'Que un pago sea grande no significa que sobre.';
+export const NOT_WASTE = () => t('diagnosis.problems.que_un_pago_sea_grande');
 
 function explanations(ctx: Ctx, uncovered: boolean, gap: Range): Explanation[] {
   const { base, figures, signals } = ctx;
@@ -328,24 +334,24 @@ function explanations(ctx: Ctx, uncovered: boolean, gap: Range): Explanation[] {
 
 /* ---- Statements ---- */
 
-const causes: Record<string, string> = {
-  income: 'los ingresos no alcanzan',
-  irregular: 'los ingresos cambian',
-  unexpected: 'hay gastos imprevistos',
-  timing: 'las fechas de cobro y pago no coinciden',
-  spending: 'se gasta más de lo previsto',
-};
-const covers: Record<string, string> = {
-  savings: 'con ahorros',
-  credit: 'con crédito',
-  family: 'con ayuda de otras personas',
-  unpaid: 'dejando pagos pendientes',
-};
-const needs: Record<string, string> = {
-  work: 'para trabajar',
-  care: 'para cuidar o llevar a otras personas',
-  access: 'por movilidad o discapacidad',
-};
+const causes: Record<string, string> = localised({
+  income: msg('diagnosis.problems.los_ingresos_no_alcanzan'),
+  irregular: msg('diagnosis.problems.los_ingresos_cambian'),
+  unexpected: msg('diagnosis.problems.hay_gastos_imprevistos'),
+  timing: msg('diagnosis.problems.las_fechas_de_cobro_y'),
+  spending: msg('diagnosis.problems.se_gasta_mas_de_lo'),
+});
+const covers: Record<string, string> = localised({
+  savings: msg('diagnosis.problems.con_ahorros'),
+  credit: msg('diagnosis.problems.con_credito'),
+  family: msg('diagnosis.problems.con_ayuda_de_otras_personas'),
+  unpaid: msg('diagnosis.problems.dejando_pagos_pendientes'),
+});
+const needs: Record<string, string> = localised({
+  work: msg('diagnosis.problems.para_trabajar'),
+  care: msg('diagnosis.problems.para_cuidar_o_llevar_a'),
+  access: msg('diagnosis.problems.por_movilidad_o_discapacidad'),
+});
 
 /** Things outside immediate choice, each from an explicit answer. */
 function circumstances(ctx: Ctx, group: Group): Statement[] {
@@ -362,25 +368,28 @@ function circumstances(ctx: Ctx, group: Group): Statement[] {
     const count = facts.dependants.length;
     say(
       count === 1
-        ? 'Hay una persona que depende de este dinero.'
-        : `Hay ${count} personas que dependen de este dinero.`,
+        ? t('diagnosis.problems.hay_una_persona_que_depende')
+        : t('diagnosis.problems.hay_personas_que_dependen_de', count),
       'dependants',
     );
   }
   if (
     people.some((a) => base.known('income_regularity', a.key) === 'irregular')
   ) {
-    say('Los ingresos cambian de un mes a otro.', 'income_regularity');
+    say(
+      t('diagnosis.problems.los_ingresos_cambian_de_un'),
+      'income_regularity',
+    );
   }
   if (people.some((a) => base.known('season_low', a.key) === 'yes')) {
-    say('Hay épocas del año con bastantes menos ingresos.', 'season_low');
+    say(t('diagnosis.problems.hay_epocas_del_ano_con'), 'season_low');
   }
   if (people.some((a) => base.known('income_change', a.key) === 'down')) {
-    say('Se espera que bajen los ingresos.', 'income_change');
+    say(t('diagnosis.problems.se_espera_que_bajen_los'), 'income_change');
   }
   if (base.known('surprises') === 'several') {
     say(
-      'Indicas varios imprevistos importantes en el último año.',
+      t('diagnosis.problems.indicas_varios_imprevistos_importantes_en'),
       'surprises',
     );
   }
@@ -388,12 +397,12 @@ function circumstances(ctx: Ctx, group: Group): Statement[] {
   if (!ctx.main || group !== 'shortfall') return out;
   const need = base.known('vehicle_need') as string;
   if (needs[need])
-    say(`El vehículo hace falta ${needs[need]}.`, 'vehicle_need');
-  if (base.known('home_alternative') === 'no') {
     say(
-      'Indicas que no hay una vivienda más barata realista.',
-      'home_alternative',
+      t('diagnosis.problems.el_vehiculo_hace_falta', needs[need]),
+      'vehicle_need',
     );
+  if (base.known('home_alternative') === 'no') {
+    say(t('diagnosis.problems.indicas_que_no_hay_una'), 'home_alternative');
   }
   return out;
 }
@@ -407,13 +416,13 @@ function habits(ctx: Ctx): Statement[] {
   const say = (text: string, id: string) =>
     out.push(statement('fact', 'habit', text, answered(ctx, id), true));
   if (often('impulse')) {
-    say('Indicas que haces compras no planificadas a menudo.', 'impulse');
+    say(t('diagnosis.problems.indicas_que_haces_compras_no'), 'impulse');
   }
   if (often('unneeded')) {
-    say('Indicas que compras cosas que apenas utilizas.', 'unneeded');
+    say(t('diagnosis.problems.indicas_que_compras_cosas_que'), 'unneeded');
   }
   if (base.known('budget') === 'no') {
-    say('Indicas que no tienes presupuesto.', 'budget');
+    say(t('diagnosis.problems.indicas_que_no_tienes_presupuesto'), 'budget');
   }
   return out;
 }
@@ -431,25 +440,22 @@ function possibleCauses(ctx: Ctx, anchor: Signal): Statement[] {
       statement(
         'fact',
         'possible_cause',
-        `Motivo que indicas para usar crédito: ${(why as string[]).flatMap((c) => causes[c] ?? []).join(', ')}.`,
+        t(
+          'diagnosis.problems.motivo_que_indicas_para_usar',
+          (why as string[]).flatMap((c) => causes[c] ?? []).join(', '),
+        ),
         answered(ctx, 'credit_cause'),
       ),
     );
   }
   if (anchor.rule === 'debt.arrears' || anchor.rule === 'debt.overdue_bills') {
-    maybe(
-      'El atraso puede venir de falta de margen, una caída de ingresos, las fechas de cobro o un gasto imprevisto. No sabemos cuál.',
-    );
+    maybe(t('diagnosis.problems.el_atraso_puede_venir_de'));
   }
   if (anchor.rule === 'liquidity.low_buffer') {
-    maybe(
-      'Puede haber poco margen, imprevistos recientes o ahorro que no se ha indicado.',
-    );
+    maybe(t('diagnosis.problems.puede_haber_poco_margen_imprevistos'));
   }
   if (anchor.rule === 'budget.no_saving') {
-    maybe(
-      'Puede haber gastos sin contar o pagos anuales que consumen el margen.',
-    );
+    maybe(t('diagnosis.problems.puede_haber_gastos_sin_contar'));
   }
   return out;
 }
@@ -473,6 +479,11 @@ function dropIn(ctx: Ctx, signal: Signal): number | null {
     : null;
 }
 
+/**
+ * Orders by level, urgency, severity, then confidence. A gap is shown on one
+ * problem only and is never a sum of causes, which may overlap.
+ * Rules: docs/P04.2-IMPLEMENTATION-SPEC.md.
+ */
 export function problems(ctx: Ctx, projection: Projection): Problem[] {
   const { base, scope, figures } = ctx;
   const unpaid =
@@ -542,7 +553,9 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
     const periodGap = has('obligations.upcoming_shortfall')
       ? projection.gap
       : null;
-    const impacts = members.flatMap((s) => s.impact ?? []);
+    const impacts = members.flatMap((s) =>
+      s.impact ? [{ ...s.impact, source: impactLabel(s) }] : [],
+    );
     // Attribution needs the whole gap, not just a lower bound of it.
     const list = monthlyGap ? explanations(ctx, uncovered, monthlyGap) : [];
 
@@ -569,7 +582,10 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
         statement(
           'calculation',
           'note',
-          `En total, contando el resto de gastos, faltan ${euros({ min: -flow.max, max: -flow.min })} al mes. No se suma a la cifra anterior.`,
+          t(
+            'diagnosis.problems.en_total_contando_el_resto',
+            euros({ min: -flow.max, max: -flow.min }),
+          ),
           calc(ctx, 'cashFlow'),
         ),
       );
@@ -582,7 +598,10 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
           statement(
             'fact',
             'symptom',
-            `La diferencia se cubre ${how.join(' y ')}.`,
+            t(
+              'diagnosis.problems.la_diferencia_se_cubre',
+              how.join(t('diagnosis.problems.y')),
+            ),
             answered(ctx, 'deficit_cover'),
           ),
         );
@@ -593,13 +612,13 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
         statement(
           'calculation',
           'factor',
-          'La causa principal es que los ingresos no cubren los gastos esenciales y las cuotas.',
+          t('diagnosis.problems.la_causa_principal_es_que'),
           anchor.refs,
         ),
       );
     } else if (short) statements.push(...habits(ctx));
     if (list.length) {
-      statements.push(statement('fact', 'note', NOT_WASTE, anchor.refs));
+      statements.push(statement('fact', 'note', NOT_WASTE(), anchor.refs));
     }
     statements.push(
       ...circumstances(ctx, group.id),
@@ -608,14 +627,14 @@ export function problems(ctx: Ctx, projection: Projection): Problem[] {
     if (group.id === 'margin' && !uncovered) statements.push(...habits(ctx));
     if (periodGap) {
       statements.push(
-        statement('estimate', 'note', DATE_WARNING, projection.refs),
+        statement('estimate', 'note', DATE_WARNING(), projection.refs),
       );
       if (periodGap.max > 0) {
         statements.push(
           statement(
             'estimate',
             'note',
-            `En el periodo de tres meses podrían faltar hasta ${money(periodGap.max)}. Incluye el descuadre mensual: no se suma aparte.`,
+            t('diagnosis.problems.en_el_periodo_de_tres', money(periodGap.max)),
             projection.refs,
           ),
         );

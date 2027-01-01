@@ -1,35 +1,41 @@
 ---
+import { t } from '../lib/i18n';
+import { formatEuros } from '../lib/questionnaire/money';
 /**
  * Illustrative preview only. Every value here is fixed sample content:
  * nothing is calculated and no user data is read.
  */
 const figures = [
-  { label: 'Ingresos netos al mes', value: '1.800,00 €' },
-  { label: 'Gastos al mes', value: '1.420,00 €' },
-  { label: 'Cuotas de deudas al mes', value: '260,00 €' },
-  { label: 'Margen al mes', value: '120,00 €' },
-];
+  { label: 'preview_income', cents: 180_000 },
+  { label: 'preview_spending', cents: 142_000 },
+  { label: 'preview_debt', cents: 26_000 },
+  { label: 'preview_margin', cents: 12_000 },
+] as const;
 ---
 
 <figure class="preview" aria-labelledby="preview-title">
-  <p class="preview__title" id="preview-title">
-    Ejemplo de resumen
+  <p class="preview__title" id="preview-title" data-i18n="site.preview_title">
+    {t('site.preview_title')}
   </p>
-  <figcaption>
-    Datos ilustrativos. No es una evaluación de tus finanzas.
+  <figcaption data-i18n="site.preview_caption">
+    {t('site.preview_caption')}
   </figcaption>
   <dl>
     {figures.map((figure) => (
       <div>
-        <dt>{figure.label}</dt>
-        <dd>{figure.value}</dd>
+        <dt data-i18n={`site.${figure.label}`}>{t(`site.${figure.label}`)}</dt>
+        <dd data-euros={figure.cents}>{formatEuros(figure.cents)}</dd>
       </div>
     ))}
   </dl>
   <div class="preview__finding">
-    <p class="preview__status">Posible señal de alerta</p>
-    <p class="preview__what">El dinero disponible cubre menos de un mes</p>
-    <p>Con 900,00 € no se llega a un mes de gastos y cuotas.</p>
+    <p class="preview__status" data-i18n="site.preview_status">
+      {t('site.preview_status')}
+    </p>
+    <p class="preview__what" data-i18n="site.preview_what">
+      {t('site.preview_what')}
+    </p>
+    <p data-i18n="site.preview_why">{t('site.preview_why')}</p>
   </div>
 </figure>
 

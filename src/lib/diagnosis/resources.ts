@@ -1,3 +1,4 @@
+import { localised, msg } from '../i18n';
 /*
  * Public support pages. Read on 29 December 2026; see
  * docs/P04.2-IMPLEMENTATION-SPEC.md §11. ENCLARO never decides eligibility and
@@ -32,82 +33,80 @@ const read = {
 } as const;
 const unread = { verifiedAt: null, validUntil: null } as const;
 
-export const SUPPORT_RESOURCES: SupportResource[] = [
+export const SUPPORT_RESOURCES: SupportResource[] = localised([
   {
     id: 'social_services',
-    organisation:
-      'Ministerio de Derechos Sociales, Consumo y Agenda 2030: servicios sociales',
+    organisation: msg(
+      'diagnosis.resources.ministerio_de_derechos_sociales_consumo',
+    ),
     url: 'https://www.dsca.gob.es/es/derechos-sociales/servicios-sociales',
     topic: 'social',
-    summary:
-      'Los servicios sociales son competencia autonómica y la primera atención se presta en los municipios. Pregunta en tu ayuntamiento.',
-    eligibility: 'La página no indica requisitos.',
+    summary: msg('diagnosis.resources.los_servicios_sociales_son_competencia'),
+    eligibility: msg('diagnosis.resources.la_pagina_no_indica_requisitos'),
     ...read,
   },
   {
     id: 'bde_claim',
-    organisation: 'Banco de España: cómo reclamar a una entidad',
+    organisation: msg('diagnosis.resources.banco_de_espana_como_reclamar'),
     url: 'https://clientebancario.bde.es/pcb/es/menu-horizontal/podemosayudarte/consultasreclama/comorealizarrecl/',
     topic: 'bank_claim',
-    summary:
-      'Explica cómo reclamar cuando hay una discrepancia con una entidad. No es una ayuda para pagar.',
-    eligibility:
-      'El organismo indica que antes hay que reclamar por escrito a la propia entidad y que hay plazos.',
+    summary: msg('diagnosis.resources.explica_como_reclamar_cuando_hay'),
+    eligibility: msg('diagnosis.resources.el_organismo_indica_que_antes'),
     ...read,
   },
   {
     id: 'bde_mortgage',
-    organisation: 'Banco de España: deudores hipotecarios en dificultades',
+    organisation: msg(
+      'diagnosis.resources.banco_de_espana_deudores_hipotecarios',
+    ),
     url: 'https://clientebancario.bde.es/pcb/es/menu-horizontal/productosservici/financiacion/deudores-hipotecarios-sin-recursos/',
     topic: 'mortgage',
-    summary:
-      'Describe el Código de Buenas Prácticas del Real Decreto-ley 6/2012, al que las entidades se adhieren voluntariamente.',
-    eligibility:
-      'El organismo indica requisitos de capacidad económica y de precio de la vivienda habitual.',
+    summary: msg('diagnosis.resources.describe_el_codigo_de_buenas'),
+    eligibility: msg('diagnosis.resources.el_organismo_indica_requisitos_de'),
     ...read,
   },
   {
     id: 'legal_aid',
-    organisation: 'Ministerio de Justicia: asistencia jurídica gratuita',
+    organisation: msg(
+      'diagnosis.resources.ministerio_de_justicia_asistencia_juridica',
+    ),
     url: 'https://www.mjusticia.gob.es/ciudadania/tramites/asistencia-juridica-gratuita-online',
     topic: 'legal_aid',
-    summary:
-      'Información sobre la defensa gratuita en procedimientos judiciales.',
-    eligibility:
-      'El organismo indica límites de ingresos de la unidad familiar referidos al IPREM.',
+    summary: msg('diagnosis.resources.informacion_sobre_la_defensa_gratuita'),
+    eligibility: msg('diagnosis.resources.el_organismo_indica_limites_de'),
     ...read,
   },
   {
     id: 'social_security_deferral',
-    organisation: 'Seguridad Social: aplazamientos',
+    organisation: msg('diagnosis.resources.seguridad_social_aplazamientos'),
     url: 'https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/1327',
     topic: 'social_security',
-    summary: 'Aplazamiento de deudas con la Seguridad Social.',
-    eligibility: 'No se han leído los requisitos.',
+    summary: msg('diagnosis.resources.aplazamiento_de_deudas_con_la'),
+    eligibility: msg('diagnosis.resources.no_se_han_leido_los'),
     verification: 'partial',
     ...unread,
   },
   {
     id: 'tax_deferral',
-    organisation: 'Agencia Tributaria: aplazamientos',
+    organisation: msg('diagnosis.resources.agencia_tributaria_aplazamientos'),
     url: 'https://sede.agenciatributaria.gob.es/Sede/deudas-apremios-embargos-subastas.html',
     topic: 'tax',
-    summary: 'Aplazamiento de deudas tributarias.',
-    eligibility: 'La página no se ha podido leer.',
+    summary: msg('diagnosis.resources.aplazamiento_de_deudas_tributarias'),
+    eligibility: msg('diagnosis.resources.la_pagina_no_se_ha'),
     verification: 'unverified',
     ...unread,
   },
   {
     id: 'insolvency_law',
-    organisation: 'BOE: Ley Concursal',
+    organisation: msg('diagnosis.resources.boe_ley_concursal'),
     url: 'https://www.boe.es/buscar/act.php?id=BOE-A-2020-4859',
     topic: 'insolvency',
-    summary: 'Texto legal sobre insolvencia.',
-    eligibility: 'No se han leído los requisitos de la exoneración.',
+    summary: msg('diagnosis.resources.texto_legal_sobre_insolvencia'),
+    eligibility: msg('diagnosis.resources.no_se_han_leido_los_2'),
     verification: 'partial',
     ...unread,
   },
-];
+]);
 
 /** Only verified pages that have not expired by the month of the assessment. */
 export const current = (resources: SupportResource[], asOf: string) =>

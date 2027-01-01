@@ -79,6 +79,7 @@ test('se maneja con teclado y no guarda ni envía nada', async ({
   await audit(page);
   await expect(page.getByRole('radio', { checked: true })).toHaveCount(0);
 
+  await page.keyboard.press('Tab'); // Idioma
   await page.keyboard.press('Tab'); // Salir
   await page.keyboard.press('Tab');
   await expect(radio(page, 'Finanzas personales')).toBeFocused();

@@ -1,3 +1,4 @@
+import { localised, msg } from '../i18n';
 import type { SupportResource } from '../diagnosis/resources';
 
 /*
@@ -11,23 +12,21 @@ const read = {
   validUntil: '2027-06-29',
 } as const;
 
-export const AIDS: SupportResource[] = [
+export const AIDS: SupportResource[] = localised([
   {
     id: 'minimum_income',
-    organisation: 'Ministerio de Inclusión: Ingreso Mínimo Vital',
+    organisation: msg('plan.aids.ministerio_de_inclusion_ingreso_minimo'),
     url: 'https://inclusion.gob.es/web/inclusion/ingreso-minimo-vital/que-es',
-    summary: 'el Ingreso Mínimo Vital.',
-    eligibility:
-      'El organismo indica requisitos de residencia, edad, ingresos y patrimonio.',
+    summary: msg('plan.aids.el_ingreso_minimo_vital'),
+    eligibility: msg('plan.aids.el_organismo_indica_requisitos_de'),
     ...read,
   },
   {
     id: 'electricity_discount',
-    organisation: 'MITECO: bono social eléctrico',
+    organisation: msg('plan.aids.miteco_bono_social_electrico'),
     url: 'https://www.miteco.gob.es/es/energia/pobreza-energetica/pe-001/requisitos.html',
-    summary: 'el bono social de electricidad.',
-    eligibility:
-      'El organismo indica que exige la tarifa regulada (PVPC) en la vivienda habitual y condiciones personales o de ingresos.',
+    summary: msg('plan.aids.el_bono_social_de_electricidad'),
+    eligibility: msg('plan.aids.el_organismo_indica_que_exige'),
     ...read,
   },
-];
+]);

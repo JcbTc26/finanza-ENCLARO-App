@@ -1,3 +1,4 @@
+import { localised, msg, t } from '../i18n';
 import { euros } from '../detection/base';
 import type { Confidence, Severity } from '../detection/types';
 import { baseId, complete, concerns, type Ctx } from './context';
@@ -18,7 +19,7 @@ export const assignment: Record<string, DimensionId[]> = {
   'budget.possible_deficit': ['sustainability'],
   'budget.no_saving': ['expenses'],
   'budget.insufficient': ['sustainability', 'income', 'expenses'],
-  'income.low_period': ['income'],
+  'income.low_period': ['income', 'sustainability'],
   'income.insecure': ['income'],
   'income.single_payer': ['income'],
   'income.season_unknown': ['income'],
@@ -89,7 +90,9 @@ function gap(ctx: Ctx, stepId: string): Blocker {
   return {
     reason,
     refs: [`answer:${stepId}`],
-    text: step ? `Sin dato: ${step.text}` : 'No se ha preguntado.',
+    text: step
+      ? t('diagnosis.dimensions.sin_dato', step.text)
+      : t('diagnosis.dimensions.no_se_ha_preguntado'),
   };
 }
 
@@ -99,9 +102,8 @@ const block = (reason: BlockReason, text: string, refs: string[] = []) => ({
   refs,
 });
 
-const hidden = block(
-  'private',
-  'Esta vista no usa respuestas personales, así que no puede descartar problemas.',
+const hidden = localised(
+  block('private', msg('diagnosis.dimensions.esta_vista_no_usa_respuestas')),
 );
 
 /** Data each dimension needs before "no signals" may be said (§5.2). */
@@ -121,14 +123,14 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
         if (m.startsWith('contribution_not_classified')) {
           return block(
             'unshared_split',
-            'No se sabe qué parte de la aportación común es esencial.',
+            t('diagnosis.dimensions.no_se_sabe_que_parte'),
           );
         }
         return gap(ctx, m.replace(/^income_month(?=:|$)/, 'income_month1'));
       });
     });
   const elsewhere = () => [
-    block('no_rule', 'Esto se valora con las cifras del hogar.'),
+    block('no_rule', t('diagnosis.dimensions.esto_se_valora_con_las')),
   ];
 
   switch (id) {
@@ -172,7 +174,10 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
       if (!assets.includes('vehicle')) return [];
       if (!base.asked('vehicle_need')) {
         return [
-          block('not_asked', 'No se han preguntado los costes del vehículo.'),
+          block(
+            'not_asked',
+            t('diagnosis.dimensions.no_se_han_preguntado_los'),
+          ),
         ];
       }
       return [
@@ -202,7 +207,10 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
           ? [
               block(
                 'missing',
-                `Indicas que debes además ${euros(owed)}; no sabemos si está vencido.`,
+                t(
+                  'diagnosis.dimensions.indicas_que_debes_ademas_no',
+                  euros(owed),
+                ),
                 ['answer:other_liabilities'],
               ),
             ]
@@ -214,14 +222,19 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
       return outcome('availableCash', 'essentialExpenses', 'debtService');
     case 'household': {
       if (facts.mode === 'personal' || facts.adults.length < 2) {
-        return [block('no_rule', 'Solo hay una persona adulta que valorar.')];
+        return [
+          block(
+            'no_rule',
+            t('diagnosis.dimensions.solo_hay_una_persona_adulta'),
+          ),
+        ];
       }
       return [
         ...(facts.mode === 'combined'
           ? [
               block(
                 'no_rule',
-                'No se sabe cuánto aportan las demás personas a lo común.',
+                t('diagnosis.dimensions.no_se_sabe_cuanto_aportan'),
               ),
             ]
           : []),
@@ -236,13 +249,20 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
       if (small && subs) return [];
       // Only what is really missing is named.
       const gaps = [
-        ...(small ? [] : [['small_count', 'las compras pequeñas']]),
-        ...(subs ? [] : [['subs_issues', 'las suscripciones']]),
+        ...(small
+          ? []
+          : [['small_count', t('diagnosis.dimensions.las_compras_pequenas')]]),
+        ...(subs
+          ? []
+          : [['subs_issues', t('diagnosis.dimensions.las_suscripciones')]]),
       ] as [string, string][];
       return [
         block(
           gaps.some(([id]) => !base.asked(id)) ? 'not_asked' : 'missing',
-          `No se han revisado ${gaps.map(([, name]) => name).join(' ni ')}.`,
+          t(
+            'diagnosis.dimensions.no_se_han_revisado',
+            gaps.map(([, name]) => name).join(t('diagnosis.dimensions.ni')),
+          ),
         ),
       ];
     }
@@ -254,15 +274,12 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
           ...need('upcoming'),
           block(
             'missing',
-            'Faltan datos de pagos, dinero o ingresos para los próximos tres meses.',
+            t('diagnosis.dimensions.faltan_datos_de_pagos_dinero'),
           ),
         ];
       }
       return [
-        block(
-          'no_rule',
-          'No hay pagos grandes a la vista; lo que falte ya se ve en el margen mensual.',
-        ),
+        block('no_rule', t('diagnosis.dimensions.no_hay_pagos_grandes_a')),
       ];
     }
     case 'sustainability':
@@ -270,6 +287,10 @@ function minimum(ctx: Ctx, id: DimensionId, projection: Projection): Blocker[] {
   }
 }
 
+/**
+ * A dimension with anything blocking it is not assessable: absence of findings
+ * is never read as good health.
+ */
 export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
   const result: Dimension[] = [];
   const ids = Object.keys(dimensionLabels) as DimensionId[];
@@ -293,7 +314,10 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
           blockers.push(
             block(
               'missing',
-              `No se puede valorar: ${dimensionLabels[other].toLowerCase()}.`,
+              t(
+                'diagnosis.dimensions.no_se_puede_valorar',
+                dimensionLabels[other].toLowerCase(),
+              ),
             ),
           );
         }
@@ -338,7 +362,7 @@ export function dimensions(ctx: Ctx, projection: Projection): Dimension[] {
       signals: signals.map((s) => s.id),
       blockers: unique,
       ...(noted && {
-        note: 'Todo el ingreso depende de un solo pagador. No significa que el empleo sea inestable.',
+        note: t('diagnosis.dimensions.todo_el_ingreso_depende_de'),
       }),
       // Not even as a reference may a hidden answer show through.
       refs: [...new Set(refsFor(ctx, id, signals))].filter(

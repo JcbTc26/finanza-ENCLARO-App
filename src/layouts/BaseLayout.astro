@@ -2,16 +2,15 @@
 import '../styles/global.css';
 import BrandLogo from '../components/BrandLogo.astro';
 import Pwa from '../components/Pwa.astro';
+import LanguageSwitch from '../components/LanguageSwitch.astro';
+import { t, type MessageId } from '../lib/i18n';
 
 interface Props {
-  title?: string;
-  description?: string;
+  title?: MessageId;
+  description?: MessageId;
 }
 
-const {
-  title = 'ENCLARO — Tus finanzas, sin filtros.',
-  description = 'Mira con tus propias cifras cómo están tus finanzas personales o las de tu hogar. Sin registro.',
-} = Astro.props;
+const { title = 'site.title', description = 'site.description' } = Astro.props;
 const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
 ---
 
@@ -23,47 +22,77 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="description" content={description} />
+    <meta
+      name="description"
+      content={t(description)}
+      data-i18n-attr={`content:${description}`}
+    />
     <meta name="theme-color" content="#0F5D4F" />
     <link rel="icon" href="/brand/enclaro-favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" />
     <Pwa />
     <meta name="referrer" content="no-referrer" />
-    <title>{title}</title>
+    <title data-i18n={title}>{t(title)}</title>
   </head>
   <body>
-    <a class="skip-link" href="#contenido">
-      Saltar al contenido
+    <a class="skip-link" href="#contenido" data-i18n="site.skip">
+      {t('site.skip')}
     </a>
     <header class="site-header">
       <div class="container site-header__inner">
         <BrandLogo variant="compact" href="/" />
-        <nav class="site-header__nav" aria-label="Navegación principal">
-          <a href="/#como-funciona">Cómo funciona</a>
-          <a href="/#privacidad">Privacidad</a>
-          <a href="/acerca-de" aria-current={about}>
-            Acerca de
+        <nav
+          class="site-header__nav"
+          aria-label={t('site.nav_main')}
+          data-i18n-attr="aria-label:site.nav_main"
+        >
+          <a href="/#como-funciona" data-i18n="site.how">
+            {t('site.how')}
           </a>
-          <a class="site-header__cta" href="/evaluacion">
-            Empezar evaluación
+          <a href="/#privacidad" data-i18n="site.privacy">
+            {t('site.privacy')}
           </a>
+          <a href="/acerca-de" aria-current={about} data-i18n="site.about">
+            {t('site.about')}
+          </a>
+          <a class="site-header__cta" href="/evaluacion" data-i18n="site.start">
+            {t('site.start')}
+          </a>
+          <LanguageSwitch />
         </nav>
         <details class="site-menu">
-          <summary aria-label="Menú">
+          <summary
+            aria-label={t('site.menu')}
+            data-i18n-attr="aria-label:site.menu"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 6h18M3 12h18M3 18h18"></path>
             </svg>
           </summary>
-          <nav aria-label="Navegación móvil">
-            <a href="/evaluacion">Empezar evaluación</a>
-            <a href="/#como-funciona">Cómo funciona</a>
-            <a href="/#privacidad">Privacidad</a>
-            <a href="/acerca-de" aria-current={about}>
-              Acerca de
+          <nav
+            aria-label={t('site.nav_mobile')}
+            data-i18n-attr="aria-label:site.nav_mobile"
+          >
+            <a href="/evaluacion" data-i18n="site.start">
+              {t('site.start')}
             </a>
-            <a href="/acerca-de#instalar" data-install-entry>
-              Instalar ENCLARO
+            <a href="/#como-funciona" data-i18n="site.how">
+              {t('site.how')}
             </a>
+            <a href="/#privacidad" data-i18n="site.privacy">
+              {t('site.privacy')}
+            </a>
+            <a href="/acerca-de" aria-current={about} data-i18n="site.about">
+              {t('site.about')}
+            </a>
+            <a
+              href="/acerca-de#instalar"
+              data-install-entry
+              data-i18n="site.install"
+            >
+              {t('site.install')}
+            </a>
+            <LanguageSwitch />
           </nav>
         </details>
       </div>
@@ -76,13 +105,14 @@ const about = Astro.url.pathname.startsWith('/acerca-de') ? 'page' : undefined;
         <div>
           <BrandLogo variant="horizontal" href="/" inverse />
         </div>
-        <p>Una mirada más clara empieza contigo.</p>
+        <p data-i18n="site.tagline">{t('site.tagline')}</p>
         <a
           class="site-footer__install"
           href="/acerca-de#instalar"
           data-install-entry
+          data-i18n="site.install"
         >
-          Instalar ENCLARO
+          {t('site.install')}
         </a>
         <span>
           © <span data-year>{new Date().getFullYear()}</span> ENCLARO

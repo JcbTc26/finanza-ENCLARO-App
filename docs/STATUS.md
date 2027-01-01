@@ -1,5 +1,14 @@
 # Estado
 
+## I18N-01, CODE-DOC-01 y QA-05 (1 de enero de 2027)
+
+En local, sin commit, push ni despliegue.
+
+- **Idiomas:** español e inglés en toda la aplicación, con selector, detección y funcionamiento sin conexión.
+- **QA-05:** corregidos los seis casos (importes con nombre, ahorro simulado, meses bajos, colchón y pago próximo, orden de estrategias y textos).
+- **Verificación:** ver [TESTING.md](TESTING.md). Pixel 8 Pro probado en los dos idiomas.
+- **Siguiente:** aprobación para staging y QA-FINAL.
+
 ## Estado consolidado (1 de enero de 2027, tras RELEASE-04)
 
 Tabla completa en [ROADMAP.md](ROADMAP.md). Los apartados siguientes son un historial: cada uno refleja su fecha y algunos «pendiente» o «sin publicar» ya están resueltos.

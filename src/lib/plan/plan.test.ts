@@ -27,7 +27,7 @@ describe('P05.2 scenarios', () => {
     expect(ids(view).slice(0, 2)).toEqual(['N1', 'F3']);
     expect(view.gap).toEqual({ min: 30_000, max: 30_000 });
     expect(view.minorCannotCover).toBe(true);
-    expect(view.summary).toContain(MINOR_WARNING);
+    expect(view.summary).toContain(MINOR_WARNING());
     expect(get(view, 'G3')).toMatchObject({
       coversGap: 'not_enough',
       kind: 'minor',
@@ -96,7 +96,7 @@ describe('P05.2 scenarios', () => {
       monthly: { min: 0, max: 6500 },
     });
     expect(small.priority.rank).toBeGreaterThan(get(view, 'F2')!.priority.rank);
-    expect(view.summary).toContain(MINOR_WARNING);
+    expect(view.summary).toContain(MINOR_WARNING());
   });
 
   it('irregular income with dependants: a wider cushion and a plan for low months', () => {
@@ -119,7 +119,7 @@ describe('P05.2 scenarios', () => {
     expect(mine!.gap!.min).toBeGreaterThan(0);
     for (const view of [home!, shared!]) {
       expect(view.gap).toEqual({ min: 0, max: 0 });
-      expect(view.notices).toContain(PRIVATE_DEBT_NOTICE);
+      expect(view.notices).toContain(PRIVATE_DEBT_NOTICE());
       expect(JSON.stringify(view)).not.toContain(':individual');
       expect(ids(view).filter((id) => /^[DG]|H1|H3/.test(id))).toEqual([]);
     }
@@ -128,7 +128,7 @@ describe('P05.2 scenarios', () => {
   it('stable finances: keep what works, investing only as a caution', () => {
     const view = of('stable');
     expect(ids(view)).toEqual(['P1', 'P2']);
-    expect(view.notices).toContain(EDUCATIONAL_NOTICE);
+    expect(view.notices).toContain(EDUCATIONAL_NOTICE());
     expect(JSON.stringify(view.proposals)).not.toMatch(
       /acciones|fondo de inversión|depósito a|criptomoneda|plan de pensiones/i,
     );

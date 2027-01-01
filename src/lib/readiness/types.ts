@@ -22,6 +22,7 @@ export interface Factor {
   evidence?: { label: string; value: string }[];
 }
 
+/** Economic room to bear a loss; not tolerance and not knowledge. */
 export interface Capacity {
   value: CapacityValue;
   limitations: Factor[];
@@ -43,6 +44,7 @@ export interface ReadinessView {
   capacity: Capacity;
 }
 
+/** Optional P07.1 questions. Stable ids: answers are keyed by them. */
 export type QuestionId =
   | 'rk_horizon'
   | 'rk_loss_effect'
@@ -55,6 +57,7 @@ export type QuestionId =
   | 'rk_know_costs'
   | 'rk_know_loss';
 
+/** Financial education topics a knowledge question or text is about. */
 export type Concept =
   | 'inflation'
   | 'diversification'
@@ -63,6 +66,7 @@ export type Concept =
   | 'costs'
   | 'capital_loss';
 
+/** Options are matched by `id`; their labels follow the language. */
 export interface Question {
   id: QuestionId;
   group: 'capacity' | 'tolerance' | 'knowledge';
@@ -76,9 +80,11 @@ export interface Question {
 /** Answers to the optional questions, kept in memory by the caller. */
 export type OptionalAnswers = Partial<Record<QuestionId, string>>;
 
+/** Sources that back the educational texts. */
 export type SourceId =
   'ecb_inflation' | 'fpt_steps' | 'fpt_invest' | 'fpt_2027' | 'eu_costs';
 
+/** `read` is when it was checked, shown so that age can be judged. */
 export interface Source {
   id: SourceId;
   title: string;
@@ -87,6 +93,7 @@ export interface Source {
   read: string;
 }
 
+/** A general explanation, identical for everyone. */
 export interface Explanation {
   concept: Concept;
   title: string;
@@ -96,6 +103,7 @@ export interface Explanation {
   sources: SourceId[];
 }
 
+/** Learning topics of P07.1. */
 export type PathwayId =
   | 'stability'
   | 'objectives'
@@ -105,6 +113,7 @@ export type PathwayId =
   | 'liquidity'
   | 'costs_loss';
 
+/** Education, not a route to any product; the limit is always shown. */
 export interface Pathway {
   id: PathwayId;
   title: string;
@@ -118,6 +127,7 @@ export interface Pathway {
   sources: SourceId[];
 }
 
+/** A concept worth revisiting. It is not a mark and is never counted. */
 export interface Clarification {
   concept: Concept;
   question: QuestionId;
@@ -137,6 +147,7 @@ export interface PersonalAssessment {
   clarify: Clarification[];
 }
 
+/** The four descriptions stay separate: no score and no investor profile. */
 export interface Readiness {
   version: string;
   views: ReadinessView[];

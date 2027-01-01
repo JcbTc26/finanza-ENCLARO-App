@@ -3,6 +3,8 @@ import { answerOf, draftOf, type Draft } from './draft';
 import { buildQuestionnaire, calculateAssessment, validate } from './engine';
 import { describeMoney, sumParts, type MoneyInput } from './money';
 
+// UX-07 invariants: parts only build the total that calculations read, and a
+// blank part is unknown, never zero.
 const known = (value: string | string[] | MoneyInput) =>
   ({ status: 'known', value }) as const;
 const base = {

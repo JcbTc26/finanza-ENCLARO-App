@@ -1,3 +1,4 @@
+import { t } from '../../lib/i18n';
 import { formatSummary, type Range } from '../../lib/questionnaire/money';
 
 const one = (cents: number) => (
@@ -9,7 +10,9 @@ export function Amount({ range }: { range: Range }) {
   if (range.min === range.max) return one(range.min);
   return (
     <>
-      {one(range.min)} a {one(range.max)}
+      {one(range.min)}
+      {t('amount.a')}
+      {one(range.max)}
     </>
   );
 }
