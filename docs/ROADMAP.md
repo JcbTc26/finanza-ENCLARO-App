@@ -37,9 +37,16 @@ Conciliada el 1 de enero de 2027 con el código, el historial de Git, las prueba
 | P08            | PWA instalable                                                 | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`            | iOS, Safari, Firefox, horizontal en móvil                     |
 | UX-07          | Acabado: año, versión, desarrollo, README y totales por partes | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` |                                                               |
 | UX-08          | Informe más claro y compacto, secciones y escritorio           | COMPLETE       | STAGING                    | PASS, Pixel                         | `b926f30`, `8b18534` | Contrastar con las diez capturas del encargo, que no llegaron |
-| CODE-DOC-01    | Documentación técnica del código                               | COMPLETE       | LOCAL                      | PASS                                | `0d50858`            |                                                               |
-| I18N-01        | Español e inglés (en-GB)                                       | COMPLETE       | LOCAL                      | PASS, Pixel                         | `0d50858`            | Revisar el inglés con una persona nativa                      |
-| QA-05          | Correcciones de la evaluación independiente                    | COMPLETE       | LOCAL                      | PASS, Pixel                         | `0d50858`            | Revisión experta del nuevo orden por meses bajos              |
+| CODE-DOC-01    | Documentación técnica del código                               | COMPLETE       | STAGING                    | PASS                                | `0d50858`            |                                                               |
+| I18N-01        | Español e inglés (en-GB)                                       | COMPLETE       | STAGING                    | PASS, Pixel                         | `0d50858`            | Revisar el inglés con una persona nativa                      |
+| QA-05          | Correcciones de la evaluación independiente                    | COMPLETE       | STAGING                    | PASS, Pixel                         | `0d50858`            | Revisión experta del nuevo orden por meses bajos              |
+
+## REPORT-01: informe en PDF
+
+Implementado y guardado en local, sin publicar: informe A4 generado en el dispositivo con la impresión del navegador. Implementación COMPLETE; disponibilidad LOCAL; verificación PASS en Chromium y en una pestaña del Pixel 8 Pro. Es independiente de FIN-MANAGER.
+
+- **Limitación:** en el Pixel 8 Pro, Android propone papel «Carta» aunque el documento pide A4. La aplicación indica que se elija A4.
+- **Pendiente (NOT RUN):** informe desde la PWA instalada; PDF sin conexión en modo avión; Safari, iOS y Firefox.
 
 ## Apoyo voluntario
 
@@ -71,10 +78,15 @@ Implementación COMPLETE; disponibilidad DISABLED; cumplimiento y destino BLOCKE
 | RELEASE-03             | Coherencia financiera; puntuación y apoyo desactivados (`f804875`)                   | COMPLETE           | STAGING        | PASS                                                       |
 | Tras RELEASE-03        | S1–S8, P07.2 y «Acerca de» (`108952f`, `a70d02f`)                                    | COMPLETE           | STAGING        | PASS                                                       |
 | RELEASE-04             | P07.3 (desactivada), P08, UX-07, UX-08 (`b926f30`, `8b18534`)                        | COMPLETE           | STAGING        | PASS                                                       |
+| RELEASE-05             | Español e inglés, CODE-DOC-01 y QA-05 (`d0ac3a3`)                                    | COMPLETE           | STAGING        | PASS                                                       |
 | SEC-01                 | Seguridad de dependencias                                                            | COMPLETE           | NOT APPLICABLE | PASS, con riesgo documentado                               |
 | LEGAL-01               | Revisión legal: crédito al consumo, aviso legal y apoyo                              | PARTIAL            | NOT APPLICABLE | Preparada; revisión jurídica NOT RUN                       |
 | FIN-01                 | Validación financiera experta                                                        | PARTIAL            | NOT APPLICABLE | Dosier preparado; revisión NOT RUN                         |
 | FINAL-RELEASE          | Publicación final                                                                    | BLOCKED            | NOT APPLICABLE | NOT RUN                                                    |
+
+### Verificación de RELEASE-05
+
+1 de enero de 2027, <https://enclaro-staging.netlify.app>, commit `d0ac3a3`. Detalle en [STATUS.md](STATUS.md#release-05-staging-actualizado-1-de-enero-de-2027).
 
 ### Verificación de RELEASE-04
 
@@ -136,10 +148,6 @@ NOT STARTED. Registrado el 1 de enero de 2027; no se implementa hasta publicar F
 | FM-09 | Exportación y copia de seguridad            |
 
 **Añadido tras QA-05 (solo registrado):** seguimiento de acciones, calendario de pagos, planificación de ingresos estacionales y seguimiento privado de la evolución financiera.
-
-## REPORT-01: exportar el informe a PDF (futuro)
-
-NOT STARTED. Exportación privada, generada en el dispositivo y sin enviar datos. Es independiente de FIN-MANAGER.
 
 **Principios:** móvil primero; mínima introducción manual; reutilizar datos de la evaluación solo con aprobación expresa; calcular solos los equivalentes periódicos y las reservas; distinguir previsto, reservado, pendiente y pagado; sin doble contabilidad; detectar faltas de liquidez antes del vencimiento; sin registro ni conexión bancaria obligatorios; presupuestos personales y del hogar; español e inglés.
 

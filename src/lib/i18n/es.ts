@@ -3910,6 +3910,32 @@ export const es = {
   'saving.accumulated': 'Ahorro acumulado en 12 meses',
   'saving.not_spent':
     'Lo apartado sigue siendo tuyo: no es un gasto ni una pérdida. Incluye lo que ya ahorres; no se suma aparte.',
+  'pdf.download': 'Descargar informe PDF',
+  'pdf.how':
+    'Se abre la impresión de tu navegador: elige «Guardar como PDF». Si propone otro tamaño de papel, elige A4. El archivo se crea en tu dispositivo.',
+  'pdf.sensitive':
+    'Este documento puede contener información financiera sensible. Guárdalo y compártelo con cuidado.',
+  'pdf.report': 'Informe financiero',
+  'pdf.date': 'Evaluación del {0}',
+  'pdf.file': 'ENCLARO-informe-{0}',
+  'pdf.summary': 'Resumen financiero',
+  'pdf.concept': 'Concepto',
+  'pdf.monthly': 'Al mes',
+  'pdf.annual': 'Al año',
+  'pdf.available': 'Dinero disponible',
+  'pdf.assets': 'Bienes y dinero (activos)',
+  'pdf.liabilities': 'Deudas y obligaciones (pasivos)',
+  'pdf.net_worth': 'Patrimonio neto',
+  'pdf.problems': 'Problemas principales',
+  'pdf.plan': 'Plan de mejora por prioridad',
+  'pdf.opportunities': 'Gastos con margen para ajustar',
+  'pdf.expense': 'Gasto',
+  'pdf.not_a_saving':
+    'No es un ahorro conseguido ni garantizado. Los importes que forman parte de otro gasto no se suman.',
+  'pdf.typed_simulations':
+    'Las simulaciones que hayas escrito en el plan no se incluyen.',
+  'pdf.limits': 'Datos que faltan y límites',
+  'pdf.not_reviewed': 'Ninguna persona experta ha revisado este contenido.',
 } as const;
 
 export type MessageId = keyof typeof es;

@@ -50,6 +50,13 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 - La preparación financiera (P07) solo existe como vista previa de desarrollo. Sus respuestas opcionales viven solo en memoria; horizonte, tolerancia y conocimientos son de quien responde y no entran en vistas del hogar ni compartidas.
 - El apoyo voluntario es un enlace a Ko-fi en «Acerca de»: sin scripts, sin peticiones previas y sin enviar datos de ENCLARO. Aún no se publica.
 
+## Informe en PDF
+
+- Se genera en el dispositivo con la impresión del navegador: ENCLARO no lo sube, no lo envía ni lo guarda. Funciona sin conexión.
+- Contiene lo que permite la vista elegida. «Para compartir» no lleva nombre ni respuestas personales.
+- El archivo que se guarda **sí** contiene cifras financieras y queda fuera del control de ENCLARO: la carpeta, sus copias en la nube y a quién se envía dependen de la persona y de su sistema. La aplicación y el propio documento lo advierten.
+- Si en el diálogo se elige una impresora o un servicio de impresión, el sistema le entrega el documento.
+
 ## Aplicación instalable
 
 - El navegador guarda en caché solo archivos de la aplicación (páginas vacías, estilos, código, fuentes e iconos), para abrirla sin conexión. Nunca respuestas, nombres, resultados ni informes.

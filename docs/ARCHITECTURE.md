@@ -80,6 +80,13 @@ Español de España (referencia) e inglés en-GB, en `src/lib/i18n`.
 - Los importes se leen y calculan en formato es-ES; `decimal.ts` solo intercambia separadores en los campos.
 - El idioma no cambia cifras, reglas, moneda (EUR) ni mercado de referencia (España).
 
+## Informe en PDF (REPORT-01)
+
+- `components/app/PrintReport.tsx` y `styles/print.css`: el documento se monta fuera del árbol de la aplicación solo al pedirlo, y se imprime con `window.print()`. Sin librerías ni red.
+- Se construye únicamente con la vista de diagnóstico y de plan en pantalla; nunca lee las respuestas.
+- Permanece montado tras `print()` porque Android genera las páginas después y de nuevo al cambiar de papel.
+- Limitación: en Android el diálogo no respeta `@page { size: A4 }` (observado en el Pixel 8 Pro); la persona elige A4.
+
 ## Limitaciones conocidas
 
 - El manifiesto de la aplicación instalada y los nombres oficiales de las fuentes siguen en español.

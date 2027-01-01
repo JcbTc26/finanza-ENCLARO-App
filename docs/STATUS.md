@@ -1,8 +1,40 @@
 # Estado
 
+## REPORT-01: informe en PDF (1 de enero de 2027, en local)
+
+Guardado en un commit local, sin push ni despliegue.
+
+- **Qué hace:** «Descargar informe PDF» en el diagnóstico abre la impresión del navegador; con «Guardar como PDF» sale un A4 de 2 o 3 páginas en los casos probados.
+- **Sin dependencias:** `window.print()` y una hoja de estilos (`src/components/app/PrintReport.tsx`, `src/styles/print.css`). No se han tocado fórmulas ni reglas.
+- **Privacidad:** el documento se construye con la vista en pantalla y su plan, así que hereda sus límites. El nombre del archivo lleva la fecha, no el nombre de la persona.
+- **No incluye:** las simulaciones escritas a mano en el plan (lo dice el informe), ni puntuación, preparación financiera o apoyo.
+- **De paso:** corregida una frase inglesa que empezaba en minúscula.
+- **Pixel 8 Pro:** informe y PDF guardado correctos. Android propone papel «Carta» y hay que elegir A4; la aplicación lo indica.
+- **Pendiente:** informe desde la PWA instalada, PDF sin conexión en modo avión, Safari, iOS y Firefox. Detalle en [TESTING.md](TESTING.md#report-01-1-de-enero-de-2027).
+
+## RELEASE-05: staging actualizado (1 de enero de 2027)
+
+**Publicado:** <https://enclaro-staging.netlify.app>, commit `d0ac3a3`, con un solo push y despliegue automático. `main` sigue en `61b63e9`.
+
+| Comprobación en la URL real                                                   | Resultado |
+| ----------------------------------------------------------------------------- | --------- |
+| 31 archivos idénticos a la compilación local de `d0ac3a3`                     | PASS      |
+| HTTPS, redirección desde HTTP, cabeceras de seguridad, `noindex` y 404        | PASS      |
+| Sin motor ni interfaz de puntuación o preparación, ni enlace de Ko-fi         | PASS (1)  |
+| Pixel 8 Pro: actualización en espera sin recargar y activa al reabrir         | PASS      |
+| Pixel 8 Pro: instalación limpia desde el botón de la aplicación               | PASS      |
+| Pixel 8 Pro: sin conexión en modo avión, en los dos idiomas                   | PASS      |
+| Tres modos: cuestionario, diagnóstico, plan y simulación, en español e inglés | PASS      |
+| Solo se guarda el idioma; caché de 30 archivos; sin errores ni terceros       | PASS      |
+| TalkBack, Safari, iOS, Firefox para Android y personas                        | NOT RUN   |
+
+1. El diccionario de traducciones incluye textos de funciones desactivadas (título de la preparación financiera y botón de apoyo), sin código ni dirección de Ko-fi. No activa nada.
+
+No se repitió la batería local. El identificador del despliegue no se ha consultado en el panel de Netlify. Este apartado y la hoja de ruta quedan en local, sin commit ni push.
+
 ## Preparación consolidada de la versión (1 de enero de 2027)
 
-En local. Sin push ni despliegue: staging sigue en `8b18534`.
+Publicada después en staging con RELEASE-05.
 
 - **Guardado:** `0d50858` (I18N-01, CODE-DOC-01 y QA-05) y el commit de esta preparación.
 - **QA-FINAL (parte local):** Firefox, WebKit y Pixel 8 Pro, con modo avión. Sin defectos de la aplicación. Detalle en [TESTING.md](TESTING.md#preparación-consolidada-1-de-enero-de-2027).
@@ -13,7 +45,7 @@ En local. Sin push ni despliegue: staging sigue en `8b18534`.
 
 ## I18N-01, CODE-DOC-01 y QA-05 (1 de enero de 2027)
 
-En local, sin commit, push ni despliegue.
+Publicado en staging con RELEASE-05.
 
 - **Idiomas:** español e inglés en toda la aplicación, con selector, detección y funcionamiento sin conexión.
 - **QA-05:** corregidos los seis casos (importes con nombre, ahorro simulado, meses bajos, colchón y pago próximo, orden de estrategias y textos).

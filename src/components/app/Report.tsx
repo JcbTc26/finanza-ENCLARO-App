@@ -232,7 +232,7 @@ function Distribution({ view }: { view: View }) {
 }
 
 /** The box under a problem: headline figures, each marked month or year. */
-function Impact({ problem }: { problem: Problem }) {
+export function Impact({ problem }: { problem: Problem }) {
   const { monthlyGap, annualGap, essentialGap, periodGap } = problem.impact;
   const lines: [string, string, ReactNode][] = [];
   const both = (monthly: Range, annual: Range) => (
@@ -573,6 +573,17 @@ function Areas({ view }: { view: View }) {
     </section>
   );
 }
+
+/** Areas that cannot be valued for want of a rule or of shareable data. */
+export const limitTexts = (view: View) => [
+  ...new Set(
+    view.dimensions.flatMap((d) =>
+      d.blockers
+        .filter((b) => b.reason === 'no_rule' || b.reason === 'private')
+        .map((b) => `${d.label}: ${b.text}`),
+    ),
+  ),
+];
 
 export function Report({ view, hide }: { view: View; hide: boolean }) {
   return (

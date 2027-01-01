@@ -30,7 +30,7 @@ const coverage = localised({
 } as const);
 
 /** Habits are personal: with more people at home they stay folded away. */
-const habits = ['H1', 'H3'];
+export const habitStrategies = ['H1', 'H3'];
 const SHOWN = 3;
 
 const upTo = (r: Range) =>
@@ -52,7 +52,7 @@ function List({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function Impact({ proposal }: { proposal: Proposal }) {
+export function PlanImpactBlock({ proposal }: { proposal: Proposal }) {
   const { impact, impactNote, coversGap } = proposal;
   if (!impact && !impactNote && !coversGap) return null;
   return (
@@ -96,7 +96,7 @@ function Strategy({ proposal }: { proposal: Proposal }) {
       <p>
         <strong>{t('plan_report.objetivo')}</strong> {proposal.objective}
       </p>
-      <Impact proposal={proposal} />
+      <PlanImpactBlock proposal={proposal} />
       <details>
         <summary>
           {t('plan_report.como_hacerlo_y_que_tener')}
@@ -237,7 +237,7 @@ export function PlanReport({
   hide: boolean;
 }) {
   const personal = plan.proposals.filter(
-    (p) => hide && habits.includes(p.strategy),
+    (p) => hide && habitStrategies.includes(p.strategy),
   );
   const open = plan.proposals.filter((p) => !personal.includes(p));
   const main = open.filter((p) => !p.optional);

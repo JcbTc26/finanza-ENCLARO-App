@@ -24,7 +24,8 @@ import {
   type Step,
 } from '../../lib/questionnaire/types';
 import { PlanReport } from './PlanReport';
-import { Report } from './Report';
+import { PrintReport } from './PrintReport';
+import { limitTexts, Report } from './Report';
 import { shared } from './shared';
 import { Unresolved } from './Unresolved';
 
@@ -121,11 +122,17 @@ export function DiagnosisScreen(props: Props) {
     import.meta.env.DEV && page === 'future' && FuturePlanningSection !== null;
   const planOpen = page === 'plan' || page === 'future';
   const section = page === 'future' ? 'plan' : page;
-  const plan = planOpen
-    ? planImprovement({ ...input, diagnosis }).views.find(
-        (p) => `${p.audience}-${p.perspective}` === viewId(view),
-      )
-    : undefined;
+  // REPORT-01: the view a download was asked for, and how many times. Another
+  // view starts unprinted, so one view's document never stays behind another.
+  const [print, setPrint] = useState({ view: '', request: 0 });
+  const printing = section === 'diagnosis' && print.view === viewId(view);
+  const planned =
+    planOpen || printing
+      ? planImprovement({ ...input, diagnosis }).views.find(
+          (p) => `${p.audience}-${p.perspective}` === viewId(view),
+        )
+      : undefined;
+  const plan = planOpen ? planned : undefined;
 
   // Moving between diagnosis and plan starts at the top, on the title.
   const moved = useRef(false);
@@ -264,6 +271,37 @@ export function DiagnosisScreen(props: Props) {
               .map((s) => (
                 <p key={s.text}>{s.text}</p>
               ))}
+            <div className="report-download">
+              <button
+                type="button"
+                className="app-secondary"
+                onClick={() =>
+                  setPrint((p) => ({
+                    view: viewId(view),
+                    request: p.request + 1,
+                  }))
+                }
+              >
+                {t('pdf.download')}
+              </button>
+              <p className="app-muted">
+                {t('pdf.sensitive')} {t('pdf.how')}
+              </p>
+            </div>
+            {printing && planned && (
+              <PrintReport
+                view={view}
+                plan={planned}
+                calculation={input.calculation}
+                title={whose}
+                name={safe ? '' : name}
+                hide={several}
+                contradictions={
+                  safe ? [] : questionnaire.unresolved.map((u) => u.message)
+                }
+                request={print.request}
+              />
+            )}
             {!safe && (
               <Unresolved questionnaire={questionnaire} onOpen={onOpen} />
             )}
@@ -323,15 +361,7 @@ function repeated(view: View, statement: Statement) {
 }
 
 function Limits({ view }: { view: View }) {
-  const limits = [
-    ...new Set(
-      view.dimensions.flatMap((d) =>
-        d.blockers
-          .filter((b) => b.reason === 'no_rule' || b.reason === 'private')
-          .map((b) => `${d.label}: ${b.text}`),
-      ),
-    ),
-  ];
+  const limits = limitTexts(view);
   return (
     <section aria-labelledby="report-limits">
       <h2 id="report-limits">{t('diagnosis_screen.lo_que_falta_y_hasta')}</h2>

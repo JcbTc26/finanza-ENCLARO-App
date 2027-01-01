@@ -402,3 +402,31 @@ No probado: iOS, Safari real, Firefox para Android, TalkBack, personas e inglés
 - Las capturas de elementos largos en Android repiten franjas; es un defecto de la captura.
 
 No probado: iOS, Safari, Firefox, TalkBack, horizontal en el móvil, personas ni revisión del inglés por una persona nativa.
+
+## REPORT-01 (1 de enero de 2027)
+
+En local, sobre el código guardado en el commit de REPORT-01.
+
+| Comprobación                                                                     | Resultado                          |
+| -------------------------------------------------------------------------------- | ---------------------------------- |
+| `check`, `lint`, `format:check`, `build`                                         | PASS                               |
+| `npm test`                                                                       | PASS: 559, 1 omitida               |
+| `test:e2e` (Chromium)                                                            | PASS: 94 de 94                     |
+| PDF en Chromium: A4, sin nada más ancho que la página, 2 o 3 páginas             | PASS                               |
+| Importes de nueve cifras y datos sin facilitar                                   | PASS                               |
+| Personal, hogar y combinado (tres vistas); la compartida sin nombre              | PASS                               |
+| Inglés sin conexión sobre la compilación de producción                           | PASS                               |
+| Pixel 8 Pro: la impresión nativa abre en pestaña y en la app instalada (portada) | PASS                               |
+| Pixel 8 Pro (Android 17, Chrome 159): informe completo desde una pestaña, hogar  | PASS: 2 páginas, sin texto cortado |
+| Pixel 8 Pro: PDF guardado con tamaño A4 elegido a mano                           | PASS: 595 × 841 pt                 |
+| Pixel 8 Pro: nombre del archivo sin datos personales                             | PASS                               |
+| Pixel 8 Pro: generar con el servidor inaccesible                                 | PASS                               |
+| Pixel 8 Pro: A4 propuesto por defecto                                            | FAIL: Android propone «Carta»      |
+| Pixel 8 Pro: informe desde la PWA instalada                                      | NOT RUN                            |
+| Pixel 8 Pro: PDF sin conexión en modo avión                                      | NOT RUN                            |
+| Firefox, Safari, iOS, impresión en papel y lector de pantalla sobre el PDF       | NOT RUN                            |
+
+- `tests/e2e/report.spec.ts` sustituye `window.print` y genera el PDF con `page.pdf`, que solo existe en Chromium: no prueba el diálogo de ningún sistema.
+- Las páginas se revisaron visualmente en Chromium de escritorio.
+- En Android el diálogo ignora el tamaño `A4` de la hoja de estilos. El texto junto al botón pide elegir A4; el documento cabe también en Carta.
+- Con una herramienta de depuración conectada a la página, cambiar el papel dejaba la vista previa sin generar. Con un toque real funciona.

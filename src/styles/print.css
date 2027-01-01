@@ -1,0 +1,169 @@
+/*
+ * REPORT-01: the A4 document of PrintReport.tsx. It is never shown on screen,
+ * and only a page that holds one changes how it prints.
+ */
+.pdf {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 14mm 16mm;
+
+  @bottom-center {
+    content: counter(page) ' / ' counter(pages);
+    font-family: Manrope, system-ui, Arial, sans-serif;
+    font-size: 8pt;
+  }
+}
+
+@media print {
+  html:has(.pdf),
+  body:has(> .pdf) {
+    min-height: 0;
+    background: var(--color-white);
+  }
+  body:has(> .pdf) > :not(.pdf) {
+    display: none !important;
+  }
+  .pdf {
+    display: block;
+    color: var(--color-text);
+    font-size: 9.5pt;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .pdf header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8mm;
+    padding-bottom: 3mm;
+    margin-bottom: 4mm;
+    border-bottom: 1.5pt solid var(--color-primary);
+    text-align: right;
+  }
+  .pdf header img {
+    width: 42mm;
+    height: auto;
+  }
+  .pdf header p {
+    margin: 0;
+    font-weight: 700;
+  }
+  .pdf h1 {
+    margin: 0 0 3mm;
+    font-size: 17pt;
+    line-height: 1.25;
+  }
+  .pdf h2 {
+    margin: 4.5mm 0 2mm;
+    padding-bottom: 1mm;
+    font-size: 13pt;
+    color: var(--color-primary);
+    border-bottom: 0.75pt solid var(--color-border);
+  }
+  .pdf h3,
+  .pdf h4 {
+    margin: 0 0 1mm;
+    font-size: 10.5pt;
+  }
+  .pdf .pdf-stage {
+    margin: 3mm 0 2mm;
+    color: var(--color-secondary);
+    text-transform: uppercase;
+    font-size: 9pt;
+  }
+  .pdf h1,
+  .pdf h2,
+  .pdf h3,
+  .pdf h4 {
+    break-after: avoid;
+  }
+  .pdf p {
+    margin: 0 0 1.5mm;
+    orphans: 3;
+    widows: 3;
+  }
+  .pdf ul,
+  .pdf ol {
+    margin: 0;
+    padding-left: 5mm;
+  }
+  .pdf li {
+    margin-bottom: 1mm;
+  }
+  .pdf .pdf-item {
+    margin-bottom: 2.5mm;
+    break-inside: avoid;
+  }
+  .pdf .report-impact {
+    margin: 0 0 1.5mm;
+    padding: 1.5mm 3mm;
+    list-style: none;
+    background: var(--color-support-soft);
+    border-radius: 1.5mm;
+  }
+  .pdf .report-impact p:last-child {
+    margin: 0;
+  }
+  .pdf table {
+    width: 100%;
+    margin-bottom: 3mm;
+    border-collapse: collapse;
+    /* Even columns, so a very large amount wraps instead of being cut. */
+    table-layout: fixed;
+  }
+  .pdf tr {
+    break-inside: avoid;
+  }
+  .pdf th,
+  .pdf td {
+    padding: 1.2mm 2mm;
+    text-align: right;
+    vertical-align: top;
+    border-bottom: 0.5pt solid var(--color-border);
+  }
+  .pdf th:first-child {
+    text-align: left;
+  }
+  .pdf tbody th {
+    font-weight: 500;
+  }
+  .pdf th .pdf-muted {
+    display: block;
+    font-weight: 400;
+  }
+  .pdf .app-amount {
+    white-space: nowrap;
+  }
+  .pdf .pdf-muted,
+  .pdf .pdf-missing {
+    color: var(--color-text-muted);
+    font-size: 8.5pt;
+  }
+  .pdf .pdf-warning {
+    margin: 3mm 0;
+    padding: 2mm 3mm;
+    border-left: 2pt solid var(--color-warning);
+    font-size: 9pt;
+  }
+  .pdf .pdf-url {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 8pt;
+  }
+  .pdf .pdf-limits {
+    font-size: 8.5pt;
+  }
+  /* Many short lines: two columns spare a page of one-line items. */
+  .pdf .pdf-limits ul {
+    columns: 2;
+    column-gap: 10mm;
+  }
+  .pdf .pdf-limits li {
+    break-inside: avoid;
+  }
+}

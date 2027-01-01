@@ -1333,7 +1333,7 @@ export const en: Record<MessageId, string> = {
   'diagnosis.dimensions.las_compras_pequenas': 'small purchases',
   'diagnosis.dimensions.las_suscripciones': 'subscriptions',
   'diagnosis.dimensions.ni': ' or ',
-  'diagnosis.dimensions.no_se_han_revisado': '{0} have not been reviewed.',
+  'diagnosis.dimensions.no_se_han_revisado': 'Not reviewed: {0}.',
   'diagnosis.dimensions.faltan_datos_de_pagos_dinero':
     'Payment, money or income information is missing for the next three months.',
   'diagnosis.dimensions.no_hay_pagos_grandes_a':
@@ -3907,4 +3907,30 @@ export const en: Record<MessageId, string> = {
   'saving.accumulated': 'Savings built up over 12 months',
   'saving.not_spent':
     'What you set aside is still yours: it is neither spending nor a loss. It includes what you already save; it is not added on top.',
+  'pdf.download': 'Download PDF report',
+  'pdf.how':
+    'Your browser’s print dialog opens: choose “Save as PDF”. If another paper size is suggested, choose A4. The file is created on your device.',
+  'pdf.sensitive':
+    'This document may contain sensitive financial information. Keep and share it with care.',
+  'pdf.report': 'Financial report',
+  'pdf.date': 'Assessed on {0}',
+  'pdf.file': 'ENCLARO-report-{0}',
+  'pdf.summary': 'Financial summary',
+  'pdf.concept': 'Item',
+  'pdf.monthly': 'A month',
+  'pdf.annual': 'A year',
+  'pdf.available': 'Money available',
+  'pdf.assets': 'Property and money (assets)',
+  'pdf.liabilities': 'Debts and obligations (liabilities)',
+  'pdf.net_worth': 'Net worth',
+  'pdf.problems': 'Main problems',
+  'pdf.plan': 'Improvement plan in priority order',
+  'pdf.opportunities': 'Spending with room to adjust',
+  'pdf.expense': 'Expense',
+  'pdf.not_a_saving':
+    'This is not a saving achieved or guaranteed. Amounts that are part of another expense are not added together.',
+  'pdf.typed_simulations':
+    'Simulations you typed into the plan are not included.',
+  'pdf.limits': 'Missing data and limits',
+  'pdf.not_reviewed': 'No qualified professional has reviewed this content.',
 };
