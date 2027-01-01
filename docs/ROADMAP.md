@@ -133,21 +133,21 @@ NOT STARTED: aplicación Android y Google Play, aplicación iOS y App Store, loc
 
 ## FIN-MANAGER: organizador de finanzas (después de la primera versión estable)
 
-Diseño simplificado con FM-UX-01 (1 de enero de 2027). Nada implementado; no se empieza antes de FINAL-RELEASE. Documentos: [especificación](FM-01-FINANCIAL-MANAGER-SPEC.md), [datos](FM-01-DATA-MODEL.md) y [experiencia de uso](FM-01-UX.md).
+Diseño simplificado con FM-UX-01 y núcleo (FM-02, FM-03 y FM-06) implementado en local el 1 de enero de 2027, **desactivado en las compilaciones públicas**. Aprobado desarrollarlo antes de FINAL-RELEASE; publicarlo, no. Documentos: [especificación](FM-01-FINANCIAL-MANAGER-SPEC.md), [datos](FM-01-DATA-MODEL.md) y [experiencia de uso](FM-01-UX.md).
 
 Cuatro secciones (Inicio, Presupuesto, Evolución y Ajustes); un movimiento pide concepto, importe y frecuencia.
 
 | Entrega  | Fase  | Contenido                                                                | Implementación |
 | -------- | ----- | ------------------------------------------------------------------------ | -------------- |
 | Diseño   | FM-01 | Especificación, modelo de datos y diseño de uso                          | COMPLETE       |
-| Primera  | FM-02 | Consentimiento, datos, movimientos, reutilizar evaluación, copia cifrada | NOT STARTED    |
-| Primera  | FM-03 | Presupuesto mensual y anual automático                                   | NOT STARTED    |
-| Primera  | FM-06 | Previsto frente a real                                                   | NOT STARTED    |
+| Primera  | FM-02 | Consentimiento, datos, movimientos, reutilizar evaluación, copia cifrada | COMPLETE       |
+| Primera  | FM-03 | Presupuesto mensual y anual automático                                   | COMPLETE       |
+| Primera  | FM-06 | Previsto frente a real                                                   | COMPLETE       |
 | Segunda  | FM-07 | Objetivos de ahorro                                                      | NOT STARTED    |
 | Segunda  | FM-08 | Evolución financiera y saldo a fin de mes                                | NOT STARTED    |
 | Aplazada | FM-04 | Calendario y vencimientos                                                | NOT STARTED    |
 | Aplazada | FM-05 | Previsión diaria y avisos                                                | NOT STARTED    |
-| Incluida | FM-09 | Copia de seguridad, dentro de FM-02; CSV aplazado                        | NOT STARTED    |
+| Incluida | FM-09 | Copia de seguridad, dentro de FM-02; CSV aplazado                        | COMPLETE       |
 
 **Añadido tras QA-05 (solo registrado):** seguimiento de acciones, calendario de pagos, planificación de ingresos estacionales y seguimiento privado de la evolución financiera.
 

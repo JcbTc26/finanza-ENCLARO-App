@@ -1,6 +1,6 @@
 # FM-01 — Financial Manager: specification
 
-Status: **simplified by FM-UX-01 (1 January 2027). Nothing is implemented.**
+Status: **simplified by FM-UX-01. FM-02, FM-03 and FM-06 implemented locally (1 January 2027), disabled in public builds.** Not yet built: Financial evolution, starting balance, savings targets (FM-07, FM-08); the sections and rules about them describe future work.
 
 Companion documents: [data model](FM-01-DATA-MODEL.md), [user experience](FM-01-UX.md), [TEMVI interoperability](INT-01-TEMVI-INTEGRATION.md) (future, optional).
 
@@ -110,7 +110,7 @@ Offered from the diagnosis, in the same session, after an explicit choice. A pre
 
 ## Phases
 
-Nothing starts before FINAL-RELEASE. Identifiers follow the [roadmap](ROADMAP.md).
+Local development was approved before FINAL-RELEASE; publishing was not. Identifiers follow the [roadmap](ROADMAP.md).
 
 **First release**
 
@@ -133,13 +133,13 @@ Every phase: Spanish and English, keyboard and screen reader, 320 px to desktop,
 
 ## Decisions
 
-| #   | Decision                                          | State                             |
-| --- | ------------------------------------------------- | --------------------------------- |
-| D1  | Store financial data locally, after consent       | Approved (FM-UX-01)               |
-| D2  | Encrypted backups                                 | Approved (FM-UX-01)               |
-| D3  | Also encrypt the database on the device           | Open. Recommended: no, and say so |
-| D4  | Monthly view only, with no invented dates         | Approved (FM-UX-01)               |
-| D5  | Start after FINAL-RELEASE and on the final domain | Open. Recommended: yes            |
-| D6  | Expert review of wording before public release    | Open. Recommended: required       |
+| #   | Decision                                       | State                                |
+| --- | ---------------------------------------------- | ------------------------------------ |
+| D1  | Store financial data locally, after consent    | Approved (FM-UX-01)                  |
+| D2  | Encrypted backups                              | Approved (FM-UX-01)                  |
+| D3  | Also encrypt the database on the device        | Decided: not in this version; say so |
+| D4  | Monthly view only, with no invented dates      | Approved (FM-UX-01)                  |
+| D5  | Develop before FINAL-RELEASE; publish later    | Approved (FM-02); publication open   |
+| D6  | Expert review of wording before public release | Open. Recommended: required          |
 
-D1 changes a central project rule: `AGENTS.md` and `PRIVACY.md` are updated when FM-02 starts, not before.
+D1 changed a central project rule: `AGENTS.md` and `PRIVACY.md` were updated with FM-02.

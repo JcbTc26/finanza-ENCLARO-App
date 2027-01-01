@@ -430,3 +430,41 @@ En local, sobre el código guardado en el commit de REPORT-01.
 - Las páginas se revisaron visualmente en Chromium de escritorio.
 - En Android el diálogo ignora el tamaño `A4` de la hoja de estilos. El texto junto al botón pide elegir A4; el documento cabe también en Carta.
 - Con una herramienta de depuración conectada a la página, cambiar el papel dejaba la vista previa sin generar. Con un toque real funciona.
+
+## FM-02 y FM-03 (1 de enero de 2027)
+
+En local, sin push ni despliegue.
+
+| Comprobación                                                             | Resultado            |
+| ------------------------------------------------------------------------ | -------------------- |
+| `check`, `lint`, `format:check`, `build`                                 | PASS                 |
+| `npm test`                                                               | PASS: 575, 1 omitida |
+| `test:e2e` (Chromium), con 7 pruebas del gestor                          | PASS: 103 de 103     |
+| Compilación pública: sin página `/gestor` ni código del gestor           | PASS (1)             |
+| Móvil real, Firefox, Safari, iOS, lector de pantalla, personas y experto | NOT RUN              |
+
+1. El diccionario compartido sí incluye los textos del gestor.
+
+- `src/lib/manager/manager.test.ts`: cálculos, cambios, migraciones, copia cifrada y propuestas desde la evaluación.
+- `tests/e2e/manager.spec.ts`: nada guardado antes de aceptar; movimientos y presupuesto a 320, 375, 768 y 1280 px, en los dos idiomas; copia, borrado y restauración; ventana desactualizada; copia desde la evaluación; compilación pública sin gestor.
+
+### En el Pixel 8 Pro
+
+Pestaña de Chrome, compilación con `PUBLIC_MANAGER_PREVIEW=true` en `localhost` por ADB, datos inventados.
+
+| Comprobación                                                  | Resultado          |
+| ------------------------------------------------------------- | ------------------ |
+| Consentimiento, movimientos, mes, año y cifras                | PASS               |
+| Teclado numérico sin tapar los campos                         | PASS tras corregir |
+| Descarga de la copia cifrada con un toque real                | PASS               |
+| Borrado y restauración con el selector de archivos de Android | PASS               |
+| Contraseña errónea no cambia nada                             | PASS               |
+| Recarga sin servidor                                          | PASS tras corregir |
+| Inglés                                                        | PASS               |
+| Gestor desde la PWA instalada, modo avión, TalkBack           | NOT RUN            |
+
+- Corregido: la barra de secciones se quedaba sobre el teclado (`manager.css`).
+- Corregido: `/gestor` no estaba en la precarga y sin conexión daba «Esta página no existe» (`scripts/pwa.mjs`).
+- Con el depurador conectado, Chrome daba la descarga por fallida; sin él, funciona.
+- La aplicación no puede saber si la descarga terminó: por eso ya no dice «Copia creada», sino que pide comprobar el archivo en las descargas.
+- Tras las correcciones: toda la batería repetida, `test:e2e` 103 de 103.

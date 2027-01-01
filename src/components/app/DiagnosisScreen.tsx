@@ -48,6 +48,11 @@ const futurePreview = () =>
   (window as { enclaroReadinessPreview?: boolean }).enclaroReadinessPreview ===
     true;
 
+// FM-02: replaced with false in public builds (astro.config.mjs).
+const ImportAssessment = __MANAGER__
+  ? lazy(() => import('../manager/ImportAssessment'))
+  : null;
+
 export type ReportPage = 'diagnosis' | 'plan' | 'answers' | 'future';
 
 /** Even in development the unapproved score has to be asked for. */
@@ -301,6 +306,15 @@ export function DiagnosisScreen(props: Props) {
                 }
                 request={print.request}
               />
+            )}
+            {ImportAssessment && !safe && (
+              <Suspense fallback={null}>
+                <ImportAssessment
+                  key={viewId(view)}
+                  facts={questionnaire.facts}
+                  perspective={view.perspective}
+                />
+              </Suspense>
             )}
             {!safe && (
               <Unresolved questionnaire={questionnaire} onOpen={onOpen} />

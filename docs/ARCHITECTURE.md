@@ -87,16 +87,15 @@ Español de España (referencia) e inglés en-GB, en `src/lib/i18n`.
 - Permanece montado tras `print()` porque Android genera las páginas después y de nuevo al cambiar de papel.
 - Limitación: en Android el diálogo no respeta `@page { size: A4 }` (observado en el Pixel 8 Pro); la persona elige A4.
 
-## Financial manager (FM-01, simplified by FM-UX-01, not implemented)
+## Financial manager (FM-02, FM-03, FM-06; disabled in public builds)
 
-Full text in [FM-01](FM-01-FINANCIAL-MANAGER-SPEC.md#architecture-decisions).
-
-- Separate `/gestor` page and pure domain in `src/lib/manager`; the assessment does not change.
-- IndexedDB behind a storage port, so a native app can use SQLite later. Nothing is stored before explicit consent.
-- Encrypted backup (Web Crypto), restore, deletion and tested forward-only migrations ship with the first stored figure.
-- No new dependencies, backend, accounts, bank connections or network requests; `connect-src 'none'` stays.
-- Monthly granularity: money as integer cents and months, **no payment dates**; budgets are derived, never stored ([data model](FM-01-DATA-MODEL.md)).
-- TEMVI and calendar reminders are a deferred, optional extension ([INT-01](INT-01-TEMVI-INTEGRATION.md)).
+- **Activation:** `astro.config.mjs` defines `__MANAGER__` and injects `/gestor` (`src/manager/gestor.astro`) only in `npm run dev` or with `PUBLIC_MANAGER_PREVIEW=true`. A public build has no page and no manager code; its messages are still in the shared catalogue.
+- **Domain** (`src/lib/manager`, no React, no clock): `model.ts` (Zod schema), `budget.ts` (derived budgets), `dataset.ts` (pure changes), `migrations.ts`, `backup.ts` (Web Crypto), `assessment.ts` (proposals from the assessment).
+- **Storage:** `store.ts` is a port with an IndexedDB adapter. The whole dataset is one document with a revision number: writes are atomic and a stale window is refused. A native app can implement the same port with SQLite.
+- **UI** (`src/components/manager`): consent, then Home, Budget and Settings; writes run one after another.
+- **Assessment:** its engines do not change. `DiagnosisScreen` lazy-loads `ImportAssessment` only when the manager is enabled.
+- Monthly granularity: integer cents and months, **no payment dates**; budgets are derived, never stored ([data model](FM-01-DATA-MODEL.md)).
+- No new dependencies, backend or network requests; `connect-src 'none'` stays. TEMVI is deferred ([INT-01](INT-01-TEMVI-INTEGRATION.md)).
 
 ## Limitaciones conocidas
 

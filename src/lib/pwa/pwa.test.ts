@@ -30,6 +30,8 @@ describe('P08: installable app', () => {
   it('precaches only pages and static files of the app', () => {
     expect(urlFor('index.html')).toBe('/');
     expect(urlFor('evaluacion/index.html')).toBe('/evaluacion/');
+    // The manager works offline in the builds that include it (FM-02).
+    expect(urlFor('gestor/index.html')).toBe('/gestor/');
     expect(urlFor('_astro/x.js')).toBe('/_astro/x.js');
     expect(urlFor('brand/icon-192.png')).toBe('/brand/icon-192.png');
     expect(urlFor('sw.js')).toBeNull();

@@ -12,6 +12,8 @@ const PAGES = {
   'evaluacion/index.html': '/evaluacion/',
   'acerca-de/index.html': '/acerca-de/',
   '404.html': '/404.html',
+  // Only exists in builds with the manager enabled (FM-02).
+  'gestor/index.html': '/gestor/',
 };
 
 /** Public URL of a built file, or null if the app does not need it offline. */

@@ -1,0 +1,204 @@
+/* FM-02/03. Reuses the application tokens and button styles of app.css. */
+.fm h1:focus {
+  outline: none;
+}
+.fm-card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+}
+.app-main.fm .fm-card h2 {
+  margin-top: 0;
+}
+.fm-big {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.fm-big[data-negative],
+.fm-danger,
+button.app-secondary.fm-danger {
+  color: color-mix(in srgb, var(--color-danger) 80%, var(--color-deep));
+}
+.fm-pairs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.35rem 0;
+}
+.fm-pairs dd {
+  margin: 0 0 0 auto;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.fm-warning {
+  margin: 1rem 0;
+  padding: 0.875rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-white));
+}
+.fm-field {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.875rem 0;
+  font-weight: var(--weight-semibold);
+}
+.fm-field input,
+.fm-field select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-regular, 400);
+}
+.fm-field input[aria-invalid='true'] {
+  border: 2px solid var(--color-danger);
+}
+.fm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+.fm-check input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  accent-color: var(--color-primary);
+}
+.fm-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+}
+.fm-kinds label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+}
+.fm-kinds label:has(input:checked) {
+  border: 2px solid var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+.fm summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+.app-main.fm ul.fm-lines {
+  padding: 0;
+  list-style: none;
+}
+.fm-lines li {
+  margin: 0 0 0.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  overflow-wrap: anywhere;
+}
+.fm-lines summary,
+.fm-lines li > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fm-row__amount {
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.fm-row__note {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: var(--text-small);
+}
+.fm-row__note.fm-danger {
+  color: color-mix(in srgb, var(--color-danger) 80%, var(--color-deep));
+}
+.fm-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.app-main.fm .fm-pager h2 {
+  margin: 0;
+  text-align: center;
+}
+.fm-pager button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.fm-nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: auto;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+.fm-nav button {
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+.fm-nav button[aria-current='page'] {
+  box-shadow: inset 0 0.2rem var(--color-primary);
+  color: var(--color-primary);
+  font-weight: var(--weight-bold);
+}
+/* A focused control is never left behind the sticky section bar. */
+html:has(.fm-nav) {
+  scroll-padding-bottom: 4.5rem;
+}
+/* With the on-screen keyboard open there is little room: on a touch screen the
+   bar goes back to the end of the page while a field is being typed in. */
+@media (pointer: coarse) {
+  .app-screen:has(input:not([type='checkbox'], [type='radio']):focus) .fm-nav {
+    position: static;
+  }
+}

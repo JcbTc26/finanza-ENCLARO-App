@@ -57,8 +57,24 @@ Las cifras escritas en las simulaciones (incluidas condiciones de deudas) se que
 - El archivo que se guarda **sí** contiene cifras financieras y queda fuera del control de ENCLARO: la carpeta, sus copias en la nube y a quién se envía dependen de la persona y de su sistema. La aplicación y el propio documento lo advierten.
 - Si en el diálogo se elige una impresora o un servicio de impresión, el sistema le entrega el documento.
 
+## Gestor financiero (en local, desactivado en público)
+
+Solo existe en desarrollo (`/gestor`); las compilaciones públicas no lo incluyen.
+
+- **Consentimiento:** no se guarda nada hasta que la persona acepta «Guardar en este dispositivo». Rechazar no escribe nada.
+- **Dónde:** IndexedDB del navegador (`enclaro-manager`), en este dispositivo y en este dominio. Sin cookies, sin servidor y sin peticiones.
+- **Qué:** movimientos (concepto, importe, frecuencia y opciones), cifras por mes, ámbito (personal u hogar), fecha del consentimiento y de la última copia.
+- **Limitaciones del almacenamiento local, que la pantalla explica:**
+  - La base **no está cifrada** ni pide contraseña. Quien use el móvil o el ordenador desbloqueado, o tenga acceso al perfil del navegador (incluidas extensiones con permisos), puede leerla.
+  - El navegador puede borrarla (limpieza de datos, falta de espacio; Safari tras un tiempo sin visitar el sitio). Se pide almacenamiento persistente, sin garantía.
+  - Cambiar de dominio, de navegador o de dispositivo no lleva los datos.
+- **Copias:** archivo cifrado con una contraseña de al menos 8 caracteres (PBKDF2-SHA-256, 600.000 iteraciones, y AES-256-GCM). La contraseña no se guarda: si se olvida, no hay recuperación. La cabecera (formato, versión y fecha) se lee sin contraseña. El archivo queda donde la persona lo guarde.
+- **Restaurar:** comprueba y muestra un resumen antes de sustituir. Una contraseña errónea o un archivo alterado no cambian nada.
+- **Borrar todo:** elimina la base tras escribir la palabra de confirmación. No borra las copias descargadas ni los informes en PDF.
+- **Desde la evaluación:** la lista se revisa antes de copiar y, la primera vez, confirmar es también el consentimiento. No se copian el nombre, los hábitos, las respuestas personales de otras personas ni importes desconocidos.
+
 ## Aplicación instalable
 
-- El navegador guarda en caché solo archivos de la aplicación (páginas vacías, estilos, código, fuentes e iconos), para abrirla sin conexión. Nunca respuestas, nombres, resultados ni informes.
+- El navegador guarda en caché solo archivos de la aplicación (páginas vacías, estilos, código, fuentes e iconos), para abrirla sin conexión. Nunca respuestas, nombres, resultados, informes ni datos del gestor.
 - Cerrar o recargar borra la evaluación, también en la aplicación instalada.
 - Instalarla no añade permisos, analítica ni peticiones a terceros.

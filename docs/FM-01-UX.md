@@ -1,6 +1,6 @@
 # FM-01 — Financial Manager: user experience
 
-Status: **simplified by FM-UX-01. Not tested with people.**
+Status: **simplified by FM-UX-01. Not tested with people.** Implemented locally: Inicio, Presupuesto and Ajustes. **Evolución**, the starting balance and category management are not built; categories are free text.
 
 ## Principles
 

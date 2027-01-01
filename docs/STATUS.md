@@ -1,5 +1,17 @@
 # Estado
 
+## FM-02 y FM-03: núcleo del gestor financiero (1 de enero de 2027, en local)
+
+Commit local, sin push ni despliegue. **Desactivado en las compilaciones públicas.**
+
+- **Qué hace:** consentimiento, movimientos (ingresos, gastos, ahorro y deudas), importes fijos, variables y recurrentes, presupuesto mensual y anual, cambios de un solo mes, previsto frente a real, mes de pago opcional, copia cifrada, restauración, borrado y copia opcional desde el diagnóstico.
+- **Cómo verlo:** `npm run dev` y abrir `/gestor`.
+- **Sin cambios** en los motores de evaluación, diagnóstico y plan. Sin dependencias nuevas.
+- **Fuera de este bloque:** evolución financiera, saldo inicial y objetivos de ahorro (FM-07 y FM-08), calendario, avisos, CSV y TEMVI.
+- **Límites:** la base local no está cifrada; nada detecta un pago de deuda apuntado además como gasto a mano; las transferencias entre cuentas propias no se apuntan; un pago recurrente sin mes cuenta el año entero aunque empiece o termine a mitad; los textos del gestor viajan en el diccionario público, sin código.
+- **Pixel 8 Pro:** probado en una pestaña; corregidos la barra sobre el teclado y el gestor sin conexión.
+- **Pendiente (NOT RUN):** PWA instalada, Firefox, Safari, iOS, lector de pantalla, personas y revisión experta. Detalle en [TESTING.md](TESTING.md#fm-02-y-fm-03-1-de-enero-de-2027).
+
 ## REPORT-01: informe en PDF (1 de enero de 2027, en local)
 
 Guardado en un commit local, sin push ni despliegue.

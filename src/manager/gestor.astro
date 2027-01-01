@@ -1,0 +1,9 @@
+---
+// FM-02: injected by astro.config.mjs only in development or preview builds.
+import AppLayout from '../layouts/AppLayout.astro';
+import { Manager } from '../components/manager/Manager';
+---
+
+<AppLayout title="manager.title">
+  <Manager client:only="react" />
+</AppLayout>
