@@ -1,5 +1,15 @@
 # Estado
 
+## FM-04.1, SEO-01 y GEO-01 (1 de enero de 2027, en local)
+
+Commit local de recuperación, sin push ni despliegue. UX-10, ABOUT-01 e IP-01 quedaron guardados en el commit local `df811bf`.
+
+- **Duplicados:** al copiar de la evaluación, un posible duplicado se pregunta: conservar (por defecto), sustituir o conservar los dos. Repetir la copia no cambia nada. Reglas y límites en [FM-01-DATA-MODEL.md](FM-01-DATA-MODEL.md#duplicados-fm-041).
+- **SEO:** títulos y descripciones, Open Graph, JSON-LD y `robots.txt`. Canónicas, `hreflang` y sitemap solo con `PUBLIC_SITE_URL`: no hay dominio de producción. Staging sigue en `noindex`.
+- **GEO:** página de método, fuentes y límites en `/como-funciona/` y `/en/how-it-works/` ([SEO-GEO-STRATEGY.md](SEO-GEO-STRATEGY.md)).
+- **Pendiente:** Pixel 8 Pro comprobado en una pestaña (no en la app instalada), rastreadores de entrenamiento (decisión), URL en inglés de portada y «Acerca de», revisión experta de los textos nuevos.
+- **Resultados:** en [TESTING.md](TESTING.md#fm-041-seo-01-y-geo-01-1-de-enero-de-2027).
+
 ## UX-10, ABOUT-01 y QA-07: producto integrado (1 de enero de 2027, en local)
 
 Commit local, sin push ni despliegue. **Gestor y apoyo voluntario desactivados en las compilaciones públicas.**

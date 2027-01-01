@@ -48,6 +48,12 @@ Implementado y guardado en local, sin publicar: informe A4 generado en el dispos
 - **Limitación:** en el Pixel 8 Pro, Android propone papel «Carta» aunque el documento pide A4. La aplicación indica que se elija A4.
 - **Pendiente (NOT RUN):** informe desde la PWA instalada; PDF sin conexión en modo avión; Safari, iOS y Firefox.
 
+## FM-04.1, SEO-01 y GEO-01
+
+- **FM-04.1:** protección frente a duplicados al copiar de la evaluación. COMPLETE; disponibilidad DISABLED (va con el gestor).
+- **SEO-01 y GEO-01:** metadatos, `robots.txt`, sitemap condicionado al dominio y página de método en español e inglés ([SEO-GEO-STRATEGY.md](SEO-GEO-STRATEGY.md)). COMPLETE en local; sin publicar. Pendiente: dominio de producción, decisión sobre rastreadores de entrenamiento y URL en inglés para la portada y «Acerca de».
+- **DARK-01:** tema oscuro opcional. NOT STARTED, futuro. Hoy solo existe el claro.
+
 ## Apoyo voluntario
 
 **ABOUT-01:** «Acerca de» profesional, norma permanente del producto. Implementado en local el 1 de enero de 2027; el aviso legal y la revisión profesional de los textos siguen pendientes.

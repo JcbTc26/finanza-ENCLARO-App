@@ -541,3 +541,20 @@ La primera pasada de `test:e2e` falló en 3 pruebas: el enlace «Mi presupuesto�
 | TalkBack, Safari, iOS, Firefox, personas  | NOT RUN                                                      |
 
 El número de páginas del informe en PDF sigue dentro de lo que exige su prueba.
+
+## FM-04.1, SEO-01 y GEO-01 (1 de enero de 2027)
+
+| Comprobación                                                   | Resultado                                                       |
+| -------------------------------------------------------------- | --------------------------------------------------------------- |
+| `check`, `lint`, `format:check`, `build`                       | PASS                                                            |
+| `npm test`                                                     | PASS: 590, 1 omitida                                            |
+| `test:e2e` (Chromium)                                          | PASS: 113 de 113 (una pasada previa: 9 fallos de zona táctil)   |
+| Duplicados: pruebas de dominio y de extremo a extremo          | PASS                                                            |
+| Compilación pública: sin gestor, Ko-fi, canónicas ni sitemap   | PASS                                                            |
+| Con `PUBLIC_SITE_URL` de ejemplo: canónicas y sitemap          | PASS                                                            |
+| Pixel 8 Pro: conservar, sustituir, repetir y conservar los dos | PASS (pestaña de Chrome; corregido un estilo que parecía botón) |
+| Pixel: página de método en los dos idiomas, texto al 200 %     | PASS                                                            |
+| Pixel: página de método sin acceso al servidor                 | PASS (túnel USB cerrado)                                        |
+| Pixel: app instalada                                           | NOT RUN                                                         |
+| Validadores de datos estructurados y de buscadores             | NOT RUN                                                         |
+| TalkBack, Safari, iOS, Firefox, personas, revisión experta     | NOT RUN                                                         |

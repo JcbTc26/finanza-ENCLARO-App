@@ -3786,7 +3786,8 @@ export const es = {
   'common.sobre_100': '{0} sobre 100',
   'common.punto': '{0} punto',
   'common.puntos': '{0} puntos',
-  'site.title': 'ENCLARO — Tus finanzas, sin filtros.',
+  'site.title':
+    'ENCLARO — Evaluación gratuita de finanzas personales y del hogar',
   'site.description':
     'Mira con tus propias cifras cómo están tus finanzas personales o las de tu hogar. Sin registro.',
   'site.skip': 'Saltar al contenido',
@@ -3822,8 +3823,9 @@ export const es = {
   'site.privacy_text':
     'No hace falta registrarse, ni dar correo o teléfono. Decir tu nombre es opcional. Ni el nombre ni las respuestas se guardan: si cierras o recargas la página, se borran. Lo único que se recuerda es el idioma que elijas.',
   'site.closing': 'Empieza por saber dónde estás.',
-  'site.about_title': 'Acerca de — ENCLARO',
-  'site.about_description': 'Qué es ENCLARO y quién lo desarrolla.',
+  'site.about_title': 'Acerca de ENCLARO: desarrollo, privacidad y licencias',
+  'site.about_description':
+    'Qué es ENCLARO, quién lo desarrolla, cómo contactar, privacidad y licencias.',
   'site.project': 'Proyecto',
   'site.developer': 'Desarrollo',
   'site.version': 'Versión',
@@ -4163,7 +4165,12 @@ export const es = {
   'manager.import.need_amounts': 'Escribe un importe en cada línea marcada.',
   'manager.import.confirm': 'Copiar lo marcado',
   'manager.import.confirm_store': 'Guardar en este dispositivo y copiar',
-  'manager.import.done': 'Copiados: {0}.',
+  'manager.import.done': 'Copiados: {0}. Sustituidos: {1}.',
+  'manager.import.probable': 'Parece que ya lo tienes apuntado',
+  'manager.import.keep': 'Conservar lo que tengo',
+  'manager.import.replace':
+    'Sustituirlo por lo copiado (nombre, importe y frecuencia)',
+  'manager.import.both': 'Conservar los dos',
   'manager.import.open': 'Abrir mi presupuesto (se pierden las respuestas)',
   'home.health': 'Salud financiera',
   'home.health_text': 'Evaluación, diagnóstico y plan de mejora.',
@@ -4216,6 +4223,58 @@ export const es = {
     'ENCLARO usa estos componentes de código abierto, con agradecimiento a quienes los mantienen. Cada uno conserva su licencia, en su idioma original.',
   'manager.import.intro':
     'Opcional. Eliges qué cifras copiar; las respuestas no se guardan.',
+  'site.how_page': 'Método y límites',
+  'site.how_page_url': '/como-funciona/',
+  'how.link': 'Método, fuentes y límites',
+  'how.this_language': 'Leer en español',
+  'how.title': 'Cómo calcula ENCLARO: método, fuentes y límites',
+  'how.description':
+    'Qué hace ENCLARO, cómo calcula con tus cifras, en qué fuentes oficiales se apoya y qué no puede decirte.',
+  'how.heading': 'Cómo funciona ENCLARO',
+  'how.purpose':
+    'ENCLARO es una aplicación web gratuita para mirar, con tus propias cifras, cómo están tus finanzas personales o las de tu hogar. No pide registro ni conexión con tu banco. Las respuestas de la evaluación se procesan en tu navegador y no se guardan ni se envían.',
+  'how.features': 'Qué puedes hacer',
+  'how.feature_modes':
+    'Evaluar tus finanzas personales, las de tu hogar o ambas.',
+  'how.feature_diagnosis':
+    'Ver un diagnóstico que explica qué llama la atención, con qué datos y qué falta saber.',
+  'how.feature_plan': 'Consultar un plan de mejora con opciones educativas.',
+  'how.feature_report': 'Guardar el informe en PDF desde tu dispositivo.',
+  'how.feature_app':
+    'Instalarla y usarla sin conexión, en español o en inglés.',
+  'how.method': 'Metodología',
+  'how.method_rules':
+    'Reglas fijas: las mismas respuestas dan siempre el mismo resultado. No interviene ningún modelo de inteligencia artificial en los cálculos.',
+  'how.method_unknown':
+    'Lo que no sabes o no quieres decir nunca cuenta como cero. Si falta un dato, no se presenta un total como completo.',
+  'how.method_split':
+    'Los gastos y las deudas compartidos no se reparten a partes iguales si no lo indicas.',
+  'how.method_no_score':
+    'No hay nota global ni clasificación de riesgo, y no se recomiendan productos ni inversiones.',
+  'how.calculations': 'Cálculos',
+  'how.calc_monthly': 'Cifra mensual',
+  'how.calc_monthly_text':
+    'Cada importe se pasa a un total anual según su frecuencia (por ejemplo, 52 semanas o 14 pagas) y se divide entre 12 una sola vez, en céntimos.',
+  'how.calc_flow': 'Lo que queda al mes',
+  'how.calc_flow_text': 'Ingresos menos gastos y cuotas de deudas.',
+  'how.calc_debt': 'Peso de las deudas',
+  'how.calc_debt_text': 'Cuotas divididas entre los ingresos.',
+  'how.calc_buffer': 'Meses cubiertos',
+  'how.calc_buffer_text':
+    'Dinero disponible dividido entre el gasto imprescindible de un mes, con y sin cuotas.',
+  'how.calc_worth': 'Patrimonio neto',
+  'how.calc_worth_text': 'Lo que tienes menos lo que debes.',
+  'how.sources': 'Fuentes oficiales',
+  'how.sources_text':
+    'Algunos avisos usan valores orientativos: cuotas por encima del {0} % de los ingresos, vivienda por encima del {1} % o dinero disponible para menos de {2} meses. El Banco de España mide los dos primeros sobre ingresos brutos y ENCLARO recoge ingresos netos, así que solo sirven como aviso. El resto es aritmética sobre lo que declaras.',
+  'how.sources_checked': 'Fuentes consultadas el 29 de diciembre de 2026.',
+  'how.limits': 'Límites',
+  'how.limit_review':
+    'Ninguna persona experta ha revisado todavía el contenido.',
+  'how.limit_declared':
+    'El resultado depende de las cifras que introduzcas; ENCLARO no las comprueba.',
+  'how.limit_spain':
+    'Está pensado para España: euros, referencias y ayudas españolas, también en inglés.',
   'legal.rights': 'Todos los derechos reservados.',
 } as const;
 

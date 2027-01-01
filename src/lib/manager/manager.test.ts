@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildQuestionnaire } from '../questionnaire/engine';
 import type { Answers } from '../questionnaire/types';
-import { isImported, lineId, proposals } from './assessment';
+import { lineId, proposals, type Proposal } from './assessment';
 import { BackupError, createBackup, openBackup } from './backup';
 import {
   monthBudget,
@@ -18,6 +18,7 @@ import {
   setActual,
   setPlanned,
 } from './dataset';
+import { applyImport, findDuplicates, type Choice } from './duplicates';
 import { DataError, readDataset, upgrade } from './migrations';
 import type { Dataset, Line } from './model';
 
@@ -276,41 +277,148 @@ describe('from the assessment', () => {
   });
 });
 
-describe('UX-10: copying twice does not duplicate', () => {
-  const pay = {
-    id: 'income:a1',
+describe('FM-04.1: copying does not duplicate', () => {
+  const proposal = (id: string, over: Partial<Proposal> = {}): Proposal => ({
+    id,
     kind: 'income',
     concept: 'Ingresos',
     amount: 150_000,
     frequency: 'monthly',
-  } as const;
-  const debt = {
-    id: 'debt:d1',
+    ...over,
+  });
+  const pay = proposal('income:a1');
+  const partner = proposal('income:a2', { concept: 'Ingresos (Pareja)' });
+  const debt = proposal('debt:d1', {
     kind: 'debt',
     concept: 'Hipoteca',
     amount: 60_000,
-    frequency: 'monthly',
-  } as const;
-  const has = (p: typeof pay | typeof debt, over: Partial<Line>) =>
-    isImported([line('x', { kind: p.kind, ...over })], p, '2027-03');
+  });
+  const income = (id: string, over: Partial<Line> = {}) =>
+    line(id, { kind: 'income', amount: 150_000, ...over });
+  const match = (lines: Line[], list: Proposal[]) =>
+    findDuplicates(
+      lines,
+      list,
+      list.map((p) => p.amount),
+      '2027-03',
+    );
+  const copy = (
+    data: Dataset,
+    list: Proposal[],
+    choice: Choice = 'keep',
+  ): ReturnType<typeof applyImport> => {
+    const found = match(data.lines, list);
+    return applyImport(
+      data,
+      list.map((p, i) => ({
+        proposal: p,
+        amount: p.amount!,
+        choice,
+        target: found[i]?.lines[0]?.id,
+      })),
+      '2027-03',
+    );
+  };
 
-  it('recognises the same kind and concept, however written', () => {
-    expect(has(pay, { concept: ' ingresos ', frequency: 'yearly' })).toBe(true);
-    expect(has(pay, { concept: 'Ingresos', kind: 'expense' })).toBe(false);
+  it('asks about the same money or a related word under another name', () => {
+    for (const over of [
+      { concept: 'Nómina', amount: 140_000 },
+      { concept: 'Trabajo' },
+      { concept: 'Salary', frequency: 'pays14' as const },
+    ]) {
+      expect(match([income('x', over)], [pay])[0]?.status).toBe('probable');
+    }
+    expect(
+      match([income('x', { concept: 'Beca', amount: 40_000 })], [pay])[0],
+    ).toBeNull();
+    expect(match([line('x', { concept: 'Ingresos' })], [pay])[0]).toBeNull();
+    expect(match([income('x', { endsIn: '2027-02' })], [pay])[0]).toBeNull();
   });
 
-  it('recognises an earlier copy after a rename or a language change', () => {
-    expect(has(pay, { id: lineId(pay), concept: 'Nómina' })).toBe(true);
+  it('asks about every line of the category and never offers to pick one', () => {
+    const food = proposal('exp:food', {
+      kind: 'expense',
+      concept: 'Alimentación',
+      category: 'Alimentación',
+      amount: 30_000,
+    });
+    const lines = [
+      line('a', { concept: 'Mercado', category: 'Food', amount: 20_000 }),
+      line('b', { concept: 'Fruta', category: 'Alimentación' }),
+    ];
+    expect(match(lines, [food])[0]?.lines).toHaveLength(2);
+    const result = copy(dataset(...lines), [food], 'replace');
+    expect(result).toMatchObject({ added: 0, replaced: 0 });
+  });
+
+  it('keeps two equal salaries apart', () => {
+    const empty = createDataset('household', new Date());
+    const first = copy(empty, [pay, partner]);
+    expect(first.added).toBe(2);
+    expect(
+      match(first.data.lines, [pay, partner]).map((m) => m?.status),
+    ).toEqual(['copied', 'copied']);
+    // One salary typed by hand stands for one of the two, not both.
+    const typed = dataset(income('x', { concept: 'Nómina' }));
+    expect(copy(typed, [pay, partner]).added).toBe(1);
+  });
+
+  it('does what was chosen, and nothing more the second time', () => {
+    const typed = dataset(income('x', { concept: 'Nómina', amount: 140_000 }));
+    expect(copy(typed, [pay]).data).toEqual(typed);
+
+    const replaced = copy(typed, [pay], 'replace');
+    expect(replaced).toMatchObject({ added: 0, replaced: 1 });
+    expect(replaced.data.lines).toHaveLength(1);
+    expect(replaced.data.lines[0]).toMatchObject({
+      id: 'x',
+      amount: 150_000,
+    });
+    // Earlier months keep what was planned then.
+    expect(monthBudget(replaced.data, '2027-01').planned.income.value).toBe(
+      140_000,
+    );
+
+    const both = copy(typed, [pay], 'both');
+    expect(both.data.lines).toHaveLength(2);
+    for (const { data } of [replaced, both]) {
+      for (const choice of ['keep', 'replace', 'both'] as const) {
+        expect(copy(data, [pay], choice).data).toEqual(data);
+      }
+    }
+  });
+
+  it('asks again when an earlier copy now has another figure', () => {
+    const data = copy(dataset(), [pay]).data;
+    const raised = proposal('income:a1', { amount: 160_000 });
+    expect(match(data.lines, [raised])[0]?.status).toBe('probable');
+    const both = copy(data, [raised], 'both').data;
+    expect(both.lines).toHaveLength(2);
+    expect(copy(both, [raised], 'both').data).toEqual(both);
+  });
+
+  it('does not replace a line the person did not see', () => {
+    const typed = dataset(income('x', { concept: 'Nómina' }));
+    const result = applyImport(
+      typed,
+      [{ proposal: pay, amount: 150_000, choice: 'replace', target: 'gone' }],
+      '2027-03',
+    );
+    expect(result.data).toEqual(typed);
+  });
+
+  it('recognises an earlier copy after a rename, and debts by amount', () => {
+    const has = (p: Proposal, over: Partial<Line>) =>
+      match([line('x', { kind: p.kind, ...over })], [p])[0]?.status;
+    expect(
+      has(pay, { id: lineId(pay), concept: 'Sueldo', amount: 150_000 }),
+    ).toBe('copied');
     expect(
       has(debt, { id: lineId(debt), concept: 'Mortgage', amount: 60_000 }),
-    ).toBe(true);
-  });
-
-  it('does not take another debt or an ended line for the same one', () => {
+    ).toBe('copied');
     expect(
       has(debt, { id: lineId(debt), concept: 'Coche', amount: 20_000 }),
-    ).toBe(false);
-    expect(has(pay, { concept: 'Ingresos', endsIn: '2027-02' })).toBe(false);
+    ).toBeUndefined();
   });
 
   it('keeps ids valid and unique per debt', () => {

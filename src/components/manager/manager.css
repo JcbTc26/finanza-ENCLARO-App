@@ -354,3 +354,25 @@ html:has(.fm-nav) {
     position: static;
   }
 }
+
+.fm-duplicate {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+}
+
+.fm-duplicate ul {
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The existing lines are text to compare, not rows to press. */
+.fm-lines .fm-duplicate li {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: var(--weight-bold);
+}

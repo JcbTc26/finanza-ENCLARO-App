@@ -3784,7 +3784,7 @@ export const en: Record<MessageId, string> = {
   'common.sobre_100': '{0} out of 100',
   'common.punto': '{0} point',
   'common.puntos': '{0} points',
-  'site.title': 'ENCLARO — Your finances, unfiltered.',
+  'site.title': 'ENCLARO — Free personal and household finance check',
   'site.description':
     'See with your own figures how your personal or household finances are doing. No sign-up.',
   'site.skip': 'Skip to content',
@@ -3819,8 +3819,9 @@ export const en: Record<MessageId, string> = {
   'site.privacy_text':
     'No need to sign up or give an email or phone number. Giving your name is optional. Neither your name nor your answers are saved: if you close or reload the page, they are erased. The only thing remembered is the language you choose.',
   'site.closing': 'Start by knowing where you stand.',
-  'site.about_title': 'About — ENCLARO',
-  'site.about_description': 'What ENCLARO is and who develops it.',
+  'site.about_title': 'About ENCLARO: developer, privacy and licences',
+  'site.about_description':
+    'What ENCLARO is, who develops it, how to get in touch, privacy and licences.',
   'site.project': 'Project',
   'site.developer': 'Developed by',
   'site.version': 'Version',
@@ -4158,7 +4159,12 @@ export const en: Record<MessageId, string> = {
   'manager.import.need_amounts': 'Enter an amount on every ticked line.',
   'manager.import.confirm': 'Copy what is ticked',
   'manager.import.confirm_store': 'Keep on this device and copy',
-  'manager.import.done': 'Copied: {0}.',
+  'manager.import.done': 'Copied: {0}. Replaced: {1}.',
+  'manager.import.probable': 'You seem to have this already',
+  'manager.import.keep': 'Keep what I have',
+  'manager.import.replace':
+    'Replace it with the copied one (name, amount and frequency)',
+  'manager.import.both': 'Keep both',
   'manager.import.open': 'Open my budget (your answers are lost)',
   'home.health': 'Financial health',
   'home.health_text': 'Assessment, diagnosis and improvement plan.',
@@ -4211,5 +4217,55 @@ export const en: Record<MessageId, string> = {
     'ENCLARO uses these open-source components, with thanks to those who maintain them. Each keeps its own licence, in its original language.',
   'manager.import.intro':
     'Optional. You choose which figures to copy; your answers are not stored.',
+  'site.how_page': 'Method and limits',
+  'site.how_page_url': '/en/how-it-works/',
+  'how.link': 'Method, sources and limits',
+  'how.this_language': 'Read in English',
+  'how.title': 'How ENCLARO calculates: method, sources and limits',
+  'how.description':
+    'What ENCLARO does, how it calculates with your figures, which official sources it relies on and what it cannot tell you.',
+  'how.heading': 'How ENCLARO works',
+  'how.purpose':
+    'ENCLARO is a free web application for looking at your personal or household finances using your own figures. It asks for no sign-up and no bank connection. Your answers to the assessment are processed in your browser and are neither stored nor sent.',
+  'how.features': 'What you can do',
+  'how.feature_modes':
+    'Assess your personal finances, your household’s or both.',
+  'how.feature_diagnosis':
+    'See a diagnosis that explains what stands out, from which data and what is still unknown.',
+  'how.feature_plan': 'Read an improvement plan with educational options.',
+  'how.feature_report': 'Save the report as a PDF from your device.',
+  'how.feature_app': 'Install it and use it offline, in Spanish or English.',
+  'how.method': 'Methodology',
+  'how.method_rules':
+    'Fixed rules: the same answers always give the same result. No artificial intelligence model takes part in the calculations.',
+  'how.method_unknown':
+    'What you do not know or prefer not to say never counts as zero. If a figure is missing, no total is presented as complete.',
+  'how.method_split':
+    'Shared spending and debts are not split equally unless you say so.',
+  'how.method_no_score':
+    'There is no overall score or risk rating, and no products or investments are recommended.',
+  'how.calculations': 'Calculations',
+  'how.calc_monthly': 'Monthly figure',
+  'how.calc_monthly_text':
+    'Each amount is turned into a yearly total according to how often it happens (for example, 52 weeks or 14 salary payments) and divided by 12 once, in cents.',
+  'how.calc_flow': 'What is left each month',
+  'how.calc_flow_text': 'Income minus spending and debt payments.',
+  'how.calc_debt': 'Weight of debt',
+  'how.calc_debt_text': 'Debt payments divided by income.',
+  'how.calc_buffer': 'Months covered',
+  'how.calc_buffer_text':
+    'Available money divided by one month of essential spending, with and without debt payments.',
+  'how.calc_worth': 'Net worth',
+  'how.calc_worth_text': 'What you own minus what you owe.',
+  'how.sources': 'Official sources',
+  'how.sources_text':
+    'Some warnings use indicative values: debt payments above {0}% of income, housing above {1}% or available money for less than {2} months. The Bank of Spain measures the first two against gross income and ENCLARO collects net income, so they only serve as warnings. Everything else is arithmetic on what you declare.',
+  'how.sources_checked': 'Sources checked on 29 December 2026.',
+  'how.limits': 'Limits',
+  'how.limit_review': 'No expert has reviewed the content yet.',
+  'how.limit_declared':
+    'The result depends on the figures you enter; ENCLARO does not check them.',
+  'how.limit_spain':
+    'It is designed for Spain: euros and Spanish references and support, in English too.',
   'legal.rights': 'All rights reserved.',
 };

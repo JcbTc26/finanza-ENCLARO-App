@@ -23,7 +23,7 @@ import {
   tallyPayments,
   type Facts,
 } from '../questionnaire/totals';
-import { limits, type Frequency, type Kind, type Line } from './model';
+import { limits, type Frequency, type Kind } from './model';
 
 export interface Proposal {
   id: string;
@@ -101,29 +101,6 @@ export const lineId = (p: Proposal) =>
   p.kind === 'debt'
     ? `import:${p.id}:${crypto.randomUUID()}`.slice(0, 64)
     : `import:${p.id}`.slice(0, 64);
-
-const normal = (text: string) => text.trim().toLocaleLowerCase('es');
-
-/**
- * Whether copying this proposal would duplicate a line still in force: the same
- * kind and concept, or the line an earlier copy created. An ended line does not
- * count. A debt is only recognised after a language change if its amount is the
- * same.
- */
-export function isImported(
-  lines: readonly Line[],
-  p: Proposal,
-  month: string,
-): boolean {
-  return lines.some((line) => {
-    if (line.endsIn && line.endsIn < month) return false;
-    if (line.kind !== p.kind) return false;
-    if (normal(line.concept) === normal(p.concept)) return true;
-    return p.kind === 'debt'
-      ? line.id.startsWith(`import:${p.id}:`) && line.amount === p.amount
-      : line.id === lineId(p);
-  });
-}
 
 export function proposals(facts: Facts, perspective: Perspective): Proposal[] {
   const own = perspective === 'individual' && isSplit(facts);

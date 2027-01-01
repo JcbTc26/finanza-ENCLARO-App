@@ -7,14 +7,13 @@
 import { useState } from 'react';
 import { t } from '../../lib/i18n';
 import type { Perspective } from '../../lib/assessment';
+import { proposals, type Proposal } from '../../lib/manager/assessment';
+import { createDataset } from '../../lib/manager/dataset';
 import {
-  isImported,
-  lineId,
-  proposals,
-  type Proposal,
-} from '../../lib/manager/assessment';
-import { createDataset, saveLine } from '../../lib/manager/dataset';
-import { limits } from '../../lib/manager/model';
+  applyImport,
+  findDuplicates,
+  type Choice,
+} from '../../lib/manager/duplicates';
 import { indexedDbStore as store, type Stored } from '../../lib/manager/store';
 import type { Facts } from '../../lib/questionnaire/totals';
 import {
@@ -30,8 +29,11 @@ import './manager.css';
 interface Row extends Proposal {
   checked: boolean;
   text: string;
-  existing: boolean;
+  /** What to do if it turns out to be a probable duplicate. */
+  choice: Choice;
 }
+
+const choices: Choice[] = ['keep', 'replace', 'both'];
 
 export default function ImportAssessment(props: {
   facts: Facts;
@@ -40,7 +42,18 @@ export default function ImportAssessment(props: {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [stored, setStored] = useState<Stored | null>(null);
   const [message, setMessage] = useState('');
-  const [done, setDone] = useState<number | null>(null);
+  const [done, setDone] = useState<[number, number] | null>(null);
+  // Worked out on every change: a typed figure can reveal a duplicate.
+  const matches = rows
+    ? findDuplicates(
+        stored?.data.lines ?? [],
+        rows,
+        rows.map((r) => readAmount(r.text)),
+        currentMonth(),
+      )
+    : [];
+  const wanted = (r: Row, index: number) =>
+    matches[index] ? r.choice !== 'keep' : r.checked;
 
   async function start() {
     setMessage('');
@@ -48,20 +61,13 @@ export default function ImportAssessment(props: {
       const found = await store.load();
       setStored(found);
       setRows(
-        proposals(props.facts, props.perspective).map((p) => {
-          const existing = isImported(
-            found?.data.lines ?? [],
-            p,
-            currentMonth(),
-          );
-          return {
-            ...p,
-            existing,
-            // A range waits for the person's figure.
-            checked: !existing && p.amount !== null,
-            text: writeAmount(p.amount),
-          };
-        }),
+        proposals(props.facts, props.perspective).map((p) => ({
+          ...p,
+          // A range waits for the person's figure.
+          checked: p.amount !== null,
+          text: writeAmount(p.amount),
+          choice: 'keep',
+        })),
       );
     } catch {
       setMessage(t('manager.load.unavailable'));
@@ -72,11 +78,14 @@ export default function ImportAssessment(props: {
     setRows(rows!.map((r) => (r.id === id ? { ...r, ...patch } : r)));
 
   async function copy() {
-    const chosen = rows!.filter((r) => r.checked);
-    if (chosen.some((r) => readAmount(r.text) === null)) {
+    const selected = rows!.flatMap((r, index) => {
+      const match = matches[index];
+      if (match?.status === 'copied' || !wanted(r, index)) return [];
+      return [{ row: r, target: match?.lines[0]?.id }];
+    });
+    if (selected.some(({ row }) => readAmount(row.text) === null)) {
       return setMessage(t('manager.import.need_amounts'));
     }
-    const month = currentMonth();
     let found: Stored | null;
     try {
       // The budget may have changed since the list was shown.
@@ -86,32 +95,24 @@ export default function ImportAssessment(props: {
     }
     // Erased meanwhile: the consent must be shown again.
     if (!found && stored) return void start();
-    let data =
+    const result = applyImport(
       found?.data ??
-      createDataset(
-        props.perspective === 'household' ? 'household' : 'personal',
-        new Date(),
-      );
-    const fresh = chosen.filter((r) => !isImported(data.lines, r, month));
-    for (const r of fresh) {
-      data = saveLine(
-        data,
-        {
-          id: lineId(r),
-          kind: r.kind,
-          concept: r.concept.slice(0, limits.concept),
-          amount: readAmount(r.text),
-          frequency: r.frequency,
-          from: month,
-          ...(r.category && { category: r.category }),
-        },
-        month,
-      );
-    }
+        createDataset(
+          props.perspective === 'household' ? 'household' : 'personal',
+          new Date(),
+        ),
+      selected.map(({ row, target }) => ({
+        proposal: row,
+        amount: readAmount(row.text)!,
+        choice: row.choice,
+        target,
+      })),
+      currentMonth(),
+    );
     try {
-      await store.save(data, found?.revision ?? 0);
+      await store.save(result.data, found?.revision ?? 0);
       void navigator.storage?.persist?.();
-      setDone(fresh.length);
+      setDone([result.added, result.replaced]);
       setRows(null);
     } catch {
       setMessage(t('manager.error'));
@@ -123,7 +124,7 @@ export default function ImportAssessment(props: {
       <h2 id="fm-import">{t('manager.import.title')}</h2>
       {done !== null ? (
         <>
-          <p role="status">{t('manager.import.done', done)}</p>
+          <p role="status">{t('manager.import.done', ...done)}</p>
           <a className="app-secondary" href="/gestor">
             {t('manager.import.open')}
           </a>
@@ -150,48 +151,87 @@ export default function ImportAssessment(props: {
           <p className="app-muted">{t('manager.import.review')}</p>
           {!rows.length && <p>{t('manager.import.nothing')}</p>}
           <ul className="fm-lines">
-            {rows.map((r) => (
-              <li key={r.id}>
-                <label className="fm-check">
-                  <input
-                    type="checkbox"
-                    checked={r.checked}
-                    disabled={r.existing}
-                    onChange={(e) =>
-                      change(r.id, { checked: e.target.checked })
-                    }
-                  />
-                  <span>
-                    {r.concept} · {kindLabel(r.kind)} ·{' '}
-                    {frequencyLabel(r.frequency)}
-                  </span>
-                </label>
-                {r.existing && (
-                  <p className="app-muted">{t('manager.import.existing')}</p>
-                )}
-                <label className="fm-field">
-                  <span>
-                    {t('manager.import.amount_of', r.concept)}
-                    {r.range &&
-                      ` ${t('manager.import.range', money(r.range.min), money(r.range.max))}`}
-                  </span>
-                  <input
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={r.text}
-                    disabled={r.existing}
-                    onChange={(e) =>
-                      change(r.id, { text: e.target.value, checked: true })
-                    }
-                  />
-                </label>
-              </li>
-            ))}
+            {rows.map((r, index) => {
+              const match = matches[index];
+              const copied = match?.status === 'copied';
+              const title = `${r.concept} · ${kindLabel(r.kind)} · ${frequencyLabel(r.frequency)}`;
+              return (
+                <li key={r.id}>
+                  {match && !copied ? (
+                    <p>{title}</p>
+                  ) : (
+                    <label className="fm-check">
+                      <input
+                        type="checkbox"
+                        checked={!copied && r.checked}
+                        disabled={copied}
+                        onChange={(e) =>
+                          change(r.id, { checked: e.target.checked })
+                        }
+                      />
+                      <span>{title}</span>
+                    </label>
+                  )}
+                  {copied && (
+                    <p className="app-muted">{t('manager.import.existing')}</p>
+                  )}
+                  <label className="fm-field">
+                    <span>
+                      {t('manager.import.amount_of', r.concept)}
+                      {r.range &&
+                        ` ${t('manager.import.range', money(r.range.min), money(r.range.max))}`}
+                    </span>
+                    <input
+                      inputMode="decimal"
+                      autoComplete="off"
+                      value={r.text}
+                      disabled={copied}
+                      onChange={(e) =>
+                        change(r.id, { text: e.target.value, checked: true })
+                      }
+                    />
+                  </label>
+                  {match && !copied && (
+                    <fieldset className="fm-duplicate">
+                      <legend>{t('manager.import.probable')}</legend>
+                      <ul>
+                        {match.lines.map((line) => (
+                          <li key={line.id}>
+                            {line.concept} · {money(line.amount)} ·{' '}
+                            {frequencyLabel(line.frequency)}
+                          </li>
+                        ))}
+                      </ul>
+                      {choices
+                        // Replacing several lines would mean deleting some.
+                        .filter(
+                          (c) => c !== 'replace' || match.lines.length === 1,
+                        )
+                        .map((c) => (
+                          <label className="fm-check" key={c}>
+                            <input
+                              type="radio"
+                              name={`duplicate-${r.id}`}
+                              checked={r.choice === c}
+                              onChange={() => change(r.id, { choice: c })}
+                            />
+                            <span>{t(`manager.import.${c}`)}</span>
+                          </label>
+                        ))}
+                    </fieldset>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           <button
             type="button"
             className="app-primary"
-            disabled={!rows.some((r) => r.checked)}
+            disabled={
+              !rows.some(
+                (r, i) => matches[i]?.status !== 'copied' && wanted(r, i),
+              )
+            }
             onClick={() => void copy()}
           >
             {stored

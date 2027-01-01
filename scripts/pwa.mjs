@@ -11,6 +11,8 @@ const PAGES = {
   'index.html': '/',
   'evaluacion/index.html': '/evaluacion/',
   'acerca-de/index.html': '/acerca-de/',
+  'como-funciona/index.html': '/como-funciona/',
+  'en/how-it-works/index.html': '/en/how-it-works/',
   '404.html': '/404.html',
   // Only exists in builds with the manager enabled (FM-02).
   'gestor/index.html': '/gestor/',

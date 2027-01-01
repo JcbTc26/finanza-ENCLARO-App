@@ -43,7 +43,9 @@ function applyStatic(locale: Locale) {
   });
 }
 
-const first = preferred();
+// A page with its own address per language keeps that language (SEO-01).
+const fixed = document.documentElement.dataset.fixedLang as Locale | undefined;
+const first = fixed ?? preferred();
 applyStatic(first);
 subscribe(() => applyStatic(getLocale()));
 // A page with a React island switches once the island has hydrated, so that

@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import process from 'node:process';
 import pwa from './scripts/pwa.mjs';
+import seo, { siteUrl } from './scripts/seo.mjs';
 
 // A page under src/pages would ship its script even without a route.
 const devPrototype = {
@@ -38,8 +39,11 @@ const manager = {
   },
 };
 
+const site = siteUrl(process.env.PUBLIC_SITE_URL);
+
 export default defineConfig({
-  integrations: [react(), devPrototype, manager, pwa],
+  ...(site && { site }),
+  integrations: [react(), devPrototype, manager, seo(site), pwa],
   output: 'static',
   devToolbar: { enabled: false },
 });

@@ -244,7 +244,7 @@ test('copiar de la evaluación solo tras confirmarlo', async ({ page }) => {
   expect((await stored(page)).databases).toEqual([]);
   await audit(page);
   await button(page, 'Guardar en este dispositivo y copiar').click();
-  await expect(panel).toContainText('Copiados: 2.');
+  await expect(panel).toContainText('Copiados: 2. Sustituidos: 0.');
   await page.goto('/gestor');
   await expect(page.locator('main')).toContainText('1.250 €');
 
@@ -258,6 +258,35 @@ test('copiar de la evaluación solo tras confirmarlo', async ({ page }) => {
     await expect(box).toBeDisabled();
   }
   await expect(button(page, 'Copiar lo marcado')).toBeDisabled();
+});
+
+test('un posible duplicado se pregunta y por defecto no se copia', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await accept(page);
+  await button(page, 'Añadir ingreso').click();
+  await add(page, 'Ingreso', 'Nómina', '1.400');
+  await expect(page.locator('main')).toContainText('1.400 €');
+
+  await start(page, 'Finanzas personales');
+  await finish(page, alone);
+  await button(page, 'Copiar a mi presupuesto').click();
+  const panel = page.locator('[aria-labelledby="fm-import"]');
+  await expect(panel).toContainText('Parece que ya lo tienes apuntado');
+  await expect(panel).toContainText('Nómina');
+  await expect(
+    panel.getByRole('radio', { name: 'Conservar lo que tengo' }),
+  ).toBeChecked();
+  await audit(page);
+  await checkLayout(page);
+  await panel
+    .getByRole('radio', {
+      name: 'Sustituirlo por lo copiado (nombre, importe y frecuencia)',
+    })
+    .check();
+  await button(page, 'Copiar lo marcado').click();
+  await expect(panel).toContainText('Copiados: 1. Sustituidos: 1.');
 });
 
 for (const width of [320, 375, 768, 1280]) {

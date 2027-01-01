@@ -124,3 +124,14 @@ Migrations are one pure function per version, used for both the database and old
 | Available cash          | Not copied (no starting balance yet) |
 | Ranges                  | The person chooses one figure        |
 | Unknown or not answered | Nothing                              |
+
+## Duplicados (FM-04.1)
+
+Al copiar desde la evaluación, cada propuesta se compara con las líneas vigentes (`src/lib/manager/duplicates.ts`). Nada se fusiona ni se borra solo.
+
+- **Ya está (no se ofrece):** misma línea de una copia anterior o mismo concepto, con el mismo importe y la misma frecuencia.
+- **Posible duplicado (se pregunta):** mismo tipo y además el identificador de origen con otra cifra, el mismo concepto, un concepto parecido (incluidas palabras equivalentes en español e inglés), la misma categoría de gasto o el mismo importe anual.
+- **Opciones:** conservar lo existente (por defecto), sustituirlo o conservar los dos. No se ofrece sustituir si la categoría reúne varias líneas.
+- **Hogar:** cada línea existente cuenta para una sola propuesta; una línea copiada para otra persona no coincide por importe; para otra persona adulta se exige además que el concepto la nombre o que el importe coincida.
+- **Repetir la copia:** con las mismas cifras no cambia nada.
+- **Límites:** las líneas no guardan de quién son, así que la titularidad se deduce del identificador de origen y del concepto; un movimiento apuntado con otro tipo (una cuota como gasto) no se reconoce; las deudas copiadas solo se reconocen entre evaluaciones por concepto o importe.

@@ -760,3 +760,15 @@ p {
 .hero__area--finances .button {
   border: 1px solid var(--color-primary);
 }
+
+/* GEO-01: links that stand on their own keep a 44px target. */
+.how__more {
+  margin: 0.5rem 0 0;
+}
+.how__more a,
+article.about > p > a,
+article.about > ul:not([class]) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}

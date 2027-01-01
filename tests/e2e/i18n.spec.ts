@@ -36,7 +36,9 @@ test.describe('navegador en inglés', () => {
   }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page).toHaveTitle('ENCLARO — Your finances, unfiltered.');
+    await expect(page).toHaveTitle(
+      'ENCLARO — Free personal and household finance check',
+    );
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'unfiltered',
     );

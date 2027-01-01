@@ -1,14 +1,26 @@
 ---
 import { t } from '../lib/i18n';
+import { developer } from '../lib/about';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import DiagnosisPreview from '../components/DiagnosisPreview.astro';
 
 const steps = ['step1', 'step2', 'step3'] as const;
+const structured = {
+  '@type': 'WebApplication',
+  name: 'ENCLARO',
+  description: t('site.description'),
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Web',
+  inLanguage: ['es-ES', 'en-GB'],
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  author: { '@type': 'Person', name: developer.name, url: developer.website },
+};
 ---
 
-<BaseLayout>
+<BaseLayout structured={structured}>
   <section class="hero" aria-labelledby="hero-title">
     <div class="container hero__grid">
       <div class="hero__content">
@@ -68,6 +80,15 @@ const steps = ['step1', 'step2', 'step3'] as const;
       </ol>
       <p class="how__note" data-i18n="site.how_note">
         {t('site.how_note')}
+      </p>
+      <p class="how__more">
+        <a
+          href={t('site.how_page_url')}
+          data-i18n="how.link"
+          data-i18n-attr="href:site.how_page_url"
+        >
+          {t('how.link')}
+        </a>
       </p>
     </div>
   </section>

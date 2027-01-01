@@ -1,0 +1,156 @@
+---
+/*
+ * GEO-01: what ENCLARO is, how it calculates and what it cannot do, in one
+ * public page per language. It states only what is built and active: nothing
+ * about disabled features. Method: docs/METHODOLOGY.md and P03.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { developer } from '../lib/about';
+import { screening, sources } from '../lib/detection/sources';
+import { messages, type MessageId } from '../lib/i18n';
+import type { Locale } from '../lib/i18n/locale';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = (id: MessageId, ...params: (string | number)[]) =>
+  messages[lang][id].replace(/\{(\d+)\}/g, (all, i) =>
+    String(params[Number(i)] ?? all),
+  );
+const other = lang === 'es' ? 'en' : 'es';
+const alternate = messages[other]['site.how_page_url'];
+
+const features: MessageId[] = [
+  'how.feature_modes',
+  'how.feature_diagnosis',
+  'how.feature_plan',
+  'how.feature_report',
+  'how.feature_app',
+  ...(__MANAGER__ ? (['about.note_manager'] as const) : []),
+];
+const method: MessageId[] = [
+  'how.method_rules',
+  'how.method_unknown',
+  'how.method_split',
+  'how.method_no_score',
+];
+const formulas: [MessageId, MessageId][] = [
+  ['how.calc_monthly', 'how.calc_monthly_text'],
+  ['how.calc_flow', 'how.calc_flow_text'],
+  ['how.calc_debt', 'how.calc_debt_text'],
+  ['how.calc_buffer', 'how.calc_buffer_text'],
+  ['how.calc_worth', 'how.calc_worth_text'],
+];
+const references: [keyof typeof sources, MessageId][] = [
+  ['bdeDebtBurden', 'detection.sources.banco_de_espana_informe_de'],
+  ['bdeHousingEffort', 'detection.sources.banco_de_espana_informe_de_2'],
+  ['bdeEmergencyFund', 'detection.sources.finanzas_para_todos_banco_de'],
+  ['bdeRevolving', 'detection.sources.banco_de_espana_portal_del'],
+];
+const limits: MessageId[] = [
+  'about.legal_education',
+  'how.limit_review',
+  'how.limit_declared',
+  'how.limit_spain',
+];
+---
+
+<BaseLayout
+  title="how.title"
+  description="how.description"
+  lang={lang}
+  alternate={alternate}
+  structured={{
+    '@type': 'WebPage',
+    name: t('how.heading'),
+    description: t('how.description'),
+    inLanguage: lang === 'es' ? 'es-ES' : 'en-GB',
+    author: { '@type': 'Person', name: developer.name, url: developer.website },
+  }}
+>
+  <article class="container about">
+    <p>
+      <a href={alternate} lang={other} hreflang={other}>
+        {messages[other]['how.this_language']}
+      </a>
+    </p>
+    <h1>{t('how.heading')}</h1>
+    <p>{t('how.purpose')}</p>
+    <p>
+      <a href="/evaluacion">{t('site.start')}</a>
+    </p>
+
+    <h2>{t('how.features')}</h2>
+    <ul>
+      {features.map((id) => (
+        <li>{t(id)}</li>
+      ))}
+    </ul>
+
+    <h2>{t('how.method')}</h2>
+    <ul>
+      {method.map((id) => (
+        <li>{t(id)}</li>
+      ))}
+    </ul>
+
+    <h2>{t('how.calculations')}</h2>
+    <dl>
+      {formulas.map(([term, text]) => (
+        <>
+          <dt>{t(term)}</dt>
+          <dd>{t(text)}</dd>
+        </>
+      ))}
+    </dl>
+
+    <h2>{t('how.sources')}</h2>
+    <p>
+      {t(
+        'how.sources_text',
+        screening.debtBurden * 100,
+        screening.housingEffort * 100,
+        screening.bufferMonths,
+      )}
+    </p>
+    <ul>
+      {references.map(([key, name]) => (
+        <li>
+          <a href={sources[key].url} rel="noopener noreferrer">
+            {t(name)}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p>{t('how.sources_checked')}</p>
+
+    <h2>{t('how.limits')}</h2>
+    <ul>
+      {limits.map((id) => (
+        <li>{t(id)}</li>
+      ))}
+    </ul>
+
+    <h2>{t('site.developer')}</h2>
+    <p>
+      {developer.name} · {t('about.role')} · {t('about.location')}
+    </p>
+    <ul class="about__links">
+      <li>
+        <a href={developer.website} rel="noopener">
+          {t('about.website')}
+        </a>
+      </li>
+      <li>
+        <a href={developer.github} rel="noopener">
+          {t('about.github')}
+        </a>
+      </li>
+      <li>
+        <a href="/acerca-de">{t('site.about')}</a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>
