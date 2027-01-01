@@ -2,8 +2,8 @@
  * SEO-01: writes robots.txt and, only when the public address is known, the
  * sitemap. The address comes from PUBLIC_SITE_URL: no domain is assumed, so a
  * build without it has no canonical links or sitemap. Staging stays out of
- * search engines through the X-Robots-Tag header in netlify.toml, which
- * crawlers must be able to fetch pages to see: nothing is disallowed here.
+ * search engines through the X-Robots-Tag header in netlify.toml, which search
+ * crawlers can only see if they are allowed to fetch the pages.
  */
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,8 +27,46 @@ export function siteUrl(value) {
   return url.origin;
 }
 
+/*
+ * GEO-02: search and answer engines may read the public pages; crawlers that
+ * gather training data are refused where the operator gives them their own
+ * token. Sources and caveats: docs/SEO-GEO-STRATEGY.md. robots.txt is a
+ * request, not access control: nothing private is ever published.
+ */
+export const searchCrawlers = [
+  'Googlebot',
+  'Bingbot',
+  'OAI-SearchBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Applebot',
+  'DuckAssistBot',
+  'MistralAI-Index',
+  'Amzn-SearchBot',
+  'meta-webindexer',
+];
+export const trainingCrawlers = [
+  'GPTBot',
+  'Google-Extended',
+  'ClaudeBot',
+  'Applebot-Extended',
+  'CCBot',
+  'meta-externalagent',
+  'Amazonbot',
+  'MistralAI-Training',
+];
+
+const group = (agents, rule) =>
+  `${agents.map((agent) => `User-agent: ${agent}\n`).join('')}${rule}\n`;
+
 export const robots = (site) =>
-  `User-agent: *\nAllow: /\n${site ? `\nSitemap: ${site}/sitemap.xml\n` : ''}`;
+  [
+    group(searchCrawlers, 'Allow: /'),
+    group(trainingCrawlers, 'Disallow: /'),
+    group(['*'], 'Allow: /'),
+    ...(site ? [`Sitemap: ${site}/sitemap.xml\n`] : []),
+  ].join('\n');
 
 export const sitemap = (site) =>
   '<?xml version="1.0" encoding="UTF-8"?>\n' +

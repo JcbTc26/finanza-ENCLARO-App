@@ -29,7 +29,10 @@ for (const [path, lang, heading, other] of pages) {
 
 test('robots, metadata and no assumed domain', async ({ page, request }) => {
   const robots = await request.get(`${BUILT}/robots.txt`);
-  expect(await robots.text()).toBe('User-agent: *\nAllow: /\n');
+  const rules = await robots.text();
+  expect(rules).toMatch(/User-agent: GPTBot\n[^]*?Disallow: \/\n/);
+  expect(rules).toContain('User-agent: *\nAllow: /\n');
+  expect(rules).not.toContain('Sitemap');
   expect(robots.headers()['x-robots-tag']).toContain('noindex');
   await page.goto(BUILT);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);

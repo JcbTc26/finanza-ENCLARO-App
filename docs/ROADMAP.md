@@ -52,6 +52,8 @@ Implementado y guardado en local, sin publicar: informe A4 generado en el dispos
 
 - **FM-04.1:** protección frente a duplicados al copiar de la evaluación. COMPLETE; disponibilidad DISABLED (va con el gestor).
 - **SEO-01 y GEO-01:** metadatos, `robots.txt`, sitemap condicionado al dominio y página de método en español e inglés ([SEO-GEO-STRATEGY.md](SEO-GEO-STRATEGY.md)). COMPLETE en local; sin publicar. Pendiente: dominio de producción, decisión sobre rastreadores de entrenamiento y URL en inglés para la portada y «Acerca de».
+- **GEO-02:** política de rastreadores. COMPLETE en local; sin publicar.
+- **RELEASE-06:** consolida REPORT-01, UX-10, ABOUT-01, IP-01, SEO-01, GEO-01, GEO-02 y las mejoras del gestor (que sigue desactivado). PREPARADO; publicación pendiente de autorización ([STATUS.md](STATUS.md)).
 - **DARK-01:** tema oscuro opcional. NOT STARTED, futuro. Hoy solo existe el claro.
 
 ## Apoyo voluntario

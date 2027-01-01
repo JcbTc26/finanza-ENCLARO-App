@@ -20,7 +20,7 @@ No hay dominio de producción. `PUBLIC_SITE_URL` (un origen `https`) activa en l
 
 ## Indexación
 
-Staging sigue con `X-Robots-Tag: noindex, nofollow` (`netlify.toml`). `robots.txt` no bloquea nada: un rastreador tiene que poder leer la página para ver el `noindex`. Antes de producción hay que quitar la cabecera y definir `PUBLIC_SITE_URL`.
+Staging sigue con `X-Robots-Tag: noindex, nofollow` (`netlify.toml`). `robots.txt` no bloquea a los buscadores: tienen que poder leer la página para ver el `noindex`. Antes de producción hay que quitar la cabecera y definir `PUBLIC_SITE_URL`.
 
 ## Datos privados
 
@@ -30,20 +30,38 @@ Las respuestas de la evaluación y el presupuesto viven en el navegador de cada 
 
 JSON-LD `WebApplication` en la portada y `WebPage` en la página de método, solo con datos visibles. Sin valoraciones ni reseñas. Sin `llms.txt`: Google indica que su buscador no lo usa.
 
-## Rastreadores (documentación oficial, consultada el 1 de enero de 2027)
+## Rastreadores (GEO-02)
 
-| Token                                                | Uso                       | `robots.txt`                              |
-| ---------------------------------------------------- | ------------------------- | ----------------------------------------- |
-| `Googlebot`, `Applebot`                              | Búsqueda                  | Lo respetan                               |
-| `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot` | Búsqueda con IA           | Se controlan con él                       |
-| `ChatGPT-User`, `Perplexity-User`                    | Petición de una persona   | Puede no aplicarse                        |
-| `Claude-User`                                        | Petición de una persona   | Anthropic indica que sus bots lo respetan |
-| `GPTBot`, `ClaudeBot`                                | Entrenamiento             | Lo respetan                               |
-| `Google-Extended`, `Applebot-Extended`               | Control del entrenamiento | Solo es un token; no rastrea              |
+Política aprobada el 1 de enero de 2027: permitir el descubrimiento y la indexación en buscadores y asistentes, y rechazar el entrenamiento donde el proveedor ofrezca un token propio. Se define en `scripts/seo.mjs`. Documentación oficial consultada el mismo día.
 
-Fuentes: [OpenAI](https://developers.openai.com/api/docs/bots), [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Perplexity](https://docs.perplexity.ai/guides/bots), [Google](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers), [Apple](https://support.apple.com/en-us/119829) y [requisitos de Google para sus funciones de IA](https://developers.google.com/search/docs/appearance/ai-features).
+| Proveedor    | Permitido (búsqueda o petición de una persona) | Bloqueado (entrenamiento o datos)      |
+| ------------ | ---------------------------------------------- | -------------------------------------- |
+| Google       | `Googlebot`                                    | `Google-Extended`                      |
+| Microsoft    | `Bingbot`                                      | Sin token propio                       |
+| OpenAI       | `OAI-SearchBot`                                | `GPTBot`                               |
+| Anthropic    | `Claude-SearchBot`, `Claude-User`              | `ClaudeBot`                            |
+| Perplexity   | `PerplexityBot`                                | No declara rastreador de entrenamiento |
+| Apple        | `Applebot`                                     | `Applebot-Extended`                    |
+| Meta         | `meta-webindexer`                              | `meta-externalagent`                   |
+| Amazon       | `Amzn-SearchBot`                               | `Amazonbot`                            |
+| Mistral      | `MistralAI-Index`                              | `MistralAI-Training`                   |
+| DuckDuckGo   | `DuckAssistBot`                                |                                        |
+| Common Crawl |                                                | `CCBot`                                |
 
-**Decisión actual:** no se bloquea ninguno (como hasta ahora, sin `robots.txt`). **Pendiente de la persona propietaria:** permitir o no los de entrenamiento, dado que el software es propietario.
+Los demás quedan permitidos por `User-agent: *`.
+
+**Consecuencias y límites**
+
+- `robots.txt` es una petición, no un control de acceso. No protege nada: la protección es que las respuestas, presupuestos e informes nunca salen del dispositivo.
+- `Google-Extended` también controla el uso del contenido para fundamentar respuestas en productos de Google ajenos al buscador. No afecta a la inclusión ni al orden en Google Search.
+- `meta-externalagent` y `Amazonbot` sirven para entrenar y para otros usos; se bloquean enteros porque su búsqueda tiene un rastreador aparte.
+- `CCBot` crea un archivo público que se usa, entre otras cosas, para entrenar; no es un buscador.
+- **Bing:** no documenta un token para separar entrenamiento y búsqueda. Su control son las etiquetas `noarchive` o `nocache`, que también recortan lo que muestran sus respuestas con IA. No se usan. No se pudo leer su lista oficial de rastreadores.
+- Las peticiones iniciadas por una persona (`ChatGPT-User`, `Perplexity-User` y similares) pueden ignorar `robots.txt`.
+- `Bytespider` no tiene documentación oficial localizada y no se nombra.
+- Bloquear no retira lo ya recogido. El repositorio público de GitHub no lo cubre este archivo.
+
+Fuentes: [OpenAI](https://developers.openai.com/api/docs/bots), [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Perplexity](https://docs.perplexity.ai/guides/bots), [Google](https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers), [requisitos de Google para sus funciones de IA](https://developers.google.com/search/docs/appearance/ai-features), [Apple](https://support.apple.com/en-us/119829), [Microsoft](https://blogs.bing.com/webmaster/september-2023/Announcing-new-options-for-webmasters-to-control-usage-of-their-content-in-Bing-Chat), [Meta](https://developers.facebook.com/docs/sharing/webmasters/web-crawlers/), [Amazon](https://developer.amazon.com/amazonbot), [Mistral](https://docs.mistral.ai/robots/), [DuckDuckGo](https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot), [Common Crawl](https://commoncrawl.org/ccbot).
 
 ## Límites
 

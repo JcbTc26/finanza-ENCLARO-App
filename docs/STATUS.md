@@ -1,5 +1,19 @@
 # Estado
 
+## GEO-02 y preparación de RELEASE-06 (1 de enero de 2027, en local)
+
+**Preparado, sin publicar.** Staging sigue en `d0ac3a3` y `main` en `61b63e9`. Sin push ni despliegue.
+
+- **Rastreadores:** buscadores permitidos y entrenamiento bloqueado donde hay token propio ([SEO-GEO-STRATEGY.md](SEO-GEO-STRATEGY.md#rastreadores-geo-02)). Staging mantiene `noindex`; sin `PUBLIC_SITE_URL` no hay canónicas ni sitemap.
+- **Commits que publicaría:** `6a04580`, `356bc11`, `78e3c7c`, `560c787`, `df811bf`, `67f6464` y el de esta preparación.
+- **Novedades visibles:** informe en PDF (REPORT-01), «Acerca de» completa y derechos de autor (ABOUT-01, IP-01), página de método en español e inglés y metadatos (SEO-01, GEO-01), `robots.txt` (GEO-02).
+- **Incluido pero desactivado:** «Mis finanzas», con UX-10 y la protección frente a duplicados; puntuación, preparación financiera y Ko-fi.
+- **Revisión de la compilación pública:** 34 archivos; sin gestor, puntuación, preparación, Ko-fi, mapas de código, rastreadores, claves ni correo privado. Cabeceras y dependencias sin cambios desde `d0ac3a3`.
+- **Dependencias:** `npm audit` señala 6 avisos (2 altos) en `svgo`, usado al compilar; no llega al navegador. Su arreglo automático baja a Astro 5 y no se aplica.
+- **Bloquea staging:** nada técnico; falta la autorización.
+- **Bloquea producción:** revisión experta, legal y de privacidad; aviso legal; dominio; retirar `noindex`; logotipo generado con IA y nombre; TalkBack, Safari, iOS, Firefox y pruebas con personas.
+- **Comprobar al publicar:** archivos idénticos, `robots.txt`, `noindex`, cabeceras, páginas nuevas, informe en PDF y actualización de una app ya instalada.
+
 ## FM-04.1, SEO-01 y GEO-01 (1 de enero de 2027, en local)
 
 Commit local de recuperación, sin push ni despliegue. UX-10, ABOUT-01 e IP-01 quedaron guardados en el commit local `df811bf`.

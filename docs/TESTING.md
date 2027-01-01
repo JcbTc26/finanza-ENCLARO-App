@@ -558,3 +558,16 @@ El número de páginas del informe en PDF sigue dentro de lo que exige su prueba
 | Pixel: app instalada                                           | NOT RUN                                                         |
 | Validadores de datos estructurados y de buscadores             | NOT RUN                                                         |
 | TalkBack, Safari, iOS, Firefox, personas, revisión experta     | NOT RUN                                                         |
+
+## GEO-02 y preparación de RELEASE-06 (1 de enero de 2027)
+
+Solo pruebas afectadas; la batería completa no se repitió después del commit `67f6464`.
+
+| Comprobación                             | Resultado                           |
+| ---------------------------------------- | ----------------------------------- |
+| Unidad: `seo`, `about`, `pwa`            | PASS: 13 de 13                      |
+| `seo.spec.ts` (Chromium)                 | PASS: 3 de 3                        |
+| `check`, `lint`, `format:check`, `build` | PASS                                |
+| Revisión de la compilación pública       | PASS                                |
+| `npm audit --omit=dev`                   | FAIL: 6 avisos, solo de compilación |
+| Staging con esta versión                 | NOT RUN                             |
